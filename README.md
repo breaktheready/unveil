@@ -51,12 +51,13 @@ the rest with you: [Get started](#get-started).
 
 ## How it feels
 
-You open the AI tool you already use, in your project, and say:
+You open the AI tool you already use, in your project, and paste one
+sentence (it's under [Get started](#get-started)):
 
-> Use Unveil (github.com/breaktheready/unveil) to help me
-> share this project for the first time.
+> Help me get started with Unveil. Read
+> github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
 
-Then it goes something like this (an example conversation):
+After a short setup, it goes something like this (an example conversation):
 
 > **AI:** I looked through everything, old versions too. Three things to
 > look at before this goes public.
@@ -121,7 +122,8 @@ the button yourself.
 
 ## Get started
 
-Open your AI coding tool (Claude Code, Codex or similar) and paste this:
+Open an AI coding tool that can run commands on your computer, such as
+Claude Code or Codex, and paste this:
 
 > Help me get started with Unveil. Read
 > github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
