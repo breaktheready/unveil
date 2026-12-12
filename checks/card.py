@@ -9,6 +9,7 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -111,13 +112,26 @@ def read_manifest(path):
     return published, left
 
 
-def build(copy, manifest):
-    readme = find_readme(copy)
-    title, line = title_and_line(readme) if readme else (None, None)
+def shared_files(copy):
+    """The files the copy will share. That's what git holds, so leftovers from
+    running the app in the copy (like __pycache__) don't count."""
+    git_dir = os.path.join(copy, ".git")
+    if os.path.isdir(git_dir):
+        r = subprocess.run(["git", "--git-dir", git_dir, "--work-tree", copy, "ls-files", "-z"],
+                           capture_output=True, check=False)
+        if r.returncode == 0:
+            return [f for f in r.stdout.split(b"\0") if f]
     files = []
     for dirpath, dirnames, filenames in os.walk(copy):
         dirnames[:] = [d for d in dirnames if d != ".git"]
         files += filenames
+    return files
+
+
+def build(copy, manifest):
+    readme = find_readme(copy)
+    title, line = title_and_line(readme) if readme else (None, None)
+    files = shared_files(copy)
     left = read_manifest(manifest)[1] if manifest and os.path.isfile(manifest) else []
     return {
         "title": title or os.path.basename(os.path.normpath(copy)),

@@ -13,6 +13,15 @@ can't watch there is the posting page opening in your browser.
 
 ## What it looks like
 
+<a href="demo/windows/windows-howto.mp4"><img src="demo/windows/windows-howto.gif" alt="A Windows console with captions in Korean and English: checking the computer, the practice project, the check finding a masked key, fixing it, picking a license, the clean copy, the card, GitHub Desktop steps and the post text" width="100%"></a>
+
+This two-minute recording is Unveil's own scripts running on a Windows
+computer in GitHub's cloud, with the practice project's fake keys. In real use
+your AI runs the same steps and you see them in its chat. Captions are in
+Korean and English. In the Korean font Windows uses here, `\` shows as `₩`;
+it's the same character. The [video file](demo/windows/windows-howto.mp4)
+is sharper if the picture is hard to read.
+
 Here's what your AI does with you, in order. You mostly read and answer.
 
 1. **Check the computer.** It looks for git and Python, and installs them if

@@ -130,6 +130,18 @@ Then it offers a practice project first: a small made-up app with a few
 problems hidden on purpose. The keys in it are fake. Go all the way to the
 card. Nothing goes online unless you push it yourself.
 
+<details>
+<summary>See it on Windows (2 minutes)</summary>
+
+Unveil's scripts running on a Windows computer in GitHub's cloud, with the
+practice project's fake keys and captions in Korean and English. With your AI,
+you see the same steps in its chat.
+
+<a href="docs/demo/windows/windows-howto.mp4"><img src="docs/demo/windows/windows-howto.gif" alt="A Windows console with captions: checking the computer, the practice project, a masked key found and fixed, a license, the clean copy, the card and the post text" width="100%"></a>
+
+More in [Unveil on Windows](docs/windows.md).
+</details>
+
 When you're ready for your own project, open your AI tool in that folder and
 paste the same sentence.
 

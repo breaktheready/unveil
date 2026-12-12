@@ -1,7 +1,7 @@
 """Tests for checks/card.py."""
 import json
 import os
-import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -10,6 +10,7 @@ from io import StringIO
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "checks"))
 import card  # noqa: E402
+import scan  # noqa: E402
 
 os.environ["UNVEIL_LANG"] = "en"
 
@@ -29,11 +30,26 @@ class CardTest(unittest.TestCase):
         os.makedirs(os.path.join(self.copy, "src"))
 
     def tearDown(self):
-        shutil.rmtree(self.tmp)
+        scan.remove_tree(self.tmp)
 
     def write(self, rel, text):
         with open(os.path.join(self.copy, rel), "w") as f:
             f.write(text)
+
+    def test_running_the_app_in_the_copy_changes_no_count(self):
+        repo = os.path.join(self.tmp, "real-copy")
+        os.makedirs(os.path.join(repo, "src"))
+        for rel in ("README.md", "src/app.py"):
+            with open(os.path.join(repo, rel), "w") as f:
+                f.write("x\n")
+        env = dict(os.environ, GIT_AUTHOR_NAME="T", GIT_AUTHOR_EMAIL="t@example.com",
+                   GIT_COMMITTER_NAME="T", GIT_COMMITTER_EMAIL="t@example.com")
+        for args in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "Initial public release"]):
+            subprocess.run(["git", "-C", repo] + args, check=True, capture_output=True, env=env)
+        os.makedirs(os.path.join(repo, "src", "__pycache__"))
+        with open(os.path.join(repo, "src", "__pycache__", "app.cpython-312.pyc"), "w") as f:
+            f.write("x")
+        self.assertEqual(card.build(repo, None)["files"], 2)
 
     def test_full_card(self):
         self.write("README.md", '<p align="center"><img src="x.svg"></p>\n\n# Receipt Buddy\n\n'
