@@ -78,12 +78,12 @@ def main(argv=None):
     os.remove(os.path.join(root, "aws.txt"))
     git(root, "add", "-A")
     git(root, "commit", "-q", "-m", "Remove backup key")
-    print(words.say(lang, "practice_ready", words.home(root)))
+    print(words.paint(words.say(lang, "practice_ready", words.home(root)), "bold", "green"))
     print(words.say(lang, "practice_what"))
     print(words.say(lang, "practice_fake"))
     return 0
 
 
 if __name__ == "__main__":
-    words.utf8_output()
+    words.setup_output()
     sys.exit(main())

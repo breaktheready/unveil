@@ -161,6 +161,12 @@ def build_manifest(source, output, included, sizes, excluded, untracked, dirty, 
     return "\n".join(lines) + "\n"
 
 
+def dressed(text, lang):
+    """The file list as printed to a terminal: headings in bold. The saved file stays plain."""
+    heads = {words.say(lang, k) for k in ("pub_title", "pub_files", "pub_left", "pub_summary")}
+    return "\n".join(words.paint(l, "bold") if l in heads else l for l in text.split("\n"))
+
+
 def author_from(args, source):
     name = args.author_name or git(source, "config", "user.name").stdout.strip()
     email = args.author_email or git(source, "config", "user.email").stdout.strip()
@@ -235,7 +241,7 @@ def do_push(args):
         return stop(lang, "stop_changed")
     if git(output, "remote").stdout.strip():
         return stop(lang, "stop_has_remote")
-    print(words.say(lang, "push_ok"))
+    print(words.paint(words.say(lang, "push_ok"), "bold", "green"))
     shown = words.home(output)
     if url == "desktop":
         where = shown
@@ -291,7 +297,7 @@ def do_publish(args):
     # gitleaks isn't used here: it can't be pointed at an explicit file list.
     findings = scan.scan_paths(source, included, scan.load_ignore(source))
     if findings:
-        print(words.say(lang, "pause"))
+        print(words.paint(words.say(lang, "pause"), "bold", "yellow"))
         print(scan.report(findings, history=False, closing=words.say(lang, "pause_close"), lang=lang), end="")
         return 1
 
@@ -301,8 +307,8 @@ def do_publish(args):
     text = build_manifest(source, output, included, sizes, excluded, untracked, dirty, args.dry_run, lang)
 
     if args.dry_run:
-        print(text, end="")
-        print("\n" + words.say(lang, "dry_run"))
+        print(dressed(text, lang), end="")
+        print("\n" + words.paint(words.say(lang, "dry_run"), "green"))
         return 0
 
     created = not os.path.exists(output)
@@ -322,13 +328,15 @@ def do_publish(args):
 
     with open(manifest_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
-    print(text, end="")
-    print("\n" + words.say(lang, "signed_as", name, email))
-    print(words.say(lang, "list_saved", words.home(manifest_path)))
+    paint = words.paint
+    print(dressed(text, lang), end="")
+    print("\n" + paint(words.say(lang, "signed_as", name, email), "dim"))
+    print(paint(words.say(lang, "list_saved", words.home(manifest_path)), "dim"))
     print("")
-    print(words.say(lang, "copy_ready", count(lang, len(included), "pub_file_one", "pub_file_many"), words.home(output)))
+    print(paint(words.say(lang, "copy_ready", count(lang, len(included), "pub_file_one", "pub_file_many"),
+                          words.home(output)), "bold", "green"))
     print(words.say(lang, "copy_look"))
-    print(words.say(lang, "copy_last"))
+    print(paint(words.say(lang, "copy_last"), "green"))
     return 0
 
 
@@ -357,5 +365,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    words.utf8_output()
+    words.setup_output()
     sys.exit(main())

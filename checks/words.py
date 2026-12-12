@@ -67,6 +67,63 @@ def utf8_output():
                 pass
 
 
+# Color and weight, only for a person reading a real terminal. When an AI tool
+# runs the scripts, output goes to a pipe, not a terminal, so it stays plain
+# text with no escape codes for the AI to paste into a chat.
+COLOR = False
+STYLES = {"bold": "1", "dim": "2", "green": "32", "yellow": "33", "cyan": "36"}
+
+
+def wants_color(stream=None):
+    """True when the output is a terminal a person is looking at.
+
+    UNVEIL_COLOR=always or never decides outright. NO_COLOR (no-color.org)
+    and TERM=dumb turn it off. FORCE_COLOR is ignored on purpose: some AI
+    tools set it, and their output must stay plain.
+    """
+    choice = os.environ.get("UNVEIL_COLOR", "").strip().lower()
+    if choice in ("always", "1", "yes"):
+        return True
+    if choice in ("never", "0", "no") or os.environ.get("NO_COLOR") or os.environ.get("TERM") == "dumb":
+        return False
+    stream = stream or sys.stdout
+    try:
+        if not stream.isatty():
+            return False
+    except (AttributeError, ValueError, OSError):
+        return False
+    return windows_ansi() if sys.platform == "win32" else True
+
+
+def windows_ansi():
+    """Ask the Windows console to understand color codes. False if it can't."""
+    try:
+        import ctypes
+        kernel = ctypes.windll.kernel32
+        handle = kernel.GetStdHandle(-11)  # the window's output
+        mode = ctypes.c_uint32()
+        if not kernel.GetConsoleMode(handle, ctypes.byref(mode)):
+            return False
+        return bool(kernel.SetConsoleMode(handle, mode.value | 0x0004))  # virtual terminal mode
+    except (ImportError, AttributeError, OSError):
+        return False
+
+
+def paint(text, *styles):
+    """Text with color or weight when COLOR is on, unchanged otherwise."""
+    if not COLOR or not text:
+        return text
+    codes = ";".join(STYLES[s] for s in styles)
+    return "\033[%sm%s\033[0m" % (codes, text)
+
+
+def setup_output():
+    """Call once at the start of a script: UTF-8 output, and color for a terminal."""
+    global COLOR
+    utf8_output()
+    COLOR = wants_color(sys.stdout)
+
+
 def say(lang, key, *args):
     text = WORDS.get(lang, WORDS["en"]).get(key) or WORDS["en"][key]
     return text % args if args else text

@@ -202,12 +202,13 @@ def render(site, link, copied, has_text, lang="en", opened=True, title=""):
         where = say("share_on_clipboard" if copied else "share_in_draft")
         steps.append(say("share_text", where, info["text_goes_ko"] if ko else info["text_goes"]))
     steps.append(say("share_button", info["button"]))
-    lines = [say("share_head", info["name"]), ""]
-    lines += ["  %d. %s" % (i, s_) for i, s_ in enumerate(steps, 1)]
-    lines += ["", "  %s" % link, ""]
+    paint = words.paint
+    lines = [paint(say("share_head", info["name"]), "bold"), ""]
+    lines += ["  %s %s" % (paint("%d." % i, "dim"), s_) for i, s_ in enumerate(steps, 1)]
+    lines += ["", "  %s" % paint(link, "cyan"), ""]
     if site == "hn" and len(title) > HN_TITLE_MAX:
         lines += [say("share_title_long", len(title), HN_TITLE_MAX), ""]
-    lines.append(say("share_nothing"))
+    lines.append(paint(say("share_nothing"), "green"))
     return "\n".join(lines) + "\n"
 
 
@@ -251,5 +252,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    words.utf8_output()
+    words.setup_output()
     sys.exit(main())

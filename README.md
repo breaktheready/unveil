@@ -73,10 +73,12 @@ copy and shows you what the world will see. This is real output:
 ```text
 Here's what the world will see.
 
+  ──────────────────────────────────────
   Receipt Buddy
   Turns a folder of receipts into a tidy monthly summary.
 
   4 files · fresh history · MIT license
+  ──────────────────────────────────────
   Staying on your computer: .env, notes.md
 
 Nothing has left your computer. When it feels right, the last step is yours.
@@ -195,7 +197,10 @@ Exit code is `0` when nothing needs you and `1` when something does.
 Things that stay behind on their own, like `.env` or keys only in an old
 version, don't count. `--deny FILE` marks files you chose to leave out. `--lang ko` shows the
 screens in Korean (they also follow the system language). `--json`
-gives machine-readable output, `--no-history` skips old commits. If
+gives machine-readable output, `--no-history` skips old commits. In a
+terminal, headings and the lines that matter are in color; `NO_COLOR=1`
+turns that off. When an AI tool runs the scripts, the output is always
+plain text. If
 [gitleaks](https://github.com/gitleaks/gitleaks) is installed, the scanner
 uses it too.
 

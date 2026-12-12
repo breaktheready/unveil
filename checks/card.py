@@ -158,30 +158,48 @@ def build(copy, manifest):
     }
 
 
+def width(text):
+    """How many columns a line takes on screen, counting Korean letters as two."""
+    return len(words.pad(text, 0))
+
+
 def render(card, lang="en"):
+    """The card. Between the two lines is what the world will see; below them,
+    what stays on your computer. The lines are plain characters, so the card
+    reads the same pasted into a chat as it does in a terminal."""
     say = lambda key, *a: words.say(lang, key, *a)  # noqa: E731
-    lines = [say("card_head"), ""]
-    lines.append("  " + card["title"])
-    lines.append("  " + (card["line"] or say("card_no_line")))
-    lines.append("")
+    paint = words.paint
     lic = card["license"]
     if lic and lang == "ko":
         lic = lic.replace(" license", " 라이선스")
     versions = card.get("versions")
     history = say("card_history", versions) if versions and versions > 1 else say("card_fresh")
-    facts = [say("card_files_one" if card["files"] == 1 else "card_files", card["files"]), history,
-             lic or say("card_no_license")]
-    lines.append("  " + " · ".join(facts))
+    facts = " · ".join([say("card_files_one" if card["files"] == 1 else "card_files", card["files"]), history,
+                        lic or say("card_no_license")])
+    title, line = card["title"], card["line"] or say("card_no_line")
+    # At most 38 long: Korean Windows console fonts draw "─" twice as wide,
+    # and 76 columns still fit an 80-column window without wrapping.
+    rule = "─" * max(24, min(38, max(width(t) for t in (title, line, facts)) + 2))
+
+    lines = [paint(say("card_head"), "bold"), ""]
+    lines.append("  " + paint(rule, "dim"))
+    lines.append("  " + paint(title, "bold"))
+    lines.append("  " + (paint(line, "yellow") if not card["line"] else line))
+    lines.append("")
+    lines.append("  " + (facts if lic else facts.replace(say("card_no_license"),
+                                                         paint(say("card_no_license"), "yellow"))))
+    lines.append("  " + paint(rule, "dim"))
     if card["left_behind"]:
         shown = card["left_behind"][:5]
         more = len(card["left_behind"]) - len(shown)
-        lines.append("  " + say("card_staying") + ", ".join(shown) + (say("card_more", more) if more else ""))
+        lines.append("  " + paint(say("card_staying") + ", ".join(shown) + (say("card_more", more) if more else ""),
+                                  "dim"))
     lines.append("")
     if not card["has_title"] or not card["line"]:
         lines.append(say("card_need_title"))
     if not card["license"]:
         lines.append(say("card_need_license"))
-    lines.append(say("card_last"))
+    lines.append(paint(say("card_last"), "green"))
     return "\n".join(lines) + "\n"
 
 
@@ -203,5 +221,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    words.utf8_output()
+    words.setup_output()
     sys.exit(main())
