@@ -113,8 +113,9 @@ Check (Test-Path ".unveil\checks\scan.py") "Unveil is in .unveil"
 
 # ---------------------------------------------------------------- practice
 Title "Make the practice project (fake keys only)" "연습 프로젝트 만들기" "A tiny made-up app with a few problems hidden on purpose. The keys are fake."
-$null = Kit @(".unveil\checks\practice.py", "unveil-practice", "--lang", $Lang)
+$made = Kit @(".unveil\checks\practice.py", "unveil-practice", "--lang", $Lang)
 Check ($code -eq 0) "practice project made"
+if ($Lang -eq "ko") { Check ($made -match "[\uAC00-\uD7A3]") "Korean output reads as Korean letters" }
 
 Title "Check it (guides/review.md)" "공개해도 되는지 확인하기" "Looks through the files and their old versions for keys and private things."
 $report = Kit @(".unveil\checks\scan.py", "unveil-practice", "--no-gitleaks", "--lang", $Lang)
