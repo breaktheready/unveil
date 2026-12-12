@@ -43,15 +43,15 @@ Under the hood it's small: a few Python scripts (standard library only, no
 network calls) that scan your files and git history and make a clean copy,
 plus plain-text guides your AI tool follows. It never pushes or posts.
 
-To begin, you paste one sentence into your AI tool. That's the whole
-install: [Get started](#get-started).
+To begin, you paste one short message into your AI tool, and it sets up
+the rest with you: [Get started](#get-started).
 
 ## How it feels
 
 You open the AI tool you already use, in your project, and say:
 
-> Use Unveil (github.com/breaktheready/unveil) to check
-> this project before I share it.
+> Use Unveil (github.com/breaktheready/unveil) to help me
+> share this project for the first time.
 
 Then it goes something like this (an example conversation):
 
@@ -76,7 +76,7 @@ Here's what the world will see.
   Receipt Buddy
   Turns a folder of receipts into a tidy monthly summary.
 
-  4 files · 1 fresh start · MIT license
+  4 files · fresh history · MIT license
   Staying on your computer: .env, notes.md
 
 Nothing has left your computer. When it feels right, the last step is yours.
@@ -94,9 +94,9 @@ words first. Unveil does the remembering; you make the calls.
 ## Three steps, at your pace
 
 **1. Check** Looks for keys, passwords, phone numbers, private network
-addresses, home folder paths and location data in JPEG photos, old versions
-too. Then your AI reads the files for what only a person would notice, like
-a customer's name. No license yet? It asks two plain
+addresses and home folder paths, in your files and their old versions, plus
+location data in JPEG photos. Then your AI reads the files for what only a person would notice, like
+a customer's name. No license yet? It asks one or two plain
 questions and suggests one.
 
 **2. Clean copy** Makes a separate copy with only the files you picked and a
@@ -105,6 +105,7 @@ change when you say yes to a fix. Nothing goes online until you say so, and you 
 
 If you like, it also offers a short video of your project at work before it
 goes online, made with made-up values. You watch it first. Saying no is fine.
+It needs a small recording tool called VHS; your AI tells you if it's missing.
 
 **3. Share** Suggests where your project would land well (Show HN, Reddit,
 Product Hunt, GeekNews, Disquiet), drafts the first post in that place's
@@ -118,7 +119,7 @@ Open your AI coding tool (Claude Code, Codex or similar) and paste this:
 > Help me get started with Unveil. Read
 > github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
 
-That's the whole setup. Your AI checks your computer, gets anything that's
+That's all you do. Your AI checks your computer, gets anything that's
 missing, and brings Unveil in. If it needs you, it says so in plain words:
 on a Mac without Apple's developer tools, that's one **Install** button in a
 small window, about 10 minutes. Your tool may ask before each command; that's
@@ -150,7 +151,7 @@ python3 unveil/checks/scan.py ~/unveil-practice
 ```
 
 ```text
-I looked through your files and their past versions. 3 things to look at with you.
+I looked through your files and their past versions. 3 things to look at with you. 3 more stay behind on their own.
 
 Please handle these first
   OpenAI API key                   src/config.py:2              sk-p…(44 chars)  [openai-key]
@@ -166,12 +167,14 @@ Staying behind on their own, nothing to do
 
 Things only in an old version won't come along: the clean copy starts fresh.
 Files like .env, and any you chose to leave out, stay on your computer.
-If any of these was a real key, still turn it off.
+If one of these keys was ever pushed anywhere, turn it off on the site that made it. If it never left your computer, you're fine.
 
 Nothing has left your computer. Tell me which of these are fine.
 ```
 
 Key values are masked, so the report is safe to paste into an AI chat.
+Other findings, like an address or a folder path, are shown in full so you
+can find them.
 Exit code is `0` when nothing needs you and `1` when something does.
 Things that stay behind on their own, like `.env` or keys only in an old
 version, don't count. `--deny FILE` marks files you chose to leave out. `--lang ko` shows the
@@ -196,14 +199,16 @@ in [`guides/`](guides/), and the places to share are in
 - **Phone home.** No tracking, no usage data. The checks run on your machine.
   Your AI tool still reads your files the way it always does, so the reports
   mask key values before they reach it.
-- **Run on Windows directly.** On Windows it runs inside WSL, Windows' built-in
-  Linux. It has been tried on macOS and Linux so far.
+- **Run on Windows directly.** On Windows it should run inside WSL, Windows'
+  built-in Linux, but that hasn't been tested yet. It has been tried on macOS
+  and Linux.
 
 ## Why it exists
 
 The person who started this builds things quickly and had never once made
-one public. It wasn't the code that was hard. It was not knowing what might
-leak, and not knowing how to show it. If that sounds familiar, this is for
+one public. It wasn't the code that was hard. It was the whole unfamiliar
+process: what might leak, which license, how to put it online, where to say
+hello. If that sounds familiar, this is for
 you.
 
 ## Contributing

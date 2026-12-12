@@ -187,7 +187,15 @@ class ScanTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertTrue(out.startswith("All clear."), out)
         self.assertIn("Staying behind on their own", out)
-        self.assertIn("still turn it off", out)
+        self.assertIn("turn it off on the site that made it", out)
+
+    def test_count_says_how_many_stay_behind(self):
+        self.write(".env", "OPENAI_API_KEY=%s\n" % ("sk-" + "proj-" + "x" * 30))
+        self.write("notes.md", "Home server 192.168.0.12\n")
+        self.commit()
+        code, out = self.text()
+        first = out.splitlines()[0]
+        self.assertIn("stay behind on their own", first)
 
     def test_korean_report(self):
         self.write("a.py", "T = '%s'\n" % FAKE_GH)

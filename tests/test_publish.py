@@ -119,6 +119,8 @@ class PublishTest(unittest.TestCase):
         self.assertIn(".gitignore", got)
         self.assertIn(".env  -- always left out: environment file", out)
         self.assertIn("6 files left out", out)
+        self.assertIn("notes.txt", out)
+        self.assertIn("git add", out)
 
     def test_user_deny_and_allow_lists(self):
         deny = os.path.join(self.tmp.name, "deny.txt")

@@ -73,9 +73,13 @@ def candidate_files(root):
     return sorted(files), False
 
 
-def untracked_count(root):
+def untracked_files(root):
     out = git(root, "ls-files", "-z", "--others", "--directory").stdout
-    return len([p for p in out.split("\0") if p and p.rstrip("/") != ".unveil"])
+    return [p for p in out.split("\0") if p and p.rstrip("/") != ".unveil"]
+
+
+def untracked_count(root):
+    return len(untracked_files(root))
 
 
 def select(root, files, allow, deny, lang="en"):
@@ -144,7 +148,13 @@ def build_manifest(source, output, included, sizes, excluded, untracked, dirty, 
                      human(sum(sizes.values()))))
     lines.append(say("pub_n_left", count(lang, len(excluded), "pub_file_one", "pub_file_many")))
     if untracked:
-        lines.append(say("pub_untracked", count(lang, untracked, "pub_entry_one", "pub_entry_many")))
+        names = untracked if isinstance(untracked, list) else []
+        n = len(names) if names else untracked
+        lines.append(say("pub_untracked", count(lang, n, "pub_entry_one", "pub_entry_many")))
+        if names:
+            shown = ", ".join(names[:5]) + (" …" if len(names) > 5 else "")
+            lines.append("    " + shown)
+            lines.append(say("pub_untracked_hint"))
     if dirty:
         lines.append(say("pub_dirty"))
     return "\n".join(lines) + "\n"
@@ -271,7 +281,7 @@ def do_publish(args):
         return 1
 
     sizes = {rel: os.path.getsize(os.path.join(source, rel)) for rel in included}
-    untracked = untracked_count(source) if is_git else None
+    untracked = untracked_files(source) if is_git else None
     dirty = bool(is_git and git(source, "status", "--porcelain", "--untracked-files=no").stdout.strip())
     text = build_manifest(source, output, included, sizes, excluded, untracked, dirty, args.dry_run, lang)
 

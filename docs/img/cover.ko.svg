@@ -26,9 +26,9 @@
   <circle cx="990" cy="104" r="70" fill="url(#glow)"/>
   <circle cx="990" cy="104" r="16" fill="#fff4d6"/>
   <g font-family="-apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif" fill="#ece8ff">
-    <text x="430" y="246" font-size="18" text-anchor="middle" opacity="0.85">살펴보기</text>
+    <text x="430" y="246" font-size="18" text-anchor="middle" opacity="0.85">확인</text>
     <text x="640" y="198" font-size="18" text-anchor="middle" opacity="0.85">깨끗한 사본</text>
-    <text x="850" y="160" font-size="18" text-anchor="middle" opacity="0.85">공유</text>
+    <text x="850" y="160" font-size="18" text-anchor="middle" opacity="0.85">알리기</text>
     <text x="80" y="296" font-size="40" font-weight="700" fill="#ffffff">Unveil</text>
     <text x="82" y="332" font-size="21" opacity="0.8">처음이어도 괜찮아요. AI와 한 걸음씩 공개해요.</text>
   </g>

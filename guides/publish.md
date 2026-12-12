@@ -153,7 +153,7 @@ Here's what the world will see.
   My App
   A tiny tool that turns receipts into a monthly summary.
 
-  14 files · 1 fresh start · MIT license
+  14 files · fresh history · MIT license
   Staying on your computer: .env, notes/todo.md
 
 Nothing has left your computer. When it feels right, the last step is yours.

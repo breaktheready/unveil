@@ -383,7 +383,10 @@ def report(findings, history=True, closing=None, lang="en", deny=()):
         lines.append("")
     else:
         n = len(left)
-        lines.append(say("count_one", looked) if n == 1 else say("count_many", looked, n))
+        head = say("count_one", looked) if n == 1 else say("count_many", looked, n)
+        if behind:
+            head += say("count_behind", len(behind))
+        lines.append(head)
         lines.append("")
         block(say("urgent"), urgent)
         block(say("check"), check)

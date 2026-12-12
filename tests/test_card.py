@@ -49,7 +49,7 @@ class CardTest(unittest.TestCase):
         self.assertIn("Receipt Buddy", out)
         self.assertIn("Turns receipts into a monthly summary.", out)
         self.assertNotIn("offline", out)
-        self.assertIn("3 files · 1 fresh start · MIT license", out)
+        self.assertIn("3 files · fresh history · MIT license", out)
         self.assertIn("Staying on your computer: .env, notes/a.md", out)
         self.assertNotIn("Want help", out)
 
