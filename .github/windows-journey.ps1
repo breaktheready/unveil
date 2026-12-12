@@ -96,8 +96,9 @@ if (Get-Command winget -ErrorAction SilentlyContinue) {
 }
 Say "git과 파이썬이 이미 있어요. 없으면 AI가 winget으로 설치하고, 나는 [예]만 누르면 돼요." `
     "git and Python are here. If not, your AI installs them with winget; you press Yes."
-$py = if ($python -eq "py") { @("-3") } else { @() }
-function Kit([string[]]$rest) { return Run $python ($py + $rest) }
+[string[]]$py = @()
+if ($python -eq "py") { $py = @("-3") }  # py picks Python 3 with -3
+function Kit([string[]]$rest) { return Run $python (@($py) + @($rest)) }
 
 # ---------------------------------------------------------------- bring Unveil in
 Title "Bring Unveil in (SETUP.md step 5)" "Unveil 가져오기" "It goes in a .unveil folder inside your project and never gets shared."
@@ -159,7 +160,7 @@ Check ($history -notmatch "PRACTICEonly") "no key anywhere in the copy's history
 
 Title "Run the copied app" "사본에서 앱이 잘 도는지 보기" "The copy still works."
 Push-Location receipt-buddy
-$null = Run $python ($py + @("src\app.py"))
+$null = Run $python (@($py) + @("src\app.py"))
 Pop-Location
 Check ($code -eq 0) "the app in the copy runs"
 
