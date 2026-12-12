@@ -70,7 +70,7 @@ jobs:
           py -3 checks/scan.py ~/bash-try --no-gitleaks || test $? -eq 1
           py -3 checks/publish.py ~/bash-try ~/bash-copy --dry-run --author-name T --author-email t@example.com
 
-      - name: record the journey in Korean
+      - name: record on the Windows desktop
         shell: pwsh
         working-directory: src
         run: |
@@ -78,29 +78,39 @@ jobs:
             choco install ffmpeg -y --no-progress | Out-Null
             $env:Path += ";C:\ProgramData\chocolatey\bin"
           }
-          # A bigger console window, in a font with Korean letters if this Windows has one.
-          New-Item -Path HKCU:\Console -Force | Out-Null
-          Set-ItemProperty HKCU:\Console FaceName "Malgun Gothic"
-          Set-ItemProperty HKCU:\Console FontSize 0x00100000
-          Set-ItemProperty HKCU:\Console WindowSize 0x002A0078
-          Set-ItemProperty HKCU:\Console ScreenBufferSize 0x0BB80078
-          Set-ItemProperty HKCU:\Console QuickEdit 0
-          $rec = Start-Process ffmpeg -PassThru -WindowStyle Hidden -RedirectStandardError ..\out\ffmpeg.log -ArgumentList `
-            "-y -f gdigrab -framerate 8 -draw_mouse 0 -i desktop -c:v libx264 -preset ultrafast -pix_fmt yuv420p ..\out\raw.mkv"
-          Start-Sleep -Seconds 3
-          $p = Start-Process powershell.exe -PassThru -Wait -ArgumentList `
-            "-NoLogo -NoProfile -ExecutionPolicy Bypass -File .github\windows-journey.ps1 -Kit `"$PWD`" -Branch journey -Lang ko -Work `"$env:RUNNER_TEMP\journey-ko`" -Log ..\out\journey-ko.log"
-          Start-Sleep -Seconds 2
-          Stop-Process -Id $rec.Id
-          Start-Sleep -Seconds 2
-          "journey exit code: " + $p.ExitCode
-          Get-Content ..\out\journey-ko.log -Encoding UTF8 -ErrorAction SilentlyContinue
-          ffmpeg -v error -y -i ..\out\raw.mkv -c:v libx264 -pix_fmt yuv420p -movflags +faststart ..\out\windows-journey-ko.mp4
-          ffmpeg -v error -y -i ..\out\raw.mkv -vf "setpts=0.5*PTS,fps=6,scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse" ..\out\windows-journey-ko.gif
           New-Item -ItemType Directory ..\out\frames -Force | Out-Null
-          ffmpeg -v error -y -i ..\out\raw.mkv -vf "fps=1/15" ..\out\frames\frame-%02d.png
-          Remove-Item ..\out\raw.mkv
-          if ($p.ExitCode -ne 0) { exit 1 }
+          # A bigger console window, in a Korean font that ships with Windows.
+          New-Item -Path HKCU:\Console -Force | Out-Null
+          Set-ItemProperty HKCU:\Console FaceName "GulimChe"
+          Set-ItemProperty HKCU:\Console FontFamily 0x36
+          Set-ItemProperty HKCU:\Console FontSize 0x00120000
+          Set-ItemProperty HKCU:\Console WindowSize 0x00260064
+          Set-ItemProperty HKCU:\Console ScreenBufferSize 0x0BB80064
+          Set-ItemProperty HKCU:\Console QuickEdit 0
+
+          function Record($name, $journeyArgs) {
+            $rec = Start-Process ffmpeg -PassThru -WindowStyle Hidden -RedirectStandardError "..\out\ffmpeg-$name.log" -ArgumentList `
+              "-y -f gdigrab -framerate 8 -draw_mouse 0 -i desktop -c:v libx264 -preset ultrafast -pix_fmt yuv420p ..\out\$name.mkv"
+            Start-Sleep -Seconds 3
+            $p = Start-Process powershell.exe -PassThru -Wait -ArgumentList `
+              ("-NoLogo -NoProfile -ExecutionPolicy Bypass -File .github\windows-journey.ps1 -Kit `"$PWD`" -Branch journey " + $journeyArgs)
+            Start-Sleep -Seconds 2
+            Stop-Process -Id $rec.Id
+            Start-Sleep -Seconds 2
+            ffmpeg -v error -y -i "..\out\$name.mkv" -c:v libx264 -pix_fmt yuv420p -movflags +faststart "..\out\$name.mp4"
+            ffmpeg -v error -y -i "..\out\$name.mkv" -vf "fps=1/10" "..\out\frames\$name-%02d.png"
+            Remove-Item "..\out\$name.mkv"
+            Write-Host ("$name exit code: " + $p.ExitCode)
+            return $p.ExitCode
+          }
+
+          # 1. The test run, as evidence: every check shown.
+          $a = Record "windows-journey-test" ("-Lang ko -Pause 1 -Work `"$env:RUNNER_TEMP\rec-test`" -Log ..\out\journey-test.log")
+          # 2. The how-to: captions in Korean and English, slower, test-only steps left out.
+          $b = Record "windows-howto" ("-Lang ko -Tour -Pause 3 -Work `"$env:RUNNER_TEMP\rec-tour`" -Log ..\out\journey-tour.log")
+          ffmpeg -v error -y -i ..\out\windows-howto.mp4 -vf "fps=5,scale=900:-1:flags=lanczos,split[x][y];[x]palettegen=max_colors=64[p];[y][p]paletteuse" ..\out\windows-howto.gif
+          Get-Content ..\out\journey-test.log -Encoding UTF8 -ErrorAction SilentlyContinue
+          if ($a -ne 0 -or $b -ne 0) { exit 1 }
 
       # GitHub's own action, the one way to hand files back from a run.
       - name: keep the video and logs
