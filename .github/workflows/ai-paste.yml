@@ -1,0 +1,79 @@
+name: AI tool paste (started by hand)
+# A real AI tool, Claude Code, follows the start sentence on Windows, with a
+# fixed script playing the person. It needs an Anthropic API key saved as the
+# repository secret ANTHROPIC_API_KEY, and each run costs a little.
+# Only someone with write access can start it, from the Actions tab. It never
+# runs for pull requests, so a pull request from someone else's copy of the
+# repository can't reach the key.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Which version of Unveil the AI reads (main, or a branch to try before merging)"
+        default: main
+      budget:
+        description: "Most this run may spend, in US dollars"
+        default: "3"
+      model:
+        description: "Claude model for Claude Code (sonnet, opus or haiku)"
+        default: sonnet
+permissions:
+  contents: read
+jobs:
+  paste:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: is there a key?
+        id: key
+        shell: pwsh
+        env:
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+        run: |
+          if ($env:HAS_KEY -eq "true") { "run=yes" >> $env:GITHUB_OUTPUT; "The key is there." }
+          else {
+            "::notice::No ANTHROPIC_API_KEY secret yet, so nothing ran and nothing was spent. Add it under Settings > Secrets and variables > Actions, then start this again."
+            "run=no" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: get this repository's script
+        if: steps.key.outputs.run == 'yes'
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q src && cd src
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" \
+            fetch -q --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+
+      - name: install Claude Code
+        if: steps.key.outputs.run == 'yes'
+        shell: pwsh
+        run: |
+          npm install -g --no-audit --no-fund @anthropic-ai/claude-code@2.1.346
+          claude --version
+
+      - name: paste the sentence and answer like a person
+        if: steps.key.outputs.run == 'yes'
+        shell: pwsh
+        working-directory: src
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_GIT_BASH_PATH: C:\Program Files\Git\bin\bash.exe
+          DISABLE_AUTOUPDATER: "1"
+          REF: ${{ inputs.ref }}
+          BUDGET: ${{ inputs.budget }}
+          MODEL: ${{ inputs.model }}
+        run: |
+          ./.github/ai-paste.ps1 -Ref $env:REF -Budget ([double]$env:BUDGET) -Model $env:MODEL
+
+      - name: keep the conversation
+        if: ${{ always() && steps.key.outputs.run == 'yes' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-paste
+          path: out
+          retention-days: 14

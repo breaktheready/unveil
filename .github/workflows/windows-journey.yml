@@ -282,7 +282,7 @@ jobs:
           "Culture: " + (Get-Culture).Name
           "UI language override: " + (Get-WinUILanguageOverride).Name
           "System locale (after restart): " + (Get-WinSystemLocale).Name
-          py -3 -c "import sys; sys.path.insert(0, 'checks'); import words; print('display language id', hex(words.windows_language() or 0), '-> the kit picks', words.pick())"
+          py -3 -c "import sys; sys.path.insert(0, 'checks'); import words; print('display language id', hex(words.windows_language() or 0), 'region language id', hex(words.windows_region_language() or 0), '-> the kit picks', words.pick())"
 
       - name: the journey with no --lang, in a code page 949 console
         shell: cmd
@@ -292,8 +292,8 @@ jobs:
           py -3 -c "import sys; sys.path.insert(0, 'checks'); import words; print(words.pick())" > "%RUNNER_TEMP%\picked.txt"
           set /p PICKED=<"%RUNNER_TEMP%\picked.txt"
           echo The kit picks: %PICKED%
-          if "%PICKED%"=="ko" (set EXPECT=-ExpectKorean) else (set EXPECT=)
-          powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File .github\windows-journey.ps1 -Kit "%CD%" -Branch journey -Lang auto -Pause 0 %EXPECT% -Work "%RUNNER_TEMP%\ko-auto"
+          if not "%PICKED%"=="ko" (echo Windows is set to Korean, but the kit didn't pick Korean & exit /b 1)
+          powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File .github\windows-journey.ps1 -Kit "%CD%" -Branch journey -Lang auto -Pause 0 -ExpectKorean -Work "%RUNNER_TEMP%\ko-auto"
 
       - name: what the UTF-8 line in START.md fixes (shown, not checked)
         if: ${{ !cancelled() }}

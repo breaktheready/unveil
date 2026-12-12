@@ -21,7 +21,7 @@ def pick(lang=None):
         value = os.environ.get(var)
         if value:
             return "ko" if value.lower().startswith("ko") else "en"
-    if sys.platform == "win32" and windows_language() == KOREAN_LANGID:
+    if sys.platform == "win32" and KOREAN_LANGID in (windows_language(), windows_region_language()):
         return "ko"
     return "en"
 
@@ -34,6 +34,19 @@ def windows_language():
     try:
         import ctypes
         return ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF
+    except (ImportError, AttributeError, OSError):
+        return None
+
+
+def windows_region_language():
+    """The primary language of Windows' region format (Settings > Time & language), or None.
+
+    Someone in Korea who installed Windows in English usually still sets the
+    region to Korean, so this counts too.
+    """
+    try:
+        import ctypes
+        return ctypes.windll.kernel32.GetUserDefaultLCID() & 0x3FF
     except (ImportError, AttributeError, OSError):
         return None
 

@@ -68,7 +68,7 @@ py unveil/checks/practice.py ~/unveil-practice
 py unveil/checks/scan.py ~/unveil-practice
 ```
 
-Add `--lang ko` for Korean. On Korean Windows it picks Korean by itself.
+Add `--lang ko` for Korean. If Windows or its region is set to Korean, it picks Korean by itself.
 </details>
 
 ## What doesn't work yet

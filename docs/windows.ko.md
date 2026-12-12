@@ -65,7 +65,7 @@ py unveil/checks/practice.py ~/unveil-practice --lang ko
 py unveil/checks/scan.py ~/unveil-practice --lang ko
 ```
 
-한국어 윈도우라면 `--lang ko`를 빼도 알아서 우리말로 나와요.
+윈도우나 지역 설정이 한국어라면 `--lang ko`를 빼도 알아서 우리말로 나와요.
 </details>
 
 ## 아직 안 되는 것

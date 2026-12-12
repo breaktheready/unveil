@@ -78,12 +78,14 @@ class WindowsTest(unittest.TestCase):
 
     def test_korean_windows_picks_korean(self):
         env = {k: v for k, v in os.environ.items() if k not in ("UNVEIL_LANG", "LC_ALL", "LC_MESSAGES", "LANG")}
-        with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(sys, "platform", "win32"), \
-                mock.patch.object(words, "windows_language", return_value=words.KOREAN_LANGID):
-            self.assertEqual(words.pick(), "ko")
-        with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(sys, "platform", "win32"), \
-                mock.patch.object(words, "windows_language", return_value=0x09):  # English
-            self.assertEqual(words.pick(), "en")
+        cases = [(words.KOREAN_LANGID, 0x09, "ko"),   # Korean Windows, any region
+                 (0x09, words.KOREAN_LANGID, "ko"),   # English Windows, region set to Korea
+                 (0x09, 0x09, "en")]                  # English all the way
+        for display, region, want in cases:
+            with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(sys, "platform", "win32"), \
+                    mock.patch.object(words, "windows_language", return_value=display), \
+                    mock.patch.object(words, "windows_region_language", return_value=region):
+                self.assertEqual(words.pick(), want, (display, region))
 
     def test_korean_output_survives_an_old_code_page(self):
         # On Windows, output read by an AI tool goes through cp1252 or cp949 unless we say UTF-8.
