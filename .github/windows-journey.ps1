@@ -20,6 +20,9 @@ param(
 # Not "Stop": Windows PowerShell 5.1 would treat git's normal progress lines on
 # stderr as errors. Each step checks its own result instead.
 $ErrorActionPreference = "Continue"
+# Windows PowerShell reads a program's output in the old console code page.
+# The scripts write UTF-8, so say so, as guides/START.md tells the AI to.
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
 if ($Log) { Start-Transcript -Path $Log -Force | Out-Null }
 $failures = @()
 $n = 0
