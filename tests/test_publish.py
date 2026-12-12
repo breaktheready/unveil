@@ -123,6 +123,14 @@ class PublishTest(unittest.TestCase):
         self.assertIn("notes.txt", out)
         self.assertIn("git add", out)
 
+    def test_one_untracked_file_reads_right_and_unveilignore_is_not_listed(self):
+        self.write(".unveilignore", "private-ip:notes.md\n")  # the kit's notes, never shared
+        self.write("notes.txt", "x")  # untracked
+        code, out = self.publish()
+        self.assertEqual(code, 0, out)
+        self.assertIn("1 other file or folder that git doesn't keep track of stays on your computer", out)
+        self.assertNotIn(".unveilignore", out.split("In short:")[1])
+
     def test_user_deny_and_allow_lists(self):
         deny = os.path.join(self.tmp.name, "deny.txt")
         with open(deny, "w") as f:

@@ -11,6 +11,7 @@ left to the person. This script never talks to any site itself.
 """
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -223,10 +224,18 @@ def main(argv=None):
     ap.add_argument("--lang", help="en or ko (default: UNVEIL_LANG, then the system language)")
     args = ap.parse_args(argv)
 
+    lang = words.pick(args.lang)
+    if args.url and not re.match(r"https?://[^\s/]+\.[^\s]+$", args.url.strip()):
+        print(words.say(lang, "share_bad_url", args.url), file=sys.stderr)
+        return 2
     text = ""
     if args.text_file:
-        with open(args.text_file, encoding="utf-8") as f:
-            text = f.read().strip()
+        try:
+            with open(os.path.expanduser(args.text_file), encoding="utf-8") as f:
+                text = f.read().strip()
+        except (OSError, UnicodeDecodeError):
+            print(words.say(lang, "share_no_text_file", args.text_file), file=sys.stderr)
+            return 2
     link = build_link(args.site, args.title, args.url, text, args.subreddit)
     copied = copy_to_clipboard(text) if (args.copy and text) else False
     opened = webbrowser.open(link) if args.open else False
@@ -236,7 +245,7 @@ def main(argv=None):
                           "title_too_long": args.site == "hn" and len(args.title) > HN_TITLE_MAX},
                          ensure_ascii=False, indent=2))
     else:
-        print(render(args.site, link, copied, bool(text), words.pick(args.lang), bool(opened), args.title),
+        print(render(args.site, link, copied, bool(text), lang, bool(opened), args.title),
               end="")
     return 0
 

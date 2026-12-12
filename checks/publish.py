@@ -75,7 +75,9 @@ def candidate_files(root):
 
 def untracked_files(root):
     out = git(root, "ls-files", "-z", "--others", "--directory").stdout
-    return [p for p in out.split("\0") if p and p.rstrip("/") != ".unveil"]
+    # .unveil is the kit, and .unveilignore is the person's notes for it. Neither
+    # ever goes out, so listing them as "add it if it should go out" only confuses.
+    return [p for p in out.split("\0") if p and p.rstrip("/") not in (".unveil", ".unveilignore")]
 
 
 def untracked_count(root):
@@ -148,7 +150,8 @@ def build_manifest(source, output, included, sizes, excluded, untracked, dirty, 
     if untracked:
         names = untracked if isinstance(untracked, list) else []
         n = len(names) if names else untracked
-        lines.append(say("pub_untracked", count(lang, n, "pub_entry_one", "pub_entry_many")))
+        lines.append(say("pub_untracked_one" if n == 1 else "pub_untracked",
+                         count(lang, n, "pub_entry_one", "pub_entry_many")))
         if names:
             shown = ", ".join(names[:5]) + (" …" if len(names) > 5 else "")
             lines.append("    " + shown)

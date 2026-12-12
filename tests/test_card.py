@@ -51,6 +51,21 @@ class CardTest(unittest.TestCase):
             f.write("x")
         self.assertEqual(card.build(repo, None)["files"], 2)
 
+    def test_a_project_with_history_is_not_called_fresh(self):
+        repo = os.path.join(self.tmp, "the-project")
+        os.makedirs(repo)
+        env = dict(os.environ, GIT_AUTHOR_NAME="T", GIT_AUTHOR_EMAIL="t@example.com",
+                   GIT_COMMITTER_NAME="T", GIT_COMMITTER_EMAIL="t@example.com")
+        subprocess.run(["git", "-C", repo, "init", "-q"], check=True, env=env)
+        for i in range(3):
+            with open(os.path.join(repo, "README.md"), "w") as f:
+                f.write("# App\n\nVersion %d.\n" % i)
+            subprocess.run(["git", "-C", repo, "add", "-A"], check=True, env=env)
+            subprocess.run(["git", "-C", repo, "commit", "-q", "-m", str(i)], check=True, env=env)
+        out = card.render(card.build(repo, None))
+        self.assertNotIn("fresh history", out)
+        self.assertIn("3 saved versions in its history", out)
+
     def test_full_card(self):
         self.write("README.md", '<p align="center"><img src="x.svg"></p>\n\n# Receipt Buddy\n\n'
                    "Turns **receipts** into a [monthly](x) summary. It runs offline.\n")

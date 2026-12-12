@@ -350,7 +350,7 @@ def main(argv=None):
 
     root = os.path.abspath(os.path.expanduser(args.path))
     if not os.path.isdir(root):
-        print("not a directory: %s" % args.path, file=sys.stderr)
+        print(words.say(lang, "no_folder", args.path), file=sys.stderr)
         return 2
 
     ignore = load_ignore(root)
