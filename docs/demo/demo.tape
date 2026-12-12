@@ -9,11 +9,12 @@ Output docs/demo/demo.gif
 Output docs/demo/demo.mp4
 
 Set Shell "bash"
-Set FontSize 16
+Set FontSize 19
 Set Width 1440
-Set Height 720
-Set Padding 24
-Set Theme "Catppuccin Latte"
+Set Height 760
+Set Padding 32
+Set Theme "Catppuccin Mocha"
+Set WindowBar Colorful
 Set TypingSpeed 22ms
 Set PlaybackSpeed 1.0
 
@@ -72,6 +73,13 @@ Enter
 Type "python3 .unveil/checks/card.py receipt-buddy"
 Enter
 Sleep 6s
+
+Type "clear" Enter
+Type "# Back another day? It knows where you left off."
+Enter
+Type "python3 .unveil/checks/where.py --deny leave-out.txt unveil-practice"
+Enter
+Sleep 5s
 
 Type "clear" Enter
 Type "# 4. Share. The post page opens with the title and link. You press the button."
