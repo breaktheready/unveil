@@ -9,7 +9,7 @@ Output docs/demo/demo.gif
 Output docs/demo/demo.mp4
 
 Set Shell "bash"
-Set FontSize 19
+Set FontSize 17
 Set Width 1440
 Set Height 760
 Set Padding 32
@@ -20,7 +20,7 @@ Set PlaybackSpeed 1.0
 
 # Quiet setup: a fresh folder with Unveil in it as .unveil, like SETUP.md does.
 Hide
-Type `export KIT="$PWD" PS1='$ ' && rm -rf /tmp/unveil-demo && mkdir /tmp/unveil-demo && cd /tmp/unveil-demo && ln -s "$KIT" .unveil && clear`
+Type `export UNVEIL_COLOR=always KIT="$PWD" PS1='$ ' && rm -rf /tmp/unveil-demo && mkdir /tmp/unveil-demo && cd /tmp/unveil-demo && ln -s "$KIT" .unveil && clear`
 Enter
 Sleep 500ms
 Show
