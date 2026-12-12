@@ -10,7 +10,6 @@ left to the person. This script never talks to any site itself.
         --text-file draft.txt [--copy] [--open]
 """
 import argparse
-import codecs
 import json
 import shutil
 import subprocess
@@ -110,8 +109,10 @@ CLIPBOARD = [
 
 
 def clipboard_bytes(text, how):
+    # clip.exe reads UTF-16 without a byte-order mark; with one, the mark ends
+    # up on the clipboard and pastes as an invisible first character.
     if how == "utf-16":
-        return codecs.BOM_UTF16_LE + text.encode("utf-16-le")
+        return text.encode("utf-16-le")
     return text.encode("utf-8")
 
 

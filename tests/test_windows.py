@@ -176,10 +176,10 @@ class WindowsTest(unittest.TestCase):
 
     # ---- clipboard ----
 
-    def test_windows_clipboard_gets_utf16_with_a_mark(self):
+    def test_clip_exe_gets_utf16_without_a_mark(self):
         data = share.clipboard_bytes("안녕 ✓", "utf-16")
-        self.assertTrue(data.startswith(codecs.BOM_UTF16_LE))
-        self.assertEqual(data[2:].decode("utf-16-le"), "안녕 ✓")
+        self.assertFalse(data.startswith(codecs.BOM_UTF16_LE))
+        self.assertEqual(data.decode("utf-16-le"), "안녕 ✓")
 
     def test_clipboard_falls_back_to_windows_clip(self):
         found = {"clip": r"C:\Windows\system32\clip.exe"}
@@ -189,7 +189,7 @@ class WindowsTest(unittest.TestCase):
             self.assertTrue(share.copy_to_clipboard("안녕"))
         args, kwargs = run.call_args
         self.assertEqual(args[0], [found["clip"]])
-        self.assertEqual(kwargs["input"], codecs.BOM_UTF16_LE + "안녕".encode("utf-16-le"))
+        self.assertEqual(kwargs["input"], "안녕".encode("utf-16-le"))
 
     def test_no_clipboard_tool_says_so(self):
         with mock.patch.object(share, "windows_clipboard", return_value=False), \

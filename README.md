@@ -123,8 +123,8 @@ That's all you do. Your AI checks your computer, gets anything that's
 missing, and brings Unveil in. If it needs you, it says so in plain words:
 on a Mac without Apple's developer tools, that's one **Install** button in a
 small window, about 10 minutes. On Windows without Python or git, it's a
-**Yes** or two while Windows installs them. Your tool may ask before each
-command; that's it keeping you safe.
+**Yes** or two while Windows installs them ([more on Windows](docs/windows.md)).
+Your tool may ask before each command; that's it keeping you safe.
 
 Then it offers a practice project first: a small made-up app with a few
 problems hidden on purpose. The keys in it are fake. Go all the way to the
@@ -206,9 +206,9 @@ in [`guides/`](guides/), and the places to share are in
 - **Record the terminal video on Windows.** The optional short video of a
   command line tool uses a Mac and Linux recorder. On Windows you record the
   screen yourself instead (the Snipping Tool can). Everything else runs on
-  Windows, in PowerShell, Git Bash or WSL. Its tests pass on Windows, but no
-  one has walked the whole journey on a Windows computer yet. If something
-  feels off there, please tell us.
+  Windows, in PowerShell, Git Bash or WSL. The whole journey runs on a
+  Windows server in GitHub's cloud with every proposed change, but no one has
+  tried it on a home PC yet. If something feels off there, please tell us.
 
 ## Why it exists
 

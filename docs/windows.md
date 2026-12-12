@@ -7,13 +7,28 @@ here the same way it does on a Mac: you paste one sentence into your AI
 tool, and it walks you through the rest. You don't need WSL, and you don't
 need to learn the terminal.
 
-<p align="center">
-  <img src="demo/windows-howto.gif" alt="A Windows PowerShell window: checking the computer, the practice project, the check, the fixes, the license, the clean copy, the card and the share page, with captions in Korean and English" width="100%">
-</p>
+Every step below was run on a real Windows computer in GitHub's cloud,
+with fake keys, every time a change to the kit is proposed.
 
-This video was recorded on a Windows computer in GitHub's cloud. The steps
-in it are the ones your AI runs for you. Each one has a caption in Korean
-and English.
+## What it looks like
+
+Here's what your AI does with you, in order. You mostly read and answer.
+
+1. **Check the computer.** It looks for git and Python, and installs them if
+   they're missing.
+2. **Practice first.** It makes a small made-up app with a few problems
+   hidden on purpose. The keys in it are fake.
+3. **Look for private things.** It finds the hidden key, a home network
+   address and a folder path with a username. Keys show only their first
+   few letters.
+4. **Fix them together.** It moves the key out of the code and cleans the
+   notes, then checks again until it's clear.
+5. **Pick a license.** It explains the choices in plain words. You decide.
+6. **Make a clean copy.** A new folder with only the files you meant to
+   share, and a fresh history. `.env` and old backups stay behind.
+7. **See the card.** A short preview of what the world will see.
+8. **Get a post ready.** It opens the posting page with the title filled in
+   and puts your text on the clipboard. You press the button yourself.
 
 ## Get started
 
@@ -61,7 +76,7 @@ Add `--lang ko` for Korean. On Korean Windows it picks Korean by itself.
 - The short terminal video in the optional show step uses a recorder made
   for Mac and Linux. On Windows, record the screen yourself instead: the
   Snipping Tool can (**Windows-Shift-R** on recent versions).
-- The video above was made on a Windows server in the cloud, not a home PC.
+- These checks ran on a Windows server in the cloud, not a home PC.
   Winget's questions on a brand-new computer, and Korean Windows set up from
   scratch, haven't been tried by a person yet. If something feels off, please
   [tell us](https://github.com/breaktheready/unveil/issues).
