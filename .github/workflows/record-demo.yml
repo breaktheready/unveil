@@ -1,0 +1,50 @@
+# TEMPORARY: records docs/demo/demo.tape with VHS and commits the gif/mp4
+# back to this branch. Removed again before review.
+name: record demo (temporary)
+on:
+  push:
+    branches: [claude/overnight-polish-65vn1v]
+    paths: [docs/demo/demo.tape, .github/workflows/record-demo.yml]
+permissions:
+  contents: write
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: checkout
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q src && cd src
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" \
+            fetch -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_REF"
+          git checkout -q -B "$GITHUB_REF_NAME" FETCH_HEAD
+      - name: tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg ttyd fonts-jetbrains-mono
+          curl -fsSL -o vhs.deb https://github.com/charmbracelet/vhs/releases/download/v0.10.0/vhs_0.10.0_amd64.deb
+          sudo dpkg -i vhs.deb
+          vhs --version
+      - name: record
+        working-directory: src
+        run: |
+          git config --global user.name Mina
+          git config --global user.email mina@example.com
+          vhs docs/demo/demo.tape
+          ls -la docs/demo
+      - name: commit back
+        working-directory: src
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/demo/demo.gif docs/demo/demo.mp4
+          git commit -q -m "Re-record the terminal demo with the new screens" || exit 0
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          git -c http.extraheader="AUTHORIZATION: basic $auth" \
+            push -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "HEAD:$GITHUB_REF"
