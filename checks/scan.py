@@ -448,4 +448,5 @@ def report(findings, history=True, closing=None, lang="en", deny=()):
 
 if __name__ == "__main__":
     words.setup_output()
+    words.need_git()
     sys.exit(main())

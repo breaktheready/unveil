@@ -116,6 +116,24 @@ class ColorTest(unittest.TestCase):
         self.assertNotIn(";36m", out)
 
 
+class NeedGitTest(unittest.TestCase):
+    def test_missing_git_gets_plain_words_not_a_traceback(self):
+        from unittest import mock
+        from io import StringIO
+        err = StringIO()
+        with mock.patch.object(words.shutil, "which", return_value=None), \
+                mock.patch.object(words.sys, "stderr", err):
+            with self.assertRaises(SystemExit) as stop:
+                words.need_git(["unveil-practice", "--lang", "ko"])
+        self.assertEqual(stop.exception.code, 2)
+        self.assertIn("git을 찾지 못했어요", err.getvalue())
+
+    def test_git_there_means_nothing_happens(self):
+        from unittest import mock
+        with mock.patch.object(words.shutil, "which", return_value="/usr/bin/git"):
+            self.assertIsNone(words.need_git(["x"]))
+
+
 class CardShapeTest(unittest.TestCase):
     def test_lines_frame_what_goes_out_and_never_get_too_wide(self):
         long = "A" * 200

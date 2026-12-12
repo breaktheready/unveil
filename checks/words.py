@@ -6,6 +6,7 @@ anything else is English.
 For other languages the AI translates the English output, as the guides say.
 """
 import os
+import shutil
 import sys
 import unicodedata
 
@@ -117,6 +118,25 @@ def paint(text, *styles):
     return "\033[%sm%s\033[0m" % (codes, text)
 
 
+def need_git(argv=None):
+    """Stop in plain words when git can't be found, instead of a long Python error.
+
+    Common right after installing git on Windows: a window that was already open
+    doesn't see it yet.
+    """
+    if shutil.which("git"):
+        return
+    argv = sys.argv[1:] if argv is None else argv
+    lang = None
+    for i, a in enumerate(argv):
+        if a == "--lang" and i + 1 < len(argv):
+            lang = argv[i + 1]
+        elif a.startswith("--lang="):
+            lang = a.split("=", 1)[1]
+    print(say(pick(lang), "no_git"), file=sys.stderr)
+    sys.exit(2)
+
+
 def setup_output():
     """Call once at the start of a script: UTF-8 output, and color for a terminal."""
     global COLOR
@@ -201,6 +221,9 @@ WORDS = {
         "gitleaks_yes": "(Second opinion from gitleaks: yes.)",
         "gitleaks_no": "(Second opinion from gitleaks: not installed, that's fine.)",
         "no_folder": "I couldn't find that folder: %s",
+        "no_git": "I couldn't find git on this computer. Unveil needs it to look through old versions and make\n"
+                  "the clean copy. If you just installed it, close this window (or your AI tool) and open it again,\n"
+                  "then try once more. Nothing has left your computer.",
         # card.py
         "card_head": "Here's what the world will see.",
         "card_no_line": "(no one-line introduction yet)",
@@ -407,6 +430,8 @@ WORDS = {
         "gitleaks_yes": "(gitleaks로 한 번 더 확인했어요.)",
         "gitleaks_no": "(gitleaks는 설치돼 있지 않아요. 괜찮아요.)",
         "no_folder": "그 폴더를 찾지 못했어요: %s",
+        "no_git": "이 컴퓨터에서 git을 찾지 못했어요. Unveil은 예전 버전을 살펴보고 깨끗한 사본을 만들 때 git이 필요해요.\n"
+                  "방금 설치했다면 이 창(또는 AI 도구)을 닫았다가 다시 열고 한 번 더 해 보세요. 아무것도 컴퓨터 밖으로 나가지 않았어요.",
         "card_head": "공개하면 이렇게 보여요.",
         "card_no_line": "(아직 한 줄 소개가 없어요)",
         "card_files_one": "파일 %d개",

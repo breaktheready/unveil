@@ -468,4 +468,5 @@ def main(argv=None):
 
 if __name__ == "__main__":
     words.setup_output()
+    words.need_git()
     sys.exit(main())
