@@ -10,11 +10,13 @@
 param(
     [string]$Kit,               # a folder holding the Unveil repository
     [string]$Branch = "main",
-    [string]$Lang = "en",
+    [string]$Lang = "en",       # "auto": pass no --lang, and let the kit pick from Windows
     [string]$Work = "$env:TEMP\unveil-journey",
     [int]$Pause = 2,            # seconds between steps, so a video can be followed
     [string]$Log = "",          # also save everything shown to this file
-    [switch]$Tour               # the how-to video: captions, slower, no test-only steps
+    [switch]$Tour,              # the how-to video: captions, slower, no test-only steps
+    [switch]$ExpectKorean,      # with -Lang auto: Windows is set up in Korean, so expect Korean
+    [switch]$NoUtf8Fix          # leave out the line START.md gives, to show what it fixes
 )
 
 # Not "Stop": Windows PowerShell 5.1 would treat git's normal progress lines on
@@ -22,7 +24,7 @@ param(
 $ErrorActionPreference = "Continue"
 # Windows PowerShell reads a program's output in the old console code page.
 # The scripts write UTF-8, so say so, as guides/START.md tells the AI to.
-[Console]::OutputEncoding = [Text.Encoding]::UTF8
+if (-not $NoUtf8Fix) { [Console]::OutputEncoding = [Text.Encoding]::UTF8 }
 if ($Log) { Start-Transcript -Path $Log -Force | Out-Null }
 $failures = @()
 $n = 0
@@ -101,7 +103,17 @@ Say "git과 파이썬이 이미 있어요. 없으면 AI가 winget으로 설치�
     "git and Python are here. If not, your AI installs them with winget; you press Yes."
 [string[]]$py = @()
 if ($python -eq "py") { $py = @("-3") }  # py picks Python 3 with -3
-function Kit([string[]]$rest) { return Run $python (@($py) + @($rest)) }
+function Kit([string[]]$rest) {
+    if ($Lang -eq "auto") {
+        # Drop "--lang auto" so the kit picks the language itself, as it does for a person.
+        $kept = @(); for ($i = 0; $i -lt $rest.Count; $i++) {
+            if ($rest[$i] -eq "--lang" -and $rest[$i + 1] -eq "auto") { $i++; continue }
+            $kept += $rest[$i]
+        }
+        $rest = $kept
+    }
+    return Run $python (@($py) + @($rest))
+}
 
 # ---------------------------------------------------------------- bring Unveil in
 Title "Bring Unveil in (SETUP.md step 5)" "Unveil 가져오기" "It goes in a .unveil folder inside your project and never gets shared."
@@ -115,7 +127,7 @@ Check (Test-Path ".unveil\checks\scan.py") "Unveil is in .unveil"
 Title "Make the practice project (fake keys only)" "연습 프로젝트 만들기" "A tiny made-up app with a few problems hidden on purpose. The keys are fake."
 $made = Kit @(".unveil\checks\practice.py", "unveil-practice", "--lang", $Lang)
 Check ($code -eq 0) "practice project made"
-if ($Lang -eq "ko") { Check ($made -match "[\uAC00-\uD7A3]") "Korean output reads as Korean letters" }
+if ($Lang -eq "ko" -or $ExpectKorean) { Check ($made -match "[\uAC00-\uD7A3]") "Korean output reads as Korean letters" }
 
 Title "Check it (guides/review.md)" "공개해도 되는지 확인하기" "Looks through the files and their old versions for keys and private things."
 $report = Kit @(".unveil\checks\scan.py", "unveil-practice", "--no-gitleaks", "--lang", $Lang)

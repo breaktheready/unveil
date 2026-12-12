@@ -148,3 +148,158 @@ jobs:
           name: windows-journey
           path: out
           retention-days: 14
+
+  # A computer without git or Python, set up the way guides/SETUP.md says,
+  # with winget run like an AI tool runs it: nobody at the keyboard.
+  fresh-computer:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - name: checkout
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git init -q src && cd src
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" \
+            fetch -q --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$SHA"
+          git checkout -q -B journey FETCH_HEAD
+
+      - name: take git and Python away
+        shell: pwsh
+        run: |
+          $u = "C:\Program Files\Git\unins000.exe"
+          if (Test-Path $u) { Start-Process $u -ArgumentList "/VERYSILENT /NORESTART /SUPPRESSMSGBOXES" -Wait }
+          foreach ($f in "C:\Windows\py.exe", "C:\Windows\pyw.exe") {
+            if (Test-Path $f) { Rename-Item $f ((Split-Path $f -Leaf) + ".hidden") }
+          }
+          foreach ($scope in "Machine", "User") {
+            $keep = ([Environment]::GetEnvironmentVariable("Path", $scope) -split ";") |
+              Where-Object { $_ -and $_ -notmatch "\\Python|\\Git\\|hostedtoolcache" }
+            [Environment]::SetEnvironmentVariable("Path", ($keep -join ";"), $scope)
+          }
+          "Python versions Windows still lists as installed:"
+          Get-ChildItem HKLM:\SOFTWARE\Python\PythonCore, HKCU:\SOFTWARE\Python\PythonCore -ErrorAction SilentlyContinue |
+            ForEach-Object { "  " + $_.PSChildName }
+
+      - name: SETUP step 2, in a new window
+        shell: pwsh
+        run: |
+          $env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")
+          foreach ($c in "git", "py", "python", "winget") {
+            $g = Get-Command $c -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+            "{0,-7} {1}" -f $c, ($(if ($g) { $g.Source } else { "(not found)" }))
+          }
+          if (Get-Command git -CommandType Application -ErrorAction SilentlyContinue) { "git is still here, so this isn't a fresh computer"; exit 1 }
+
+      - name: SETUP step 3, winget with nobody at the keyboard
+        shell: pwsh
+        run: |
+          $env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")
+          New-Item -ItemType Directory ..\out -Force | Out-Null
+          $empty = "$env:RUNNER_TEMP\no-keyboard.txt"; Set-Content $empty "" -NoNewline
+          $winget = (Get-Command winget).Source
+          # Exactly the commands in guides/SETUP.md. An AI tool's shell has no
+          # keyboard, so anything winget asks gets no answer.
+          $results = @()
+          foreach ($id in "Git.Git", "Python.Python.3.12") {
+            $log = "..\out\winget-$id.txt"
+            $p = Start-Process $winget -ArgumentList "install -e --id $id --source winget" -PassThru -NoNewWindow `
+                   -RedirectStandardInput $empty -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+            $null = $p.Handle  # so the exit code can be read afterwards
+            if (-not $p.WaitForExit(900000)) { $p.Kill(); "winget $id still waiting after 15 minutes" }
+            "== winget install $id -> exit code $($p.ExitCode)"
+            Get-Content $log, "$log.err" -ErrorAction SilentlyContinue | Where-Object { $_ -match "\S" -and $_ -notmatch "^\s*[-\\|/]\s*$" -and $_ -notmatch "[\u2580-\u259F]" }
+            $results += "$id=$($p.ExitCode)"
+          }
+          "results: " + ($results -join ", ")
+
+      - name: SETUP step 3 again, the way the guide asks after the user agrees
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")
+          if ((Get-Command git -CommandType Application -ErrorAction SilentlyContinue) -and
+              (Get-Command py -CommandType Application -ErrorAction SilentlyContinue)) { "Both arrived on the first try."; exit 0 }
+          $empty = "$env:RUNNER_TEMP\no-keyboard.txt"
+          foreach ($id in "Git.Git", "Python.Python.3.12") {
+            $log = "..\out\winget-agreed-$id.txt"
+            $p = Start-Process (Get-Command winget).Source -PassThru -NoNewWindow -RedirectStandardInput $empty -RedirectStandardOutput $log `
+                   -ArgumentList "install -e --id $id --source winget --accept-source-agreements --accept-package-agreements"
+            $null = $p.Handle
+            if (-not $p.WaitForExit(900000)) { $p.Kill() }
+            "== winget install $id (agreed) -> exit code $($p.ExitCode)"
+            Get-Content $log | Where-Object { $_ -match "\S" -and $_ -notmatch "^\s*[-\\|/]\s*$" -and $_ -notmatch "[\u2580-\u259F]" }
+          }
+
+      - name: after reopening the AI tool, the whole journey
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        working-directory: src
+        run: |
+          # A new window reads PATH again, which is why the guide says to reopen.
+          $env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")
+          git --version
+          py -3 --version
+          powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File .github\windows-journey.ps1 -Kit "$PWD" -Branch journey -Lang en -Pause 0 -Work "$env:RUNNER_TEMP\fresh"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+  # Windows set up in Korean, as far as a cloud machine allows without a restart.
+  korean-windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: checkout
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git init -q src && cd src
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" \
+            fetch -q --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$SHA"
+          git checkout -q -B journey FETCH_HEAD
+
+      - name: set Windows to Korean
+        shell: powershell
+        run: |
+          Set-WinUserLanguageList -LanguageList ko-KR -Force
+          Set-WinUILanguageOverride -Language ko-KR
+          Set-Culture ko-KR
+          Set-WinHomeLocation -GeoId 134
+          Set-WinSystemLocale -SystemLocale ko-KR   # fully applies only after a restart
+          "done"
+
+      - name: what Windows says now, in a new window
+        shell: powershell
+        working-directory: src
+        run: |
+          "Culture: " + (Get-Culture).Name
+          "UI language override: " + (Get-WinUILanguageOverride).Name
+          "System locale (after restart): " + (Get-WinSystemLocale).Name
+          py -3 -c "import sys; sys.path.insert(0, 'checks'); import words; print('display language id', hex(words.windows_language() or 0), '-> the kit picks', words.pick())"
+
+      - name: the journey with no --lang, in a code page 949 console
+        shell: cmd
+        working-directory: src
+        run: |
+          chcp 949
+          py -3 -c "import sys; sys.path.insert(0, 'checks'); import words; print(words.pick())" > "%RUNNER_TEMP%\picked.txt"
+          set /p PICKED=<"%RUNNER_TEMP%\picked.txt"
+          echo The kit picks: %PICKED%
+          if "%PICKED%"=="ko" (set EXPECT=-ExpectKorean) else (set EXPECT=)
+          powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File .github\windows-journey.ps1 -Kit "%CD%" -Branch journey -Lang auto -Pause 0 %EXPECT% -Work "%RUNNER_TEMP%\ko-auto"
+
+      - name: what the UTF-8 line in START.md fixes (shown, not checked)
+        if: ${{ !cancelled() }}
+        shell: cmd
+        working-directory: src
+        run: |
+          chcp 949
+          powershell.exe -NoLogo -NoProfile -Command "$out = py -3 checks\practice.py $env:RUNNER_TEMP\raw --lang ko; 'Without it:  ' + ($out | Select-Object -First 1)"
+          powershell.exe -NoLogo -NoProfile -Command "[Console]::OutputEncoding = [Text.Encoding]::UTF8; $out = py -3 checks\practice.py $env:RUNNER_TEMP\fixed --lang ko; 'With it:     ' + ($out | Select-Object -First 1)"
