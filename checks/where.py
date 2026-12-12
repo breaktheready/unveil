@@ -53,27 +53,12 @@ def look_license(root):
     return {"state": "done" if tracked else "todo", "label": card.license_name(root), "tracked": tracked}
 
 
-def manifest_source(path):
-    """The project a manifest was made from, from its "Your project:" line."""
-    heads = [words.WORDS[l]["pub_source"].split("%s")[0] for l in words.LANGS] + ["Source:"]
-    try:
-        with open(path, encoding="utf-8") as f:
-            for raw in f:
-                line = raw.rstrip("\n")
-                for head in heads:
-                    if line.startswith(head):
-                        return os.path.expanduser(line[len(head):].strip())
-    except OSError:
-        pass
-    return None
-
-
 def find_copy(root):
     """The newest clean copy made from this project, looked for next to it."""
     parent = os.path.dirname(root.rstrip(os.sep)) or root
     best = None
     for manifest in glob.glob(os.path.join(parent, "*.PUBLISH_MANIFEST.txt")):
-        source = manifest_source(manifest)
+        source = publish.manifest_source(manifest)
         copy = manifest[:-len(".PUBLISH_MANIFEST.txt")]
         if source and scan.same_path(source, root) and os.path.isdir(copy):
             if best is None or os.path.getmtime(manifest) > os.path.getmtime(best):

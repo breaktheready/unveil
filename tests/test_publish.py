@@ -11,6 +11,7 @@ from io import StringIO
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "checks"))
 import publish  # noqa: E402
+import scan  # noqa: E402
 
 os.environ["UNVEIL_LANG"] = "en"
 
@@ -209,6 +210,56 @@ class PublishTest(unittest.TestCase):
                         "--author-email", "a@example.com")
         self.assertEqual(code, 2)
         self.assertFalse(os.path.exists(os.path.join(self.src, "pub")))
+
+    def test_making_the_copy_again_needs_again_and_swaps_it(self):
+        self.assertEqual(self.publish()[0], 0)
+        self.write("README.md", "# Demo\n\nNow with a first sentence.\n")
+        self.commit("better readme")
+        code, out = self.publish()
+        self.assertEqual(code, 2)
+        self.assertIn("--again", out)
+        code, out = self.publish("--again", "--dry-run")
+        self.assertEqual(code, 0, out)
+        with open(os.path.join(self.out, "README.md")) as f:
+            self.assertEqual(f.read(), "# demo\n")
+        code, out = self.publish("--again")
+        self.assertEqual(code, 0, out)
+        self.assertIn("swapped for this fresh one", out)
+        with open(os.path.join(self.out, "README.md")) as f:
+            self.assertIn("first sentence", f.read())
+        self.assertEqual(sh(self.out, "git", "rev-list", "--count", "--all").strip(), "1")
+        self.assertFalse(os.path.exists(self.out + ".unveil-new"))
+        self.assertFalse(os.path.exists(self.out + "-earlier"))
+
+    def test_again_keeps_a_hand_changed_copy_aside(self):
+        self.assertEqual(self.publish()[0], 0)
+        with open(os.path.join(self.out, "main.py"), "w") as f:
+            f.write("print('edited in the copy')\n")
+        code, out = self.publish("--again")
+        self.assertEqual(code, 0, out)
+        self.assertIn("public-earlier", out)
+        with open(os.path.join(self.out + "-earlier", "main.py")) as f:
+            self.assertIn("edited in the copy", f.read())
+        with open(os.path.join(self.out, "main.py")) as f:
+            self.assertEqual(f.read(), "print('hi')\n")
+
+    def test_again_leaves_other_folders_and_online_copies_alone(self):
+        os.makedirs(self.out)
+        with open(os.path.join(self.out, "mine.txt"), "w") as f:
+            f.write("someone else's\n")
+        before = snapshot(self.out)
+        code, out = self.publish("--again")
+        self.assertEqual(code, 2)
+        self.assertIn("left it alone", out)
+        self.assertEqual(snapshot(self.out), before)
+        scan.remove_tree(self.out)
+        self.assertEqual(self.publish()[0], 0)
+        sh(self.out, "git", "remote", "add", "origin", "https://github.com/example/demo.git")
+        before = snapshot(self.out)
+        code, out = self.publish("--again")
+        self.assertEqual(code, 2)
+        self.assertIn("online address", out)
+        self.assertEqual(snapshot(self.out), before)
 
     def test_symlink_not_followed(self):
         outside = os.path.join(self.tmp.name, "secret.txt")

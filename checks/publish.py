@@ -216,6 +216,57 @@ def commit_count(path):
     return int(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip().isdigit() else 0
 
 
+def manifest_source(path):
+    """The project a manifest was made from, from its "Your project:" line."""
+    heads = [words.WORDS[l]["pub_source"].split("%s")[0] for l in words.LANGS] + ["Source:"]
+    try:
+        with open(path, encoding="utf-8") as f:
+            for raw in f:
+                line = raw.rstrip("\n")
+                for head in heads:
+                    if line.startswith(head):
+                        return os.path.expanduser(line[len(head):].strip())
+    except OSError:
+        pass
+    return None
+
+
+def same_place(a, b):
+    return os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b))
+
+
+def made_from(output, source, manifest_path):
+    """True when OUTPUT's file list says it was made from SOURCE."""
+    made = manifest_source(manifest_path)
+    return bool(made) and same_place(made, source)
+
+
+def why_not_again(output, source, manifest_path):
+    """The reason an existing folder can't be swapped for a fresh copy, or None when it can.
+
+    Only an earlier clean copy of this same project that never went online is
+    replaced. If someone changed files in it, it is kept aside, not deleted.
+    """
+    if not made_from(output, source, manifest_path) or not scan.is_git_repo(output) \
+            or not scan.is_git_top(output):
+        return "again_not_ours"
+    if git(output, "remote").stdout.strip():
+        return "again_online"
+    if commit_count(output) != 1:
+        return "again_versions"
+    return None
+
+
+def aside_name(output):
+    """A free folder name next to OUTPUT for an earlier copy someone changed by hand."""
+    base = output.rstrip(os.sep) + "-earlier"
+    n, name = 1, base
+    while os.path.exists(name):
+        n += 1
+        name = "%s-%d" % (base, n)
+    return name
+
+
 def stop(lang, key, *a):
     print(words.say(lang, "stop", words.say(lang, key, *a)), file=sys.stderr)
     return 2
@@ -271,11 +322,22 @@ def do_publish(args):
         return stop(lang, "stop_out_inside")
     if inside(source, output):
         return stop(lang, "stop_src_inside")
-    if os.path.exists(output) and (not os.path.isdir(output) or os.listdir(output)):
-        return stop(lang, "stop_not_empty", words.home(output))
     manifest_path = args.manifest or (output.rstrip(os.sep) + ".PUBLISH_MANIFEST.txt")
     if inside(manifest_path, source) or inside(manifest_path, output):
         return stop(lang, "stop_manifest")
+    replacing = keep_aside = False
+    if os.path.exists(output) and (not os.path.isdir(output) or os.listdir(output)):
+        if not args.again:
+            if made_from(output, source, manifest_path) and os.path.isdir(output):
+                # Not a safety stop: the copy is just already there.
+                print(words.say(lang, "stop_not_empty_ours", words.home(output)), file=sys.stderr)
+                return 2
+            return stop(lang, "stop_not_empty", words.home(output))
+        problem = why_not_again(output, source, manifest_path)
+        if problem:
+            return stop(lang, problem, words.home(output))
+        replacing = True
+        keep_aside = bool(git(output, "status", "--porcelain").stdout.strip())
 
     deny = list(DEFAULT_DENY)
     if args.deny:
@@ -311,19 +373,31 @@ def do_publish(args):
         print("\n" + words.paint(words.say(lang, "dry_run"), "green"))
         return 0
 
-    created = not os.path.exists(output)
+    # A fresh copy is built next to the old one first, so a failure leaves the old one as it was.
+    target = output + ".unveil-new" if replacing else output
+    if replacing and os.path.exists(target):
+        scan.remove_tree(target)
+    created = not os.path.exists(target)
     try:
-        os.makedirs(output, exist_ok=True)
+        os.makedirs(target, exist_ok=True)
         for rel in included:
-            dst = os.path.join(output, rel)
+            dst = os.path.join(target, rel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copyfile(os.path.join(source, rel), dst)
             shutil.copymode(os.path.join(source, rel), dst)
-        make_commit(output, included, name, email, args.message or words.say(lang, "commit_msg"))
+        make_commit(target, included, name, email, args.message or words.say(lang, "commit_msg"))
+        if replacing:
+            if keep_aside:
+                aside = aside_name(output)
+                os.rename(output, aside)
+            else:
+                scan.remove_tree(output)
+            os.rename(target, output)
     except (OSError, RuntimeError) as e:
         print(words.say(lang, "stop_broke", e), file=sys.stderr)
-        if created:
-            scan.remove_tree(output)
+        # Replacing: drop the half-made copy, unless the old one is already gone.
+        if os.path.exists(target) and (os.path.exists(output) if replacing else created):
+            scan.remove_tree(target)
         return 2
 
     with open(manifest_path, "w", encoding="utf-8", newline="\n") as f:
@@ -333,6 +407,9 @@ def do_publish(args):
     print("\n" + paint(words.say(lang, "signed_as", name, email), "dim"))
     print(paint(words.say(lang, "list_saved", words.home(manifest_path)), "dim"))
     print("")
+    if replacing:
+        print(words.say(lang, "copy_kept_aside", words.home(aside)) if keep_aside
+              else words.say(lang, "copy_replaced"))
     print(paint(words.say(lang, "copy_ready", count(lang, len(included), "pub_file_one", "pub_file_many"),
                           words.home(output)), "bold", "green"))
     print(words.say(lang, "copy_look"))
@@ -354,6 +431,8 @@ def main(argv=None):
     ap.add_argument("--push", metavar="REMOTE_URL", help="print the push steps for a reviewed copy "
                     "(a GitHub address, or 'desktop' for GitHub Desktop)")
     ap.add_argument("--i-reviewed-the-file-list", action="store_true")
+    ap.add_argument("--again", action="store_true", help="replace the clean copy made earlier from this "
+                    "project, if it never went online and has no changes of its own")
     ap.add_argument("--lang", help="en or ko (default: UNVEIL_LANG, then the system language)")
     args = ap.parse_args(argv)
     if args.push:
