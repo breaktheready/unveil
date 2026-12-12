@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0d0f1f; }
+  body { font-family: "Noto Sans CJK KR", "Noto Sans KR", sans-serif; color: #ece8ff; }
+  .abs { position: absolute; }
+  #sky { left: 0; top: 0; width: 1920px; height: 1080px;
+         background: linear-gradient(135deg, #1b1f3a 0%, #2a2550 55%, #3b2f5c 100%); }
+  #haze { left: 0; top: 0; width: 1920px; height: 1080px;
+          background: radial-gradient(ellipse at 50% 120%, rgba(201,184,255,0.18), rgba(0,0,0,0) 60%); }
+  #stars { left: 0; top: 0; }
+  #black { left: 0; top: 0; width: 1920px; height: 1080px; background: #0d0f1f; }
+
+  .big { width: 1920px; text-align: center; font-weight: 500; letter-spacing: -0.5px; }
+  #l1 { top: 300px; font-size: 64px; color: #ffffff; }
+  #l2 { top: 410px; font-size: 46px; color: #d9d1ff; font-weight: 400; }
+
+  #desk { left: 0; top: 0; }
+
+  #chat { left: 460px; top: 150px; width: 1000px; height: 800px; }
+  .b { position: absolute; max-width: 760px; padding: 26px 34px; border-radius: 30px;
+       font-size: 38px; line-height: 1.45; box-shadow: 0 10px 40px rgba(0,0,0,0.25); }
+  .u { right: 0; background: #ffd27a; color: #2a2140; border-bottom-right-radius: 8px; font-weight: 500; }
+  .a { left: 0; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18);
+       color: #f3f0ff; border-bottom-left-radius: 8px; }
+  .who { position: absolute; font-size: 24px; color: #b9aee8; letter-spacing: 1px; }
+  .dot { display: inline-block; width: 18px; height: 18px; border-radius: 9px; background: #ffb14a;
+         margin-right: 14px; vertical-align: 4px; box-shadow: 0 0 14px #ffb14a; }
+  code { font-family: "Noto Sans Mono CJK KR", monospace; font-size: 34px; background: rgba(0,0,0,0.22);
+         padding: 2px 10px; border-radius: 8px; }
+  #typing { left: 0; width: 120px; height: 70px; border-radius: 30px; border-bottom-left-radius: 8px;
+            background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18); }
+  #typing i { position: absolute; top: 28px; width: 14px; height: 14px; border-radius: 7px; background: #d9d1ff; }
+
+  #cap { top: 150px; font-size: 44px; color: #ffffff; }
+  #cardglow { left: 560px; top: 260px; width: 800px; height: 600px; border-radius: 50%;
+              background: radial-gradient(closest-side, rgba(255,210,122,0.55), rgba(255,210,122,0)); }
+  #cardwrap { left: 510px; top: 270px; width: 900px; height: 520px; }
+  #card { position: absolute; left: 0; top: 0; width: 900px; height: 520px; border-radius: 34px;
+          background: #fbf8ff; color: #241d3b; box-shadow: 0 30px 80px rgba(0,0,0,0.45); overflow: hidden; }
+  #card .t { position: absolute; left: 70px; top: 70px; font-size: 64px; font-weight: 700; letter-spacing: -1px; }
+  #card .d { position: absolute; left: 72px; top: 170px; font-size: 34px; color: #4b4170; }
+  #card .line { position: absolute; left: 72px; top: 262px; width: 756px; height: 2px; background: #e6defa; }
+  #card .m { position: absolute; left: 72px; top: 300px; font-size: 32px; color: #3a3160; }
+  #card .s { position: absolute; left: 72px; top: 370px; font-size: 30px; color: #6d6396; }
+  #card .s b { color: #3a3160; font-weight: 500; }
+  #veil { position: absolute; left: -40px; top: -40px; width: 980px; height: 600px; border-radius: 40px;
+          background: linear-gradient(170deg, #c9b8ff 0%, #8f7fd6 60%, #6a5bb0 100%);
+          box-shadow: 0 10px 60px rgba(201,184,255,0.5); }
+  #veil span { position: absolute; width: 100%; top: 250px; text-align: center; font-size: 30px; color: rgba(255,255,255,0.8); letter-spacing: 6px; }
+
+  #btn { left: 810px; top: 700px; width: 300px; height: 90px; border-radius: 45px; background: #ffd27a;
+         color: #2a2140; font-size: 38px; font-weight: 700; text-align: center; line-height: 90px; }
+  #cursor { left: 0; top: 0; }
+  #yours { top: 820px; font-size: 48px; color: #ffffff; }
+  #safe { top: 900px; font-size: 32px; color: #cfc6f5; font-weight: 400; }
+
+  #cover { left: 0; top: 0; }
+  #title { left: 220px; top: 720px; font-size: 120px; font-weight: 700; color: #ffffff; letter-spacing: -2px; }
+  #sub { left: 226px; top: 880px; font-size: 50px; color: #ece8ff; }
+  #en { left: 228px; top: 960px; font-size: 32px; color: #b9aee8; font-family: "Noto Sans CJK KR", sans-serif; }
+</style>
+</head>
+<body>
+<div id="sky" class="abs"></div>
+<div id="haze" class="abs"></div>
+<canvas id="stars" class="abs" width="1920" height="1080"></canvas>
+
+<!-- Scene 1: the nervous moment -->
+<svg id="desk" class="abs" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <radialGradient id="screenglow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#c9b8ff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#c9b8ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle id="sglow" cx="960" cy="690" r="230" fill="url(#screenglow)"/>
+  <rect x="800" y="610" width="320" height="200" rx="16" fill="#241f44" stroke="#c9b8ff" stroke-width="5"/>
+  <rect id="scr" x="822" y="632" width="276" height="156" rx="8" fill="#c9b8ff" opacity="0.25"/>
+  <rect x="740" y="820" width="440" height="16" rx="8" fill="#c9b8ff" opacity="0.8"/>
+  <rect x="620" y="850" width="680" height="10" rx="5" fill="#c9b8ff" opacity="0.35"/>
+</svg>
+<div id="l1" class="abs big">드디어, 만든 걸 보여 주고 싶은 밤.</div>
+<div id="l2" class="abs big">그런데… 비밀 키까지 같이 나가면 어쩌죠?</div>
+
+<!-- Scene 2: a few words with the AI -->
+<div id="chat" class="abs">
+  <div id="b1" class="b u" style="top:0">공개하기 전에 한 번 봐 줄래?</div>
+  <div id="w1" class="who" style="left:6px; top:128px">AI</div>
+  <div id="typing" class="abs" style="top:170px"><i style="left:28px"></i><i style="left:53px"></i><i style="left:78px"></i></div>
+  <div id="b2" class="b a" style="top:170px">예전 버전까지 전부 살펴봤어요.</div>
+  <div id="b3" class="b a" style="top:290px"><span class="dot"></span><code>config.py</code>에 OpenAI 키가 있어요.<br>사이트에서 먼저 꺼 두세요.</div>
+  <div id="b4" class="b u" style="top:490px">고쳐 줘. 메모 파일은 빼 주고.</div>
+  <div id="b5" class="b a" style="top:610px">다 괜찮아요.<br>아무것도 밖으로 나가지 않았어요.</div>
+</div>
+
+<!-- Scene 3: the reveal -->
+<div id="cap" class="abs big">세상이 보게 될 모습이에요.</div>
+<div id="cardglow" class="abs"></div>
+<div id="cardwrap" class="abs">
+  <div id="card">
+    <div class="t">Receipt Buddy</div>
+    <div class="d" id="cd">영수증 폴더를 깔끔한 월별 요약으로.</div>
+    <div class="line"></div>
+    <div class="m" id="cm">파일 4개 · 새 기록으로 시작 · MIT 라이선스</div>
+    <div class="s" id="cs">내 컴퓨터에 남는 것 &nbsp;<b>.env, notes.md</b></div>
+  </div>
+  <div id="veil"><span>UNVEIL</span></div>
+</div>
+
+<!-- Scene 4: the last step is yours -->
+<div id="btn" class="abs">공개하기</div>
+<svg id="cursor" class="abs" width="60" height="70" viewBox="0 0 60 70">
+  <path d="M6 4 L6 52 L19 40 L28 62 L37 58 L28 37 L46 37 Z" fill="#ffffff" stroke="#241d3b" stroke-width="3" stroke-linejoin="round"/>
+</svg>
+<div id="yours" class="abs big">마지막 한 걸음은, 당신 몫이에요.</div>
+<div id="safe" class="abs big">마음이 정해질 때까지 아무것도 올라가지 않아요.</div>
+
+<!-- Scene 5: the path out -->
+<svg id="cover" class="abs" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffd27a" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#ffd27a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g id="cdesk">
+    <rect x="220" y="590" width="240" height="12" rx="6" fill="#c9b8ff" opacity="0.75"/>
+    <rect x="285" y="508" width="110" height="74" rx="9" fill="none" stroke="#c9b8ff" stroke-width="5" opacity="0.85"/>
+  </g>
+  <path id="path" d="M 460 560 C 700 560, 760 460, 980 460 S 1330 360, 1560 340" fill="none" stroke="#ffd27a"
+        stroke-width="5" stroke-linecap="round" opacity="0.9"/>
+  <g id="d1"><circle cx="700" cy="528" r="14" fill="#ffd27a"/><text x="700" y="592" font-size="30" text-anchor="middle" fill="#ece8ff">살펴보기</text></g>
+  <g id="d2"><circle cx="1010" cy="456" r="14" fill="#ffd27a"/><text x="1010" y="408" font-size="30" text-anchor="middle" fill="#ece8ff">깨끗한 사본</text></g>
+  <g id="d3"><circle cx="1330" cy="386" r="14" fill="#ffd27a"/><text x="1330" y="450" font-size="30" text-anchor="middle" fill="#ece8ff">공유</text></g>
+  <circle id="sunglow" cx="1600" cy="330" r="190" fill="url(#sun)"/>
+  <circle id="suncore" cx="1600" cy="330" r="34" fill="#fff4d6"/>
+</svg>
+<div id="title" class="abs">Unveil</div>
+<div id="sub" class="abs">만든 걸, 안심하고 보여 주세요.</div>
+<div id="en" class="abs">You made something. Let's show it, safely.</div>
+
+<div id="black" class="abs"></div>
+
+<script>
+
+const EN = {
+  l1: "It's finally ready. You want to show it.",
+  l2: "But what if a secret key slips out with it?",
+  b1: "Can you check this before I share it?",
+  b2: "I looked through everything, old versions too.",
+  b3: '<span class="dot"></span><code>config.py</code> has an OpenAI key.<br>Turn it off on their site first.',
+  b4: "Fix it, and leave my notes out.",
+  b5: "All clear.<br>Nothing has left your computer.",
+  cap: "Here's what the world will see.",
+  cd: "Turns a folder of receipts into a tidy monthly summary.",
+  cm: "4 files · 1 fresh start · MIT license",
+  cs: 'Staying on your computer &nbsp;<b>.env, notes.md</b>',
+  btn: "Publish",
+  yours: "When it feels right, this moment is yours.",
+  safe: "Nothing goes out until you're ready.",
+  sub: "You made something. Let's show it, safely.",
+  en: "",
+};
+if (location.search.includes('lang=en')) {
+  document.documentElement.lang = 'en';
+  for (const [k, v] of Object.entries(EN)) {
+    const e = document.getElementById(k);
+    if (e) e.innerHTML = v;
+  }
+  document.querySelector('#d1 text').textContent = 'check';
+  document.querySelector('#d2 text').textContent = 'clean copy';
+  document.querySelector('#d3 text').textContent = 'share';
+  document.getElementById('cd').style.fontSize = '30px';
+  document.querySelectorAll('.b').forEach(b => b.style.maxWidth = '900px');
+}
+
+const $ = id => document.getElementById(id);
+const clamp = (x, a=0, b=1) => Math.max(a, Math.min(b, x));
+const ease = x => x < 0.5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+// visible between in-start..in-end, out-start..out-end
+function vis(t, a, b, c, d) {
+  if (c === undefined) return ease(prog(t, a, b));
+  return ease(prog(t, a, b)) * (1 - ease(prog(t, c, d)));
+}
+function set(id, op, dx=0, dy=0, sc=1, extra='') {
+  const e = $(id);
+  e.style.opacity = op;
+  e.style.transform = `translate(${dx}px, ${dy}px) scale(${sc})` + extra;
+  e.style.visibility = op <= 0.001 ? 'hidden' : 'visible';
+}
+
+// seeded stars
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const stars = [];
+for (let i = 0; i < 170; i++) stars.push({x: rnd()*1920, y: rnd()*1080*0.85, r: 0.7 + rnd()*1.9, p: rnd()*6.28, s: 0.6 + rnd()*1.6, b: 0.25 + rnd()*0.5});
+const ctx = $('stars').getContext('2d');
+function drawStars(t, boost) {
+  ctx.clearRect(0, 0, 1920, 1080);
+  for (const s of stars) {
+    const o = clamp(s.b + 0.25 * Math.sin(t * s.s + s.p) + boost * 0.2);
+    ctx.globalAlpha = o;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(s.x, s.y - t * 1.5, s.r, 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+const pathEl = $('path');
+const PL = pathEl.getTotalLength();
+
+function bubble(id, t, at, out) {
+  const p = easeOut(prog(t, at, at + 0.6));
+  const o = p * (1 - ease(prog(t, out, out + 0.7)));
+  set(id, o, 0, (1 - p) * 30);
+}
+
+window.render = function (t) {
+  set('black', 1 - ease(prog(t, 0, 1.4)) + ease(prog(t, 36.2, 37.4)));
+
+  // scene 1 (0 - 6.6)
+  const s1 = vis(t, 0.4, 1.6, 5.8, 6.6);
+  set('desk', s1, 0, (1 - ease(prog(t, 0.4, 2))) * 20);
+  $('sglow').setAttribute('opacity', 0.6 + 0.4 * Math.sin(t * 2.2));
+  $('scr').setAttribute('opacity', 0.22 + 0.1 * Math.sin(t * 2.2));
+  set('l1', vis(t, 0.9, 2.1, 5.8, 6.6), 0, (1 - easeOut(prog(t, 0.9, 2.3))) * 18);
+  set('l2', vis(t, 2.8, 4.0, 5.8, 6.6), 0, (1 - easeOut(prog(t, 2.8, 4.2))) * 18);
+
+  // scene 2 (6.6 - 17.4)
+  const OUT = 16.6;
+  set('chat', 1);
+  bubble('b1', t, 6.9, OUT);
+  set('w1', vis(t, 7.7, 8.1, OUT, OUT + 0.7));
+  const typ = vis(t, 7.9, 8.2, 9.0, 9.2);
+  set('typing', typ);
+  document.querySelectorAll('#typing i').forEach((d, i) => {
+    d.style.transform = `translateY(${-6 * Math.max(0, Math.sin(t * 9 - i * 0.9))}px)`;
+  });
+  bubble('b2', t, 9.15, OUT);
+  bubble('b3', t, 10.5, OUT);
+  bubble('b4', t, 12.6, OUT);
+  bubble('b5', t, 14.0, OUT);
+  // the relief: b5 gets a warm glow
+  const relief = ease(prog(t, 14.4, 15.4));
+  $('b5').style.boxShadow = `0 0 ${60 * relief}px rgba(255,210,122,${0.55 * relief}), 0 10px 40px rgba(0,0,0,0.25)`;
+  $('b5').style.borderColor = `rgba(255,210,122,${0.18 + 0.6 * relief})`;
+
+  // scene 3 (17.2 - 24.6): the reveal
+  const s3out = [24.2, 24.9];
+  set('cap', vis(t, 20.4, 21.4, 23.6, 24.3), 0, (1 - easeOut(prog(t, 20.4, 21.6))) * 16);
+  const cin = easeOut(prog(t, 17.6, 18.6));
+  const lift = ease(prog(t, 19.0, 21.0));
+  // card moves up and shrinks a little for scene 4
+  const up = ease(prog(t, 24.0, 25.2));
+  const cardOp = cin * (1 - ease(prog(t, 30.2, 31.0)));
+  set('cardwrap', cardOp, 0, (1 - cin) * 40 - up * 120, 1 - up * 0.18);
+  const v = $('veil');
+  v.style.opacity = 1 - ease(prog(t, 19.6, 21.0));
+  v.style.transform = `translateY(${-lift * 460}px) rotate(${-lift * 4}deg)`;
+  v.style.filter = `blur(${lift * 18}px)`;
+  set('cardglow', cardOp * (0.15 + 0.85 * lift) * (0.92 + 0.08 * Math.sin(t * 1.6)), 0, -up * 120, 1 + lift * 0.15);
+
+  // scene 4 (24.6 - 31): the last step is yours
+  const bt = vis(t, 25.0, 25.8, 30.2, 31.0);
+  const pulse = 1 + 0.035 * Math.sin((t - 25.8) * 3.2) * clamp(t - 25.8);
+  set('btn', bt, 0, 0, pulse);
+  $('btn').style.boxShadow = `0 0 ${30 + 20 * Math.sin((t - 25.8) * 3.2)}px rgba(255,210,122,0.55)`;
+  const cp = ease(prog(t, 25.6, 27.4));
+  const cx = 1560 + (1112 - 1560) * cp, cy = 1010 + (764 - 1010) * cp;
+  set('cursor', vis(t, 25.4, 25.9, 30.2, 31.0), cx, cy);
+  set('yours', vis(t, 27.0, 28.0, 30.2, 31.0), 0, (1 - easeOut(prog(t, 27.0, 28.2))) * 16);
+  set('safe', vis(t, 28.0, 29.0, 30.2, 31.0), 0, (1 - easeOut(prog(t, 28.0, 29.2))) * 16);
+
+  // scene 5 (31 - 37.4): the path out
+  const c5 = vis(t, 31.0, 31.8);
+  set('cover', c5);
+  const draw = ease(prog(t, 31.4, 34.0));
+  pathEl.setAttribute('stroke-dasharray', `4 16`);
+  // reveal the dotted path with a mask-like trick: dashoffset on a solid overlay is simpler
+  pathEl.style.clipPath = `inset(0 ${(1 - draw) * 100}% 0 0)`;
+  const dots = [['d1', 0.22], ['d2', 0.52], ['d3', 0.8]];
+  for (const [id, at] of dots) {
+    const p = easeOut(prog(draw, at - 0.04, at + 0.08));
+    $(id).setAttribute('opacity', p);
+  }
+  const sun = ease(prog(t, 33.6, 35.0));
+  $('sunglow').setAttribute('opacity', sun * (0.85 + 0.15 * Math.sin(t * 1.8)));
+  $('suncore').setAttribute('opacity', sun);
+  set('title', vis(t, 34.0, 35.0), 0, (1 - easeOut(prog(t, 34.0, 35.2))) * 20);
+  set('sub', vis(t, 34.6, 35.6), 0, (1 - easeOut(prog(t, 34.6, 35.8))) * 16);
+  set('en', vis(t, 35.2, 36.0));
+
+  drawStars(t, ease(prog(t, 19.0, 21.0)) + sun);
+};
+window.render(0);
+</script>
+</body>
+</html>

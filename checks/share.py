@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Get a post ready on a sharing site, without posting it.
+
+Builds the site's own "new post" link with the title and link filled in where
+the site allows it, can put the post text on the clipboard, and can open the
+page in the user's browser. Signing in and pressing the post button are always
+left to the person. This script never talks to any site itself.
+
+    python3 share.py --site geeknews --title "Show GN: ..." --url https://github.com/you/thing \
+        --text-file draft.txt [--copy] [--open]
+"""
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+import webbrowser
+import os
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import words  # noqa: E402
+from urllib.parse import urlencode
+
+# What each site lets us fill from a link. Checked 2026-12. Keep in step with channels/.
+SITES = {
+    "hn": {
+        "name": "Hacker News",
+        "page": "https://news.ycombinator.com/submitlink",
+        "params": lambda t, u, x, sub: {"u": u, "t": t},
+        "filled": "title and link",
+        "filled_ko": "제목과 링크",
+        "text_goes": "Post it as the first comment, right after you submit.",
+        "text_goes_ko": "제출한 바로 다음, 첫 댓글로 올려 주세요.",
+        "button": "submit",
+    },
+    "reddit": {
+        "name": "Reddit",
+        "page": None,  # depends on the subreddit
+        "params": lambda t, u, x, sub: ({"title": t, "selftext": "true", "text": x} if x
+                                         else {"title": t, "url": u}),
+        "filled": "title, and the text if Reddit keeps it",
+        "filled_ko": "제목(Reddit이 받아 주면 본문도)",
+        "text_goes": "If the text box is empty, paste it there.",
+        "text_goes_ko": "본문 칸이 비어 있으면 거기 붙여 넣어 주세요.",
+        "button": "Post",
+    },
+    "geeknews": {
+        "name": "GeekNews",
+        "page": "https://news.hada.io/write",
+        "params": lambda t, u, x, sub: {"url": u, "title": t},
+        "filled": "title and link",
+        "filled_ko": "제목과 링크",
+        "text_goes": "Paste it into the text box under the link.",
+        "text_goes_ko": "링크 아래 본문 칸에 붙여 넣어 주세요.",
+        "button": "등록",
+    },
+    "producthunt": {
+        "name": "Product Hunt",
+        "page": "https://www.producthunt.com/posts/new",
+        "params": None,
+        "filled": None,
+        "text_goes": "Product Hunt asks step by step; paste the parts where it asks for them.",
+        "text_goes_ko": "Product Hunt는 단계별로 물어봐요. 물어볼 때마다 그 부분을 붙여 넣어 주세요.",
+        "button": "Launch (or Schedule)",
+    },
+    "disquiet": {
+        "name": "Disquiet",
+        "page": "https://disquiet.io/posts/new",
+        "params": None,
+        "filled": None,
+        "text_goes": "Paste it into the writing box.",
+        "text_goes_ko": "글쓰기 칸에 붙여 넣어 주세요.",
+        "button": "등록",
+    },
+}
+
+
+def build_link(site, title="", url="", text="", subreddit=""):
+    info = SITES[site]
+    page = info["page"]
+    if site == "reddit":
+        page = ("https://www.reddit.com/r/%s/submit" % subreddit.strip("/").split("/")[-1]
+                if subreddit else "https://www.reddit.com/submit")
+    if not info["params"]:
+        return page
+    params = {k: v for k, v in info["params"](title, url, text, subreddit).items() if v}
+    return page + ("?" + urlencode(params) if params else "")
+
+
+def copy_to_clipboard(text):
+    """True if the text is on the clipboard."""
+    for cmd in (["pbcopy"], ["wl-copy"], ["xclip", "-selection", "clipboard"]):
+        if shutil.which(cmd[0]):
+            try:
+                subprocess.run(cmd, input=text.encode("utf-8"), check=True)
+                return True
+            except (OSError, subprocess.CalledProcessError):
+                continue
+    return False
+
+
+def render(site, link, copied, has_text, lang="en"):
+    info = SITES[site]
+    say = lambda key, *a: words.say(lang, key, *a)  # noqa: E731
+    ko = lang == "ko"
+    steps = [say("share_sign_in")]
+    if info["filled"]:
+        steps.append(say("share_filled", info["filled_ko"] if ko else info["filled"]))
+    else:
+        steps.append(say("share_no_prefill", info["name"]))
+    if has_text:
+        where = say("share_on_clipboard" if copied else "share_in_draft")
+        steps.append(say("share_text", where, info["text_goes_ko"] if ko else info["text_goes"]))
+    steps.append(say("share_button", info["button"]))
+    lines = [say("share_head", info["name"]), ""]
+    lines += ["  %d. %s" % (i, s_) for i, s_ in enumerate(steps, 1)]
+    lines += ["", "  %s" % link, "", say("share_nothing")]
+    return "\n".join(lines) + "\n"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Get a post ready on a sharing site. Never posts.")
+    ap.add_argument("--site", required=True, choices=sorted(SITES))
+    ap.add_argument("--title", default="")
+    ap.add_argument("--url", default="", help="the project's public link")
+    ap.add_argument("--text-file", help="the post text, as a file")
+    ap.add_argument("--subreddit", default="", help="for Reddit, e.g. SideProject")
+    ap.add_argument("--copy", action="store_true", help="put the post text on the clipboard")
+    ap.add_argument("--open", action="store_true", help="open the page in the browser")
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--lang", help="en or ko (default: UNVEIL_LANG, then the system language)")
+    args = ap.parse_args(argv)
+
+    text = ""
+    if args.text_file:
+        with open(args.text_file, encoding="utf-8") as f:
+            text = f.read().strip()
+    link = build_link(args.site, args.title, args.url, text, args.subreddit)
+    copied = copy_to_clipboard(text) if (args.copy and text) else False
+    opened = webbrowser.open(link) if args.open else False
+
+    if args.json:
+        print(json.dumps({"site": args.site, "link": link, "copied": copied, "opened": bool(opened)},
+                         ensure_ascii=False, indent=2))
+    else:
+        print(render(args.site, link, copied, bool(text), words.pick(args.lang)), end="")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

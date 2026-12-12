@@ -1,0 +1,170 @@
+"""Plant fake secrets in a throwaway repo and make sure the scanner catches them.
+
+Fake values are built at runtime so this file itself doesn't look like a leak
+to GitHub push protection or other scanners.
+"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from io import StringIO
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "checks"))
+import scan  # noqa: E402
+
+os.environ["UNVEIL_LANG"] = "en"
+
+FAKE_GH = "ghp" + "_" + "A1b2C3d4" * 5          # 40 chars after prefix
+FAKE_AWS = "AKIA" + "ABCDEFGHIJKLMNOP"
+FAKE_ANT = "sk-ant-" + "api03-" + "x" * 30
+FAKE_TG = "123456789" + ":" + "AAH" + "b" * 32
+
+
+def sh(cwd, *cmd):
+    subprocess.run(cmd, cwd=cwd, check=True, capture_output=True)
+
+
+def run(path, *extra):
+    buf = StringIO()
+    with redirect_stdout(buf):
+        code = scan.main([path, "--json", "--no-gitleaks"] + list(extra))
+    return code, json.loads(buf.getvalue())["findings"]
+
+
+class ScanTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = self.tmp.name
+        sh(self.root, "git", "init", "-q")
+        sh(self.root, "git", "config", "user.email", "t@example.com")
+        sh(self.root, "git", "config", "user.name", "t")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def write(self, rel, text, mode="w"):
+        p = os.path.join(self.root, rel)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, mode) as f:
+            f.write(text)
+
+    def commit(self, msg="c"):
+        sh(self.root, "git", "add", "-A")
+        sh(self.root, "git", "commit", "-q", "-m", msg)
+
+    def rules(self, findings):
+        return {f["rule"] for f in findings}
+
+    def test_kit_folder_is_skipped(self):
+        # Unveil downloaded into the project as .unveil/ (its own git repo) is never scanned.
+        kit = os.path.join(self.root, ".unveil")
+        os.makedirs(kit)
+        sh(kit, "git", "init", "-q")
+        self.write(".unveil/tests/fixture.py", "HOST = '10.0.0." + "5'\n")
+        self.write("main.py", "print('hello')\n")
+        sh(self.root, "git", "add", "main.py")
+        sh(self.root, "git", "commit", "-q", "-m", "c")
+        code, findings = run(self.root)
+        self.assertEqual((code, findings), (0, []))
+
+    def test_clean_repo_passes(self):
+        self.write("main.py", "print('hello')\n")
+        self.commit()
+        code, findings = run(self.root)
+        self.assertEqual(code, 0, findings)
+
+    def test_catches_planted_values(self):
+        self.write("config.py", "\n".join([
+            "GH = '%s'" % FAKE_GH,
+            "AWS = '%s'" % FAKE_AWS,
+            "ANT = '%s'" % FAKE_ANT,
+            "BOT = '%s'" % FAKE_TG,
+            "api_key = 'hunter2hunter2'",
+            "HOST = '192.168.0.12'",
+            "TS = '100.101.102.103'",
+            "LOG = '/Users/alice/projects/app/log.txt'",
+            "OWNER = 'someone@acme-corp.io'",
+        ]))
+        self.write(".env", "X=1\n")
+        self.commit()
+        code, findings = run(self.root)
+        self.assertEqual(code, 1)
+        got = self.rules(findings)
+        for rule in ["github-token", "aws-access-key", "anthropic-key", "telegram-bot-token",
+                     "assigned-secret", "private-ip", "home-path", "email", "risky-file"]:
+            self.assertIn(rule, got)
+
+    def test_secret_values_are_masked(self):
+        self.write("a.py", "T = '%s'\n" % FAKE_GH)
+        self.commit()
+        _, findings = run(self.root)
+        out = json.dumps(findings)
+        self.assertNotIn(FAKE_GH, out)
+
+    def test_finds_secret_deleted_in_later_commit(self):
+        self.write("a.py", "T = '%s'\n" % FAKE_GH)
+        self.commit("add")
+        self.write("a.py", "T = None\n")
+        self.commit("remove")
+        code, findings = run(self.root)
+        # Only in history: the clean copy leaves it behind, so nothing is needed from the person.
+        self.assertEqual(code, 0)
+        old = [f for f in findings if f["where"].startswith("history")]
+        self.assertTrue(old and all(f["stays_behind"] for f in old))
+        code, _ = run(self.root, "--no-history")
+        self.assertEqual(code, 0)
+
+    def test_placeholders_are_not_flagged(self):
+        self.write("README.md", "Mail noreply@example.com, see /Users/you/project\n")
+        self.write(".env.example", "API_KEY=\n")
+        self.commit()
+        code, findings = run(self.root)
+        self.assertEqual(code, 0, findings)
+
+    def test_photo_gps(self):
+        jpeg = b"\xff\xd8\xff\xe1\x00\x20Exif\x00\x00MM\x00\x2a" + b"\x88\x25" + b"\x00" * 20
+        self.write("pic.jpg", jpeg, mode="wb")
+        self.commit()
+        _, findings = run(self.root)
+        self.assertIn("photo-gps", self.rules(findings))
+
+    def test_unveilignore(self):
+        self.write("docs/net.md", "Example LAN: 192.168.1.1\n")
+        self.write(".unveilignore", "private-ip:docs/*\n")
+        self.commit()
+        code, findings = run(self.root, "--no-history")
+        self.assertEqual(code, 0, findings)
+
+    def text(self, *extra):
+        buf = StringIO()
+        with redirect_stdout(buf):
+            code = scan.main([self.root, "--no-gitleaks"] + list(extra))
+        return code, buf.getvalue()
+
+    def test_all_clear_when_only_things_left_behind(self):
+        self.write(".env", "OPENAI_API_KEY=%s\n" % ("sk-" + "proj-" + "x" * 30))
+        self.write("notes.md", "Home server 192.168.0.12\n")
+        self.write("deny.txt", "notes.md\n")
+        self.commit()
+        code, out = self.text("--deny", os.path.join(self.root, "deny.txt"))
+        self.assertEqual(code, 0, out)
+        self.assertTrue(out.startswith("All clear."), out)
+        self.assertIn("Staying behind on their own", out)
+        self.assertIn("still turn it off", out)
+
+    def test_korean_report(self):
+        self.write("a.py", "T = '%s'\n" % FAKE_GH)
+        self.commit()
+        code, out = self.text("--lang", "ko")
+        self.assertEqual(code, 1)
+        self.assertIn("이것부터 함께 정리해요", out)
+        self.assertIn("GitHub 토큰", out)
+        self.assertIn("[github-token]", out)
+        self.assertNotIn(FAKE_GH, out)
+
+
+if __name__ == "__main__":
+    unittest.main()

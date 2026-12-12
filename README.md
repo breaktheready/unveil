@@ -1,0 +1,205 @@
+<p align="center">
+  <a href="./README.md"><img alt="English" src="https://img.shields.io/badge/English-d9d9d9"></a>
+  <a href="./README.ko.md"><img alt="한국어" src="https://img.shields.io/badge/한국어-d9d9d9"></a>
+</p>
+
+<p align="center">
+  <img src="docs/img/cover.svg" alt="Unveil: from your desk to the world, one careful step at a time" width="100%">
+</p>
+
+<p align="center">
+  <a href="#how-it-feels">How it feels</a> ·
+  <a href="#get-started">Get started</a> ·
+  <a href="#what-it-wont-do">What it won't do</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
+
+<p align="center">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue">
+  <img alt="Status: early" src="https://img.shields.io/badge/status-early-orange">
+</p>
+
+<p align="center">
+  <a href="docs/demo/story/story-en.mp4"><img src="docs/demo/story/story-en.gif" alt="A 37-second story: the worry before sharing, a calm check with your AI, the card, and the last step left to you" width="720"></a>
+  <br><sub>37 seconds. Click for the version with sound.</sub>
+</p>
+
+You built something. Maybe over a few weekends, maybe with an AI doing half
+the typing. It works, and you'd like other people to see it.
+
+Then the questions start. Is there a password somewhere in there? My name, my
+company's name? What do I even write on the page? Where do people share
+things like this, and how do I not look silly?
+
+Unveil sits with your AI tool and walks you through it. You talk the
+way you normally would. It checks, it explains, and it asks before anything
+leaves your computer.
+
+To begin, you paste one sentence into your AI tool. That's the whole
+install: [Get started](#get-started).
+
+## How it feels
+
+You open the AI tool you already use, in your project, and say:
+
+> Use Unveil (github.com/breaktheready/unveil) to check
+> this project before I share it.
+
+Then it goes something like this (an example conversation):
+
+> **AI:** I looked through everything, old versions too. Three things to
+> look at before this goes public.
+>
+> 1. ⚠️ There's an OpenAI key in `src/config.py`. Please turn it off on the
+>    OpenAI site first. Deleting it here isn't enough once it's been online.
+> 2. An AWS key was deleted a while ago, but it's still in the project's
+>    history. The public copy will start with a clean history, so it won't
+>    come along.
+> 3. `notes.md` mentions a home server address. Probably fine, but is it?
+>
+> Nothing has been uploaded. Tell me which of these are fine and I'll go on.
+
+You answer in your own words. When everything is settled, it makes a clean
+copy and shows you what the world will see. This is real output:
+
+```text
+Here's what the world will see.
+
+  Receipt Buddy
+  Turns a folder of receipts into a tidy monthly summary.
+
+  4 files · 1 fresh start · MIT license
+  Staying on your computer: .env, notes.md
+
+Nothing has left your computer. When it feels right, the last step is yours.
+```
+
+You put it online yourself. Then it helps you say hello: one or two places
+that suit your project, and a first post written in that place's style.
+It opens that site's "new post" page with your draft ready. You sign in,
+read it once more, and press the button yourself.
+
+That's the whole idea. You don't need to learn git, licenses or security
+words first. Unveil does the remembering; you make the calls.
+
+## Three steps, at your pace
+
+**1. Check** Looks for keys, passwords, private addresses, home folder
+paths, photo locations, and things only a person would notice, like a
+customer's name. Old versions too. No license yet? It asks two plain
+questions and suggests one.
+
+**2. Clean copy** Makes a separate copy with only the files you picked and a
+fresh history, then shows you the card above. Your original project is never
+touched. Nothing goes online until you say so, and you press the last button.
+
+If you like, it also offers a short video of your project at work before it
+goes online, made with made-up values. You watch it first. Saying no is fine.
+
+**3. Share** Suggests where your project would land well (Show HN, Reddit,
+Product Hunt, GeekNews, Disquiet), drafts the first post in that place's
+style, tells you the local rules, and opens the page to post on. You press
+the button yourself.
+
+## Get started
+
+Open your AI coding tool (Claude Code, Codex or similar) and paste this:
+
+> Help me get started with Unveil. Read
+> github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
+
+That's the whole setup. Your AI checks your computer, gets anything that's
+missing, and brings Unveil in. If it needs you, it says so in plain words:
+on a Mac without Apple's developer tools, that's one **Install** button in a
+small window, about 10 minutes. Your tool may ask before each command; that's
+it keeping you safe.
+
+Then it offers a practice project first: a small made-up app with a few
+problems hidden on purpose. The keys in it are fake. Go all the way to the
+card. Nothing goes online unless you push it yourself.
+
+When you're ready for your own project, open your AI tool in that folder and
+paste the same sentence.
+
+**What you need:** an AI coding tool, a Mac or Linux computer (on Windows,
+inside WSL), and a free GitHub account for the moment you put it online.
+
+<details>
+<summary>Prefer to run it yourself?</summary>
+
+The whole journey in a terminal, 50 seconds, with the practice project:
+
+<img src="docs/demo/demo.gif" alt="A terminal: the check finds a key, then All clear, the clean copy, the card, and the share page" width="100%">
+
+```sh
+git clone https://github.com/breaktheready/unveil.git
+python3 unveil/checks/practice.py ~/unveil-practice
+python3 unveil/checks/scan.py ~/unveil-practice
+```
+
+```text
+I looked through your files and their past versions. 3 things to look at with you.
+
+Please handle these first
+  OpenAI API key                   src/config.py:2              sk-p…(44 chars)  [openai-key]
+
+Worth a quick look, often harmless
+  private network address          notes.md:3                   192.168.0.12  [private-ip]
+  folder path with your username   notes.md:4                   /Users/mina/  [home-path]
+
+Staying behind on their own, nothing to do
+  environment file                 .env                         .env  [risky-file]
+  OpenAI API key                   .env:1                       sk-p…(44 chars)  [openai-key]
+  AWS access key                   aws.txt                      AKIA…(20 chars)  (only in an old version)  [aws-access-key]
+
+Things only in an old version won't come along: the clean copy starts fresh.
+Files like .env, and any you chose to leave out, stay on your computer.
+If any of these was a real key, still turn it off.
+
+Nothing has left your computer. Tell me which of these are fine.
+(Second opinion from gitleaks: not installed, that's fine.)
+```
+
+Key values are masked, so the report is safe to paste into an AI chat.
+Exit code is `0` when nothing needs you and `1` when something does.
+Things that stay behind on their own, like `.env` or keys only in an old
+version, don't count. `--deny FILE` marks files you chose to leave out. `--json`
+gives machine-readable output, `--no-history` skips old commits. If
+[gitleaks](https://github.com/gitleaks/gitleaks) is installed, the scanner
+uses it too.
+
+The other scripts are `checks/publish.py` (the clean copy),
+`checks/card.py` (the card), `checks/license.py` (picking a license), `checks/show.py` (the optional short video) and
+`checks/share.py` (the post page). The step-by-step instructions the AI follows are
+in [`guides/`](guides/), and the places to share are in
+[`channels/`](channels/).
+</details>
+
+## What it won't do
+
+- **Post for you.** Not now, not later. Communities can tell, and it's your
+  name on it.
+- **Promise it caught everything.** The built-in rules know the common key
+  formats. Treat it as a careful second pair of eyes, not the only one.
+- **Phone home.** No tracking, no usage data. The checks run on your machine.
+- **Run on Windows yet.** Only tried on macOS so far.
+
+## Why it exists
+
+The person who started this builds things quickly and had never once made
+one public. It wasn't the code that was hard. It was not knowing what might
+leak, and not knowing how to show it. If that sounds familiar, this is for
+you.
+
+## Contributing
+
+The most helpful thing right now: a case the check misses, or a guide for a
+place to share that you know well. You don't need to write code for the
+second one. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Found a security problem? Please don't open a public issue. See
+[SECURITY.md](SECURITY.md).
+
+## License
+
+MIT

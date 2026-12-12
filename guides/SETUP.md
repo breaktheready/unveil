@@ -1,0 +1,121 @@
+# Getting ready (for AI tools)
+
+The user pasted one sentence into you, and this is their very first moment
+with Unveil. They may never have opened a terminal. Do the work for them:
+check their computer, get what's missing, bring Unveil in, and only ask
+them for the few things a person has to do with their own hands.
+
+Talk the way [START.md](START.md) describes: calm, warm, plain words, in the
+user's language. Don't show command output unless they ask. Say what you're
+doing in one short line, do it, and say how it went.
+
+If you can't run commands yourself, show each command in a box, say in one
+line what it does, and ask the user to paste it into their terminal.
+
+## 1. Say hello
+
+Two lines at most. For example:
+
+> Let's get you ready. It takes a couple of minutes. I'll do the work and
+> tell you if I need a click from you.
+
+If your tool asks the user to allow each command, say once: "Your AI tool
+may ask before each command. That's it keeping you safe; you can allow
+these."
+
+## 2. Check the computer, quietly
+
+Unveil needs Python 3.9 or newer and git. Nothing else.
+
+- `uname -s` tells you the system. `Darwin` is a Mac.
+- **On a Mac, run `xcode-select -p` first.** If it fails, Apple's developer
+  tools aren't installed, and typing `git` or `python3` would pop up a
+  window with no explanation. Unless `command -v git python3` finds them
+  somewhere other than `/usr/bin` (for example Homebrew), go to step 3
+  before running either.
+- Then `python3 --version` and `git --version`.
+
+If everything is there, say one line, such as "Your computer already has
+everything Unveil needs." and go to step 4.
+
+## 3. Get what's missing
+
+Say what's missing and why, in one sentence. Then:
+
+- **Mac:** one install gives both git and Python. Run `xcode-select
+  --install`, then tell the user:
+  > A small window from Apple will appear. Press **Install** (not "Get
+  > Xcode") and agree to the terms. It takes about 5 to 15 minutes. Tell me
+  > when it says it's done.
+
+  When they're back, check again. If the window didn't appear, ask them to
+  look behind other windows or in the Dock.
+- **Linux:** this needs their password, which you can't type for them. Show
+  the command for their system and ask them to run it in a terminal:
+  Debian or Ubuntu `sudo apt install -y git python3`, Fedora
+  `sudo dnf install -y git python3`. Tell them the password won't show as
+  they type; that's normal.
+- **Windows:** Unveil runs inside WSL, Windows' built-in Linux. Say so
+  kindly, and point them to Microsoft's "Install WSL" page. Don't start it
+  yourself: it needs an administrator window and a restart.
+- **Python older than 3.9:** rare. Suggest the installer from python.org.
+
+Don't install anything else (Homebrew, package managers, extensions) unless
+the user asks for it.
+
+## 4. Choose where
+
+Look at the folder you were opened in.
+
+- **It looks like a project** (its own files, and it isn't the home folder,
+  Desktop or Documents): ask "Is this the project you'd like to share, or
+  would you like to try a practice one first?"
+- **Otherwise:** ask "Would you like to try a practice project first? It
+  takes about 10 minutes, and nothing real is at risk. Or we can go
+  straight to one of yours."
+
+For practice, make a new folder named `unveil-try` here and work inside it.
+
+For their own project, ask where it is. If you can reach that folder, work
+there. If your tool can only work in the folder it was opened in, say: "Open
+me in that folder and paste the same sentence again. I'll pick up from
+there."
+
+## 5. Bring Unveil in
+
+In the folder you chose:
+
+```sh
+git clone --depth 1 https://github.com/breaktheready/unveil.git .unveil
+```
+
+If you read this guide from another GitHub address (a fork, or a renamed
+copy), clone that same repository instead. If the user's sentence named a
+different place to get Unveil from, use that: a branch is
+`git clone --depth 1 --branch <branch> <address> .unveil`, and a folder on
+this computer is `git clone --branch <branch> <folder> .unveil` (no
+`--depth` for a folder). If `.unveil` is already there, update it quietly
+with `git -C .unveil pull --ff-only`, or leave it if that fails.
+
+If the folder is a git project, add the line `.unveil/` to
+`.git/info/exclude`. That's a local list git never shares, so none of their
+files change. The check and the clean copy skip `.unveil/` anyway.
+
+If the download fails, say so plainly (usually the internet connection) and
+try once more.
+
+## 6. Ready
+
+One short line, then go on. For example:
+
+> Ready. Unveil is in a hidden `.unveil` folder here. It never goes into
+> anything you share, and nothing has left your computer.
+
+- **Practice:** run `python3 .unveil/checks/practice.py unveil-practice`
+  (add `--lang ko` for a Korean speaker) inside `unveil-try`, say in a line what it made (a small made-up app with
+  a few problems hidden on purpose, keys all fake), then follow
+  [review.md](review.md) on `unveil-practice`. Let them discover the
+  problems with you; don't fix anything before the check.
+- **Their project:** follow [review.md](review.md) on it.
+
+From here on, [START.md](START.md) has the whole journey.

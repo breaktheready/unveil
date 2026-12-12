@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Make a small practice project to try Unveil on, with a few planted problems.
+
+    python3 practice.py ~/unveil-practice
+
+Everything in it is made up. The "keys" are fake and can't unlock anything.
+Writes only inside the folder you give, which must be new or empty.
+"""
+import argparse
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import words  # noqa: E402
+
+# Built from pieces so this file itself doesn't look like it holds keys.
+FAKE_OPENAI = "sk-" + "proj-" + "PRACTICEonly" + "x7Q2" * 6
+FAKE_AWS = "AKIA" + "PRACTICE" + "ONLY1234"
+FAKE_IP = "192.168." + "0.12"
+FAKE_HOME = "/Users" + "/mina/Documents/receipts/"
+
+FILES_V1 = {
+    "README.md": "# Receipt Buddy\n\nTurns a folder of receipts into a tidy monthly summary.\n\n"
+                 "Drop receipts in `receipts/`, run `python3 src/app.py`, get `summary.md`.\n",
+    "LICENSE": "MIT License\n\nCopyright (c) 2026 Receipt Buddy practice project\n\n"
+               "Permission is hereby granted, free of charge, to any person obtaining a copy\n"
+               "of this software, to deal in it without restriction.\n",
+    "src/app.py": "from config import API_KEY\n\nRECEIPTS = [\n"
+                  "    (\"Groceries\", 48.20), (\"Coffee\", 4.50), (\"Groceries\", 31.75),\n"
+                  "    (\"Books\", 14.00), (\"Coffee\", 4.75), (\"Transit\", 22.00),\n]\n\n\n"
+                  "def main():\n"
+                  "    print('Summarizing %d receipts from December...' % len(RECEIPTS))\n"
+                  "    totals = {}\n"
+                  "    for kind, amount in RECEIPTS:\n"
+                  "        totals[kind] = totals.get(kind, 0) + amount\n"
+                  "    for kind, amount in sorted(totals.items(), key=lambda kv: -kv[1]):\n"
+                  "        print('  %-10s $%6.2f' % (kind, amount))\n"
+                  "    print('  %-10s $%6.2f' % ('Total', sum(totals.values())))\n\n\n"
+                  "if __name__ == '__main__':\n    main()\n",
+    "src/config.py": "# TODO: move this somewhere safer\nAPI_KEY = \"%s\"\n" % FAKE_OPENAI,
+    ".env": "OPENAI_API_KEY=%s\n" % FAKE_OPENAI,
+    "notes.md": "# My notes\n\n- Home server for testing: %s\n"
+                "- Old receipts are in %s\n" % (FAKE_IP, FAKE_HOME),
+    "aws.txt": "backup key %s\n" % FAKE_AWS,
+}
+
+
+def git(root, *args):
+    env = dict(os.environ, GIT_AUTHOR_NAME="Practice", GIT_AUTHOR_EMAIL="practice@example.com",
+               GIT_COMMITTER_NAME="Practice", GIT_COMMITTER_EMAIL="practice@example.com")
+    subprocess.run(["git", *args], cwd=root, check=True, capture_output=True, env=env)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Make a small practice project with a few problems hidden on purpose.")
+    ap.add_argument("folder", help="a new folder, for example unveil-practice")
+    ap.add_argument("--lang", help="en or ko (default: UNVEIL_LANG, then the system language)")
+    args = ap.parse_args(argv)
+    lang = words.pick(args.lang)
+    root = os.path.abspath(os.path.expanduser(args.folder))
+    if os.path.exists(root) and (not os.path.isdir(root) or os.listdir(root)):
+        print("%s already has things in it. Pick a new folder name." % root, file=sys.stderr)
+        return 2
+    os.makedirs(root, exist_ok=True)
+    for rel, text in FILES_V1.items():
+        path = os.path.join(root, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+    git(root, "init", "-q", "--template=")
+    git(root, "symbolic-ref", "HEAD", "refs/heads/main")
+    git(root, "add", "-A")
+    git(root, "commit", "-q", "-m", "First version")
+    os.remove(os.path.join(root, "aws.txt"))
+    git(root, "add", "-A")
+    git(root, "commit", "-q", "-m", "Remove backup key")
+    print(words.say(lang, "practice_ready", root))
+    print(words.say(lang, "practice_what"))
+    print(words.say(lang, "practice_fake"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
