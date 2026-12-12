@@ -96,7 +96,12 @@ the user asks for it.
 
 ## 4. Choose where
 
-Look at the folder you were opened in.
+If the folder you were opened in already has a `.unveil` folder, they've
+been here before. Don't ask again: update it quietly
+(`git -C .unveil pull --ff-only`, or leave it if that fails) and pick up
+where they left off, as [START.md](START.md) says under "Coming back".
+
+Otherwise, look at the folder you were opened in.
 
 - **It looks like a project** (its own files, and it isn't the home folder,
   Desktop or Documents): ask "Is this the project you'd like to share, or

@@ -1,12 +1,48 @@
 import os
 import sys
+import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
 from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "checks"))
 import share  # noqa: E402
 
 os.environ["UNVEIL_LANG"] = "en"
+
+
+def run_main(*argv):
+    out, err = StringIO(), StringIO()
+    with redirect_stdout(out), redirect_stderr(err):
+        code = share.main(list(argv))
+    return code, out.getvalue(), err.getvalue()
+
+
+class ShareInputTest(unittest.TestCase):
+    def test_link_that_isnt_a_web_address_is_explained(self):
+        code, out, err = run_main("--site", "hn", "--title", "t", "--url", "my project")
+        self.assertEqual(code, 2)
+        self.assertIn("starting with https://", err)
+        self.assertEqual(out, "")
+
+    def test_address_pasted_without_https_or_with_a_space_still_works(self):
+        code, out, _ = run_main("--site", "hn", "--title", "t", "--url", " github.com/a/b \n")
+        self.assertEqual(code, 0)
+        self.assertIn("u=https%3A%2F%2Fgithub.com%2Fa%2Fb&", out)
+
+    def test_missing_draft_file_is_explained_not_a_traceback(self):
+        missing = os.path.join(tempfile.mkdtemp(), "nope.txt")
+        code, out, err = run_main("--site", "hn", "--title", "t", "--url", "https://github.com/a/b",
+                                  "--text-file", missing)
+        self.assertEqual(code, 2)
+        self.assertIn("couldn't open the draft file", err)
+        self.assertIn("Nothing has been posted.", err)
+
+    def test_good_link_still_works(self):
+        code, out, _ = run_main("--site", "hn", "--title", "t", "--url", "https://github.com/a/b")
+        self.assertEqual(code, 0)
+        self.assertIn("news.ycombinator.com/submitlink", out)
 
 
 class ShareLinkTest(unittest.TestCase):

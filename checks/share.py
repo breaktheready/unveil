@@ -11,6 +11,7 @@ left to the person. This script never talks to any site itself.
 """
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -201,12 +202,13 @@ def render(site, link, copied, has_text, lang="en", opened=True, title=""):
         where = say("share_on_clipboard" if copied else "share_in_draft")
         steps.append(say("share_text", where, info["text_goes_ko"] if ko else info["text_goes"]))
     steps.append(say("share_button", info["button"]))
-    lines = [say("share_head", info["name"]), ""]
-    lines += ["  %d. %s" % (i, s_) for i, s_ in enumerate(steps, 1)]
-    lines += ["", "  %s" % link, ""]
+    paint = words.paint
+    lines = [paint(say("share_head", info["name"]), "bold"), ""]
+    lines += ["  %s %s" % (paint("%d." % i, "dim"), s_) for i, s_ in enumerate(steps, 1)]
+    lines += ["", "  %s" % paint(link, "underline"), ""]
     if site == "hn" and len(title) > HN_TITLE_MAX:
         lines += [say("share_title_long", len(title), HN_TITLE_MAX), ""]
-    lines.append(say("share_nothing"))
+    lines.append(paint(say("share_nothing"), "green"))
     return "\n".join(lines) + "\n"
 
 
@@ -223,10 +225,21 @@ def main(argv=None):
     ap.add_argument("--lang", help="en or ko (default: UNVEIL_LANG, then the system language)")
     args = ap.parse_args(argv)
 
+    lang = words.pick(args.lang)
+    args.url = args.url.strip()
+    if args.url and not re.match(r"[a-z][a-z0-9+.-]*:", args.url, re.I) and re.match(r"[^\s/]+\.[^\s]+$", args.url):
+        args.url = "https://" + args.url  # github.com/you/thing, pasted without the start
+    if args.url and not re.match(r"https?://[^\s/]+\.[^\s]+$", args.url):
+        print(words.say(lang, "share_bad_url", args.url), file=sys.stderr)
+        return 2
     text = ""
     if args.text_file:
-        with open(args.text_file, encoding="utf-8") as f:
-            text = f.read().strip()
+        try:
+            with open(os.path.expanduser(args.text_file), encoding="utf-8") as f:
+                text = f.read().strip()
+        except (OSError, UnicodeDecodeError):
+            print(words.say(lang, "share_no_text_file", args.text_file), file=sys.stderr)
+            return 2
     link = build_link(args.site, args.title, args.url, text, args.subreddit)
     copied = copy_to_clipboard(text) if (args.copy and text) else False
     opened = webbrowser.open(link) if args.open else False
@@ -236,11 +249,11 @@ def main(argv=None):
                           "title_too_long": args.site == "hn" and len(args.title) > HN_TITLE_MAX},
                          ensure_ascii=False, indent=2))
     else:
-        print(render(args.site, link, copied, bool(text), words.pick(args.lang), bool(opened), args.title),
+        print(render(args.site, link, copied, bool(text), lang, bool(opened), args.title),
               end="")
     return 0
 
 
 if __name__ == "__main__":
-    words.utf8_output()
+    words.setup_output()
     sys.exit(main())

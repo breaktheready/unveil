@@ -128,6 +128,20 @@ def shared_files(copy):
     return files
 
 
+def saved_versions(copy):
+    """How many commits the folder's git history has, or None if it can't tell.
+
+    A clean copy has exactly one. Someone may run the card on the project
+    itself, and then "fresh history" would not be true.
+    """
+    if not os.path.isdir(os.path.join(copy, ".git")):
+        return None
+    r = subprocess.run(["git", "-C", copy, "rev-list", "--count", "--all"],
+                       capture_output=True, text=True, check=False)
+    n = r.stdout.strip()
+    return int(n) if r.returncode == 0 and n.isdigit() else None
+
+
 def build(copy, manifest):
     readme = find_readme(copy)
     title, line = title_and_line(readme) if readme else (None, None)
@@ -139,32 +153,53 @@ def build(copy, manifest):
         "line": line,
         "files": len(files),
         "license": license_name(copy),
+        "versions": saved_versions(copy),
         "left_behind": left,
     }
 
 
+def width(text):
+    """How many columns a line takes on screen, counting Korean letters as two."""
+    return words.shown_width(text)
+
+
 def render(card, lang="en"):
+    """The card. Between the two lines is what the world will see; below them,
+    what stays on your computer. The lines are plain characters, so the card
+    reads the same pasted into a chat as it does in a terminal."""
     say = lambda key, *a: words.say(lang, key, *a)  # noqa: E731
-    lines = [say("card_head"), ""]
-    lines.append("  " + card["title"])
-    lines.append("  " + (card["line"] or say("card_no_line")))
-    lines.append("")
+    paint = words.paint
     lic = card["license"]
     if lic and lang == "ko":
         lic = lic.replace(" license", " 라이선스")
-    facts = [say("card_files_one" if card["files"] == 1 else "card_files", card["files"]), say("card_fresh"),
-             lic or say("card_no_license")]
-    lines.append("  " + " · ".join(facts))
+    versions = card.get("versions")
+    history = say("card_history", versions) if versions and versions > 1 else say("card_fresh")
+    facts = " · ".join([say("card_files_one" if card["files"] == 1 else "card_files", card["files"]), history,
+                        lic or say("card_no_license")])
+    title, line = card["title"], card["line"] or say("card_no_line")
+    # At most 38 long: Korean Windows console fonts draw "─" twice as wide,
+    # and 76 columns still fit an 80-column window without wrapping.
+    rule = "─" * max(24, min(38, max(width(t) for t in (title, line, facts)) + 2))
+
+    lines = [paint(say("card_head"), "bold"), ""]
+    lines.append("  " + paint(rule, "dim"))
+    lines.append("  " + paint(title, "bold"))
+    lines.append("  " + (paint(line, "bold") if not card["line"] else line))
+    lines.append("")
+    lines.append("  " + (facts if lic else facts.replace(say("card_no_license"),
+                                                         paint(say("card_no_license"), "bold"))))
+    lines.append("  " + paint(rule, "dim"))
     if card["left_behind"]:
         shown = card["left_behind"][:5]
         more = len(card["left_behind"]) - len(shown)
-        lines.append("  " + say("card_staying") + ", ".join(shown) + (say("card_more", more) if more else ""))
+        lines.append("  " + paint(say("card_staying") + ", ".join(shown) + (say("card_more", more) if more else ""),
+                                  "dim"))
     lines.append("")
     if not card["has_title"] or not card["line"]:
         lines.append(say("card_need_title"))
     if not card["license"]:
         lines.append(say("card_need_license"))
-    lines.append(say("card_last"))
+    lines.append(paint(say("card_last"), "green"))
     return "\n".join(lines) + "\n"
 
 
@@ -177,7 +212,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     copy = os.path.abspath(os.path.expanduser(args.copy))
     if not os.path.isdir(copy):
-        print("I couldn't find that folder: %s" % args.copy, file=sys.stderr)
+        print(words.say(words.pick(args.lang), "no_folder", args.copy), file=sys.stderr)
         return 2
     manifest = args.manifest or os.path.normpath(copy) + ".PUBLISH_MANIFEST.txt"
     card = build(copy, manifest)
@@ -186,5 +221,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    words.utf8_output()
+    words.setup_output()
+    words.need_git()
     sys.exit(main())

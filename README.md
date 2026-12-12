@@ -15,6 +15,9 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/breaktheready/unveil/actions/workflows/test.yml"><img alt="Tests" src="https://github.com/breaktheready/unveil/actions/workflows/test.yml/badge.svg"></a>
+  <img alt="Works on Mac, Windows and Linux" src="https://img.shields.io/badge/works%20on-Mac%20%C2%B7%20Windows%20%C2%B7%20Linux-informational">
+  <img alt="No tracking, checks run on your computer" src="https://img.shields.io/badge/tracking-none-brightgreen">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue">
   <img alt="Status: early" src="https://img.shields.io/badge/status-early-orange">
 </p>
@@ -48,12 +51,13 @@ the rest with you: [Get started](#get-started).
 
 ## How it feels
 
-You open the AI tool you already use, in your project, and say:
+You open the AI tool you already use, in your project, and paste one
+sentence (it's under [Get started](#get-started)):
 
-> Use Unveil (github.com/breaktheready/unveil) to help me
-> share this project for the first time.
+> Help me get started with Unveil. Read
+> github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
 
-Then it goes something like this (an example conversation):
+After a short setup, it goes something like this (an example conversation):
 
 > **AI:** I looked through everything, old versions too. Three things to
 > look at before this goes public.
@@ -73,10 +77,12 @@ copy and shows you what the world will see. This is real output:
 ```text
 Here's what the world will see.
 
+  ──────────────────────────────────────
   Receipt Buddy
   Turns a folder of receipts into a tidy monthly summary.
 
   4 files · fresh history · MIT license
+  ──────────────────────────────────────
   Staying on your computer: .env, notes.md
 
 Nothing has left your computer. When it feels right, the last step is yours.
@@ -89,7 +95,9 @@ where the site allows it. You sign in, read it once more, and press the
 button yourself.
 
 That's the whole idea. You don't need to learn git, licenses or security
-words first. Unveil does the remembering; you make the calls.
+words first. Unveil does the remembering; you make the calls. It doesn't
+have to happen in one sitting: come back another day, paste the same
+sentence, and it picks up where you left off.
 
 ## Three steps, at your pace
 
@@ -114,7 +122,8 @@ the button yourself.
 
 ## Get started
 
-Open your AI coding tool (Claude Code, Codex or similar) and paste this:
+Open an AI coding tool that can run commands on your computer, such as
+Claude Code or Codex, and paste this:
 
 > Help me get started with Unveil. Read
 > github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
@@ -153,9 +162,9 @@ it online.
 <details>
 <summary>Prefer to run it yourself?</summary>
 
-The whole journey in a terminal, 50 seconds, with the practice project:
+The whole journey in a terminal, about a minute, with the practice project:
 
-<img src="docs/demo/demo.gif" alt="A terminal: the check finds a key, then All clear, the clean copy, the card, and the share page" width="100%">
+<img src="docs/demo/demo.gif" alt="A terminal: the check finds a key, then All clear, the clean copy, the card, where you left off, and the share page" width="100%">
 
 ```sh
 git clone https://github.com/breaktheready/unveil.git
@@ -195,13 +204,17 @@ Exit code is `0` when nothing needs you and `1` when something does.
 Things that stay behind on their own, like `.env` or keys only in an old
 version, don't count. `--deny FILE` marks files you chose to leave out. `--lang ko` shows the
 screens in Korean (they also follow the system language). `--json`
-gives machine-readable output, `--no-history` skips old commits. If
+gives machine-readable output, `--no-history` skips old commits. In a
+terminal, headings and the lines that matter are in color; `NO_COLOR=1`
+turns that off. When an AI tool runs the scripts, it usually gets plain
+text; if color codes still show up there, `NO_COLOR=1` works there too. If
 [gitleaks](https://github.com/gitleaks/gitleaks) is installed, the scanner
 uses it too.
 
 The other scripts are `checks/publish.py` (the clean copy),
-`checks/card.py` (the card), `checks/license.py` (picking a license), `checks/show.py` (the optional short video) and
-`checks/share.py` (the post page). The step-by-step instructions the AI follows are
+`checks/card.py` (the card), `checks/license.py` (picking a license), `checks/show.py` (the optional short video),
+`checks/share.py` (the post page) and `checks/where.py` (where you left
+off, for coming back another day). The step-by-step instructions the AI follows are
 in [`guides/`](guides/), and the places to share are in
 [`channels/`](channels/).
 </details>

@@ -10,16 +10,17 @@ Output docs/demo/demo.mp4
 
 Set Shell "bash"
 Set FontSize 16
-Set Width 1440
-Set Height 720
-Set Padding 24
-Set Theme "Catppuccin Latte"
+Set Width 1600
+Set Height 760
+Set Padding 32
+Set Theme "Catppuccin Mocha"
+Set WindowBar Colorful
 Set TypingSpeed 22ms
 Set PlaybackSpeed 1.0
 
 # Quiet setup: a fresh folder with Unveil in it as .unveil, like SETUP.md does.
 Hide
-Type `export KIT="$PWD" PS1='$ ' && rm -rf /tmp/unveil-demo && mkdir /tmp/unveil-demo && cd /tmp/unveil-demo && ln -s "$KIT" .unveil && clear`
+Type `export UNVEIL_COLOR=always KIT="$PWD" PS1='$ ' && rm -rf /tmp/unveil-demo && mkdir /tmp/unveil-demo && cd /tmp/unveil-demo && ln -s "$KIT" .unveil && clear`
 Enter
 Sleep 500ms
 Show
@@ -72,6 +73,13 @@ Enter
 Type "python3 .unveil/checks/card.py receipt-buddy"
 Enter
 Sleep 6s
+
+Type "clear" Enter
+Type "# Back another day? It knows where you left off."
+Enter
+Type "python3 .unveil/checks/where.py --deny leave-out.txt unveil-practice"
+Enter
+Sleep 5s
 
 Type "clear" Enter
 Type "# 4. Share. The post page opens with the title and link. You press the button."

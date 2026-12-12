@@ -73,6 +73,13 @@ themselves.
    The copy gets one commit on `main` and no history from the original. The
    file list is saved next to the copy as `<output>.PUBLISH_MANIFEST.txt`, not
    inside it.
+
+   **Making it again.** After a fix in the original project (a README line, a
+   license, a file to leave out), run the same command with `--again`. It
+   swaps the old copy for a fresh one, but only if that copy was made from
+   this project and never linked to an online address. If someone changed
+   files inside the copy, it moves the old one aside (`<output>-earlier`)
+   instead of deleting it, and says so. Never delete the copy yourself.
 6. Show the reveal card ("The reveal" below). Where the copy and the file list
    are can wait until they ask. Invite them to open the copy and look around.
 
@@ -139,7 +146,9 @@ python3 <kit>/checks/card.py <output>
 ```
 
 It reads the copy's README title and first sentence, counts files, names the
-license, and lists what stays behind (from the manifest).
+license, and lists what stays behind (from the manifest). What's between the
+two lines is what the world will see; the line below them stays on their
+computer.
 
 Make this message quiet. At most one short line before the card about what
 you changed, then the card exactly as printed, in a code block, header and
@@ -150,17 +159,20 @@ It looks like this:
 ```text
 Here's what the world will see.
 
+  ──────────────────────────────────────
   My App
   A tiny tool that turns receipts into a monthly summary.
 
   14 files · fresh history · MIT license
+  ──────────────────────────────────────
   Staying on your computer: .env, notes/todo.md
 
 Nothing has left your computer. When it feels right, the last step is yours.
 ```
 
 If the card says there's no title, first sentence or license, help with that
-before going on, in the original project, then make the copy again. For the
+before going on, in the original project, then make the copy again with
+`--again`. For the
 license, follow [license.md](license.md). Those
 lines are the first thing people read.
 

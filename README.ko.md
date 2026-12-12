@@ -15,6 +15,9 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/breaktheready/unveil/actions/workflows/test.yml"><img alt="Tests" src="https://github.com/breaktheready/unveil/actions/workflows/test.yml/badge.svg"></a>
+  <img alt="Works on Mac, Windows and Linux" src="https://img.shields.io/badge/works%20on-Mac%20%C2%B7%20Windows%20%C2%B7%20Linux-informational">
+  <img alt="No tracking, checks run on your computer" src="https://img.shields.io/badge/tracking-none-brightgreen">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue">
   <img alt="Status: early" src="https://img.shields.io/badge/status-early-orange">
 </p>
@@ -47,11 +50,13 @@ Unveil은 이걸 **확인 → 깨끗한 사본 → 알리기** 세 단계로 나
 
 ## 이렇게 진행돼요
 
-평소 쓰는 AI 도구를 내 프로젝트 폴더에서 열고, 이렇게 말하면 돼요.
+평소 쓰는 AI 도구를 내 프로젝트 폴더에서 열고, 문장 하나를 붙여 넣으면 돼요
+([시작하기](#시작하기)에 있는 그 문장이에요).
 
-> Unveil(github.com/breaktheready/unveil)로 이 프로젝트 처음 공개하는 거 도와줘.
+> Unveil 시작하게 도와줘.
+> github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.
 
-그러면 대략 이런 대화가 오가요(예시예요).
+잠깐 준비를 마치면, 대략 이런 대화가 오가요(예시예요).
 
 > **AI:** 예전 기록까지 전부 훑어봤어요. 공개 전에 같이 볼 게 세 가지 있어요.
 >
@@ -74,10 +79,12 @@ Unveil은 이걸 **확인 → 깨끗한 사본 → 알리기** 세 단계로 나
 ```text
 공개하면 이렇게 보여요.
 
+  ──────────────────────────────────────
   Receipt Buddy
   영수증 폴더를 깔끔한 월별 요약으로 바꿔 줘요.
 
   파일 4개 · 새 기록으로 시작 · MIT 라이선스
+  ──────────────────────────────────────
   내 컴퓨터에 남는 것: .env, notes.md
 
 아무것도 컴퓨터 밖으로 나가지 않았어요. 공개는 마음이 정해졌을 때 직접 하시면 돼요.
@@ -89,7 +96,8 @@ GitHub에 올리는 건 내가 직접 해요. 그다음엔 어디에 알릴지 �
 채워 둬요. 로그인하고, 한 번 읽어 보고, 게시 버튼은 내가 눌러요.
 
 git이나 라이선스, 보안 용어를 미리 공부할 필요는 없어요. 순서는 Unveil이
-챙기고, 결정은 내가 해요.
+챙기고, 결정은 내가 해요. 한 번에 끝낼 필요도 없어요. 다른 날 같은 문장을
+다시 붙여 넣으면, 하던 데서부터 이어서 가요.
 
 ## 세 단계, 내 속도대로
 
@@ -159,7 +167,7 @@ Unveil 스크립트를 깃허브 클라우드의 윈도우 컴퓨터에서 연�
 
 연습 프로젝트로 처음부터 끝까지 돌려 본 터미널 화면이에요. 1분쯤 걸려요.
 
-<img src="docs/demo/demo.gif" alt="터미널 화면: 확인에서 키를 찾고, 다 괜찮아요, 깨끗한 사본, 카드, 글쓰기 화면까지" width="100%">
+<img src="docs/demo/demo.gif" alt="터미널 화면: 확인에서 키를 찾고, 다 괜찮아요, 깨끗한 사본, 카드, 어디까지 했는지, 글쓰기 화면까지" width="100%">
 
 ```sh
 git clone https://github.com/breaktheready/unveil.git
@@ -197,11 +205,15 @@ python3 unveil/checks/scan.py ~/unveil-practice --lang ko
 일이 없으면 종료 코드 `0`, 있으면 `1`이에요. `.env`나 예전 버전에만 있는 키처럼
 저절로 빠지는 건 세지 않아요. `--deny 파일`로 빼기로 한 파일을 알려줄 수 있어요.
 `--lang ko`를 붙이면 화면 글이 우리말로 나와요. `--json`은 기계가 읽는
-형식, `--no-history`는 예전 커밋을 건너뛰어요.
+형식, `--no-history`는 예전 커밋을 건너뛰어요. 터미널에서 직접 실행하면 제목과
+중요한 줄에 색이 들어가요. 색이 싫으면 `NO_COLOR=1`을 설정하면 돼요. AI 도구가
+실행할 때는 보통 색 없는 글자 그대로 받아요. 그래도 색 코드가 섞여 보이면 거기서도
+`NO_COLOR=1`을 쓰면 돼요.
 [gitleaks](https://github.com/gitleaks/gitleaks)가 깔려 있으면 같이 써요.
 
 다른 스크립트는 `checks/publish.py`(깨끗한 사본), `checks/card.py`(카드), `checks/license.py`(라이선스 고르기),
-`checks/show.py`(선택형 짧은 영상), `checks/share.py`(글쓰기 화면)예요.
+`checks/show.py`(선택형 짧은 영상), `checks/share.py`(글쓰기 화면),
+`checks/where.py`(다른 날 돌아왔을 때 어디까지 했는지)예요.
 AI가 따라 하는 단계별 안내는 [`guides/`](guides/)에, 알릴 곳 안내는
 [`channels/`](channels/)에 있어요.
 </details>

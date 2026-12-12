@@ -11,6 +11,7 @@ from io import StringIO
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "checks"))
 import publish  # noqa: E402
+import scan  # noqa: E402
 
 os.environ["UNVEIL_LANG"] = "en"
 
@@ -123,6 +124,14 @@ class PublishTest(unittest.TestCase):
         self.assertIn("notes.txt", out)
         self.assertIn("git add", out)
 
+    def test_one_untracked_file_reads_right_and_unveilignore_is_not_listed(self):
+        self.write(".unveilignore", "private-ip:notes.md\n")  # the kit's notes, never shared
+        self.write("notes.txt", "x")  # untracked
+        code, out = self.publish()
+        self.assertEqual(code, 0, out)
+        self.assertIn("1 other file or folder that git doesn't keep track of stays on your computer", out)
+        self.assertNotIn(".unveilignore", out.split("In short:")[1])
+
     def test_user_deny_and_allow_lists(self):
         deny = os.path.join(self.tmp.name, "deny.txt")
         with open(deny, "w") as f:
@@ -201,6 +210,98 @@ class PublishTest(unittest.TestCase):
                         "--author-email", "a@example.com")
         self.assertEqual(code, 2)
         self.assertFalse(os.path.exists(os.path.join(self.src, "pub")))
+
+    def test_making_the_copy_again_needs_again_and_swaps_it(self):
+        self.assertEqual(self.publish()[0], 0)
+        self.write("README.md", "# Demo\n\nNow with a first sentence.\n")
+        self.commit("better readme")
+        code, out = self.publish()
+        self.assertEqual(code, 2)
+        self.assertIn("--again", out)
+        code, out = self.publish("--again", "--dry-run")
+        self.assertEqual(code, 0, out)
+        with open(os.path.join(self.out, "README.md")) as f:
+            self.assertEqual(f.read(), "# demo\n")
+        code, out = self.publish("--again")
+        self.assertEqual(code, 0, out)
+        self.assertIn("swapped for this fresh one", out)
+        with open(os.path.join(self.out, "README.md")) as f:
+            self.assertIn("first sentence", f.read())
+        self.assertEqual(sh(self.out, "git", "rev-list", "--count", "--all").strip(), "1")
+        self.assertFalse(os.path.exists(self.out + ".unveil-new"))
+        self.assertFalse(os.path.exists(self.out + "-earlier"))
+
+    def test_again_keeps_a_hand_changed_copy_aside(self):
+        self.assertEqual(self.publish()[0], 0)
+        with open(os.path.join(self.out, "main.py"), "w") as f:
+            f.write("print('edited in the copy')\n")
+        code, out = self.publish("--again")
+        self.assertEqual(code, 0, out)
+        self.assertIn("public-earlier", out)
+        with open(os.path.join(self.out + "-earlier", "main.py")) as f:
+            self.assertIn("edited in the copy", f.read())
+        with open(os.path.join(self.out, "main.py")) as f:
+            self.assertEqual(f.read(), "print('hi')\n")
+
+    def test_again_keeps_aside_a_copy_with_a_hidden_env_but_not_one_just_run(self):
+        self.assertEqual(self.publish()[0], 0)
+        os.makedirs(os.path.join(self.out, "__pycache__"))
+        with open(os.path.join(self.out, "__pycache__", "main.cpython.pyc"), "w") as f:
+            f.write("x")
+        code, out = self.publish("--again")
+        self.assertEqual(code, 0, out)
+        self.assertFalse(os.path.exists(self.out + "-earlier"))
+        # An ignored file: git status alone wouldn't list it.
+        with open(os.path.join(self.out, ".git", "info", "exclude"), "a") as f:
+            f.write(".env\n")
+        with open(os.path.join(self.out, ".env"), "w") as f:
+            f.write("MY_KEY=real\n")
+        code, out = self.publish("--again")
+        self.assertEqual(code, 0, out)
+        self.assertTrue(os.path.exists(os.path.join(self.out + "-earlier", ".env")))
+
+    def test_ctrl_c_while_making_it_again_leaves_the_old_copy(self):
+        self.assertEqual(self.publish()[0], 0)
+        before = snapshot(self.out)
+        with mock.patch.object(publish, "make_commit", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                self.publish("--again")
+        self.assertEqual(snapshot(self.out), before)
+        self.assertFalse(os.path.exists(self.out + ".unveil-new"))
+
+    def test_a_failed_swap_puts_the_old_copy_back(self):
+        self.assertEqual(self.publish()[0], 0)
+        before = snapshot(self.out)
+        real_rename = os.rename
+
+        def rename(a, b):
+            if a.endswith(".unveil-new"):
+                raise OSError("in use")
+            return real_rename(a, b)
+        with mock.patch.object(publish.os, "rename", side_effect=rename):
+            code, out = self.publish("--again")
+        self.assertEqual(code, 2)
+        self.assertEqual(snapshot(self.out), before)
+        self.assertFalse(os.path.exists(self.out + ".unveil-new"))
+        self.assertFalse(os.path.exists(self.out + ".unveil-old"))
+
+    def test_again_leaves_other_folders_and_online_copies_alone(self):
+        os.makedirs(self.out)
+        with open(os.path.join(self.out, "mine.txt"), "w") as f:
+            f.write("someone else's\n")
+        before = snapshot(self.out)
+        code, out = self.publish("--again")
+        self.assertEqual(code, 2)
+        self.assertIn("left it alone", out)
+        self.assertEqual(snapshot(self.out), before)
+        scan.remove_tree(self.out)
+        self.assertEqual(self.publish()[0], 0)
+        sh(self.out, "git", "remote", "add", "origin", "https://github.com/example/demo.git")
+        before = snapshot(self.out)
+        code, out = self.publish("--again")
+        self.assertEqual(code, 2)
+        self.assertIn("online address", out)
+        self.assertEqual(snapshot(self.out), before)
 
     def test_symlink_not_followed(self):
         outside = os.path.join(self.tmp.name, "secret.txt")

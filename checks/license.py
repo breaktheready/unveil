@@ -217,7 +217,7 @@ def do_write(args, lang):
         f.write(text)
     if lang == "ko":
         label = label.replace(" license", " 라이선스")
-    print(words.say(lang, "lic_written", label))
+    print(words.paint(words.say(lang, "lic_written", label), "bold", "green"))
     if name_unused:
         print(words.say(lang, "lic_name_unused"))
     print(words.say(lang, "lic_written_next"))
@@ -239,5 +239,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    words.utf8_output()
+    words.setup_output()
     sys.exit(main())

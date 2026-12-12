@@ -350,7 +350,7 @@ def main(argv=None):
 
     root = os.path.abspath(os.path.expanduser(args.path))
     if not os.path.isdir(root):
-        print("not a directory: %s" % args.path, file=sys.stderr)
+        print(words.say(lang, "no_folder", args.path), file=sys.stderr)
         return 2
 
     ignore = load_ignore(root)
@@ -400,10 +400,12 @@ def report(findings, history=True, closing=None, lang="en", deny=()):
 
     lines = []
 
-    def block(title, items):
+    paint = words.paint
+
+    def block(title, items, tone):
         if not items:
             return
-        lines.append(title)
+        lines.append(paint(title, "bold", *tone))
         for f in items:
             loc = f["path"] + (":%d" % f["line"] if f["line"] else "")
             old = "  " + say("old_version") if f["where"] != "files" else ""
@@ -411,22 +413,24 @@ def report(findings, history=True, closing=None, lang="en", deny=()):
             shown = f["match"]
             if lang == "ko":
                 shown = re.sub(r"…\((\d+) chars\)$", "…(\\1자)", shown)
-            lines.append("  %s %s %s%s  [%s]" % (words.pad(name, 32), words.pad(loc, 28), shown, old, f["rule"]))
+            quiet = tone == ("dim",)
+            row = "  %s %s %s%s" % (words.pad(name, 32), words.pad(loc, 28), shown, old)
+            lines.append((paint(row, "dim") if quiet else row) + "  " + paint("[%s]" % f["rule"], "dim"))
         lines.append("")
 
     if not left:
-        lines.append(say("all_clear_behind" if behind else "all_clear", looked))
+        lines.append(paint(say("all_clear_behind" if behind else "all_clear", looked), "bold", "green"))
         lines.append("")
     else:
         n = len(left)
         head = say("count_one", looked) if n == 1 else say("count_many", looked, n)
         if behind:
             head += say("count_behind", len(behind))
-        lines.append(head)
+        lines.append(paint(head, "bold"))
         lines.append("")
-        block(say("urgent"), urgent)
-        block(say("check"), check)
-    block(say("behind"), behind)
+        block(say("urgent"), urgent, ("underline",))
+        block(say("check"), check, ())
+    block(say("behind"), behind, ("dim",))
     if behind:
         if any(f["where"] != "files" for f in behind):
             lines.append(say("behind_old"))
@@ -436,12 +440,13 @@ def report(findings, history=True, closing=None, lang="en", deny=()):
             lines.append(say("behind_real"))
         lines.append("")
     if not left:
-        lines.append(say("nothing_left"))
+        lines.append(paint(say("nothing_left"), "green"))
     else:
         lines.append(closing or say("which_fine"))
     return "\n".join(lines) + "\n"
 
 
 if __name__ == "__main__":
-    words.utf8_output()
+    words.setup_output()
+    words.need_git()
     sys.exit(main())

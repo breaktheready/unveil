@@ -6,6 +6,7 @@ anything else is English.
 For other languages the AI translates the English output, as the guides say.
 """
 import os
+import shutil
 import sys
 import unicodedata
 
@@ -67,6 +68,96 @@ def utf8_output():
                 pass
 
 
+# Color and weight, only for a person reading a real terminal. When an AI tool
+# runs the scripts, output goes to a pipe, not a terminal, so it stays plain
+# text with no escape codes for the AI to paste into a chat.
+COLOR = False
+STYLES = {"bold": "1", "dim": "2", "green": "32", "yellow": "33", "cyan": "36", "underline": "4"}
+
+
+def wants_color(stream=None):
+    """True when the output is a terminal a person is looking at.
+
+    UNVEIL_COLOR=always or never decides outright. NO_COLOR (no-color.org)
+    and TERM=dumb turn it off. FORCE_COLOR is ignored on purpose: some AI
+    tools set it, and their output must stay plain.
+    """
+    choice = os.environ.get("UNVEIL_COLOR", "").strip().lower()
+    if choice in ("always", "1", "yes"):
+        return True
+    if choice in ("never", "0", "no") or os.environ.get("NO_COLOR") or os.environ.get("TERM") == "dumb":
+        return False
+    stream = stream or sys.stdout
+    try:
+        if not stream.isatty():
+            return False
+    except (AttributeError, ValueError, OSError):
+        return False
+    return windows_ansi() if sys.platform == "win32" else True
+
+
+def windows_ansi():
+    """Ask the Windows console to understand color codes. False if it can't."""
+    try:
+        import ctypes
+        kernel = ctypes.windll.kernel32
+        handle = kernel.GetStdHandle(-11)  # the window's output
+        mode = ctypes.c_uint32()
+        if not kernel.GetConsoleMode(handle, ctypes.byref(mode)):
+            return False
+        return bool(kernel.SetConsoleMode(handle, mode.value | 0x0004))  # virtual terminal mode
+    except (ImportError, AttributeError, OSError):
+        return False
+
+
+def paint(text, *styles):
+    """Text with color or weight when COLOR is on, unchanged otherwise."""
+    if not COLOR or not text:
+        return text
+    codes = ";".join(STYLES[s] for s in styles)
+    return "\033[%sm%s\033[0m" % (codes, text)
+
+
+def need_git(argv=None):
+    """Stop in plain words when git can't be found, instead of a long Python error.
+
+    Common right after installing git on Windows: a window that was already open
+    doesn't see it yet.
+    """
+    if shutil.which("git"):
+        return
+    print(say(lang_from(argv), "no_git"), file=sys.stderr)
+    sys.exit(2)
+
+
+def lang_from(argv=None):
+    """The language asked for on the command line, before argparse has run."""
+    argv = sys.argv[1:] if argv is None else argv
+    lang = None
+    for i, a in enumerate(argv):
+        if a == "--lang" and i + 1 < len(argv):
+            lang = argv[i + 1]
+        elif a.startswith("--lang="):
+            lang = a.split("=", 1)[1]
+    return pick(lang)
+
+
+def calm_interrupt(kind, value, tb):
+    """Ctrl+C ends with one calm line, not a Python traceback."""
+    if issubclass(kind, KeyboardInterrupt):
+        print("\n" + say(lang_from(), "stopped_by_you"), file=sys.stderr)
+        return
+    sys.__excepthook__(kind, value, tb)
+
+
+def setup_output():
+    """Call once at the start of a script: UTF-8 output, color for a terminal, a calm Ctrl+C."""
+    global COLOR
+    sys.excepthook = calm_interrupt
+    utf8_output()
+    COLOR = wants_color(sys.stdout)
+
+
 def say(lang, key, *args):
     text = WORDS.get(lang, WORDS["en"]).get(key) or WORDS["en"][key]
     return text % args if args else text
@@ -106,10 +197,14 @@ def line_ending(path):
     return "\r\n" if crlf and crlf * 2 >= head.count(b"\n") else "\n"
 
 
+def shown_width(text):
+    """How many columns text takes on screen, counting wide (Korean) letters as two."""
+    return sum(2 if unicodedata.east_asian_width(c) in ("W", "F") else 1 for c in text)
+
+
 def pad(text, width):
     """Left-align text in a column, counting wide (Korean) letters as two."""
-    shown = sum(2 if unicodedata.east_asian_width(c) in ("W", "F") else 1 for c in text)
-    return text + " " * max(0, width - shown)
+    return text + " " * max(0, width - shown_width(text))
 
 
 def cut(text, width):
@@ -143,12 +238,19 @@ WORDS = {
         "which_fine": "Nothing has left your computer. Tell me which of these are fine.",
         "gitleaks_yes": "(Second opinion from gitleaks: yes.)",
         "gitleaks_no": "(Second opinion from gitleaks: not installed, that's fine.)",
+        "no_folder": "I couldn't find that folder: %s",
+        "no_deny_file": "I couldn't find that leave-out list: %s",
+        "stopped_by_you": "Stopped. Nothing has left your computer.",
+        "no_git": "I couldn't find git on this computer. Unveil needs it to look through old versions and make\n"
+                  "the clean copy. If you just installed it, close this window (or your AI tool) and open it again,\n"
+                  "then try once more. Nothing has left your computer.",
         # card.py
         "card_head": "Here's what the world will see.",
         "card_no_line": "(no one-line introduction yet)",
         "card_files_one": "%d file",
         "card_files": "%d files",
         "card_fresh": "fresh history",
+        "card_history": "%d saved versions in its history",
         "card_no_license": "no license yet",
         "card_staying": "Staying on your computer: ",
         "card_more": " and %d more",
@@ -187,6 +289,7 @@ WORDS = {
         "pub_summary": "In short:",
         "pub_n_files": "  %s, %s in all",
         "pub_n_left": "  %s left out",
+        "pub_untracked_one": "  %s that git doesn't keep track of stays on your computer",
         "pub_untracked": "  %s that git doesn't keep track of stay on your computer",
         "pub_untracked_hint": "  If one of these should go out too, add it with `git add` first.",
         "pub_dirty": "  Some changes aren't saved in git yet. The copy uses the files as they are now.",
@@ -206,13 +309,19 @@ WORDS = {
         "stop_cred_url": "the GitHub address has a username or password in it. Use the plain address.",
         "stop_not_copy": "%s isn't a copy made by Unveil.",
         "stop_commits": "the copy should have exactly one commit, and it has %d.",
-        "stop_changed": "the copy has changes since it was made. Make it again.",
+        "stop_changed": "the copy has changes since it was made. Make it again: the same command as before, with --again.",
         "stop_has_remote": "the copy is already linked to an online address.",
         "stop_usage": "Tell me two folders: your project, and where the clean copy goes.",
         "stop_no_folder": "I couldn't find that folder: %s",
         "stop_out_inside": "the clean copy would go inside your project. Pick a folder next to it.",
         "stop_src_inside": "your project is inside the folder for the copy.",
         "stop_not_empty": "%s already has things in it. Pick a new or empty folder.",
+        "stop_not_empty_ours": "%s is the clean copy you made earlier. To make it fresh, run the same command with --again.",
+        "again_not_ours": "%s doesn't look like a clean copy made from this project, so I left it alone. Pick a new or empty folder.",
+        "again_online": "%s is already linked to an online address, so I left it alone. Pick a new folder for a fresh copy.",
+        "again_versions": "%s has more saved versions than the one Unveil made, so I left it alone. Pick a new folder for a fresh copy.",
+        "copy_replaced": "The copy you made earlier was swapped for this fresh one.",
+        "copy_kept_aside": "The copy you made earlier had changes of its own, so I kept it as %s. Nothing in it was lost.",
         "stop_manifest": "the file list has to go outside both your project and the copy.",
         "stop_all_left": "Every file ended up on the leave-out list, so there's nothing to share yet. Nothing was written.",
         "stop_author": "Whose name goes on it? Add --author-name and --author-email. A GitHub noreply\n"
@@ -232,6 +341,8 @@ WORDS = {
         "share_in_draft": "in the draft I showed you",
         "share_button": "When it feels right, press \"%s\". That part is yours.",
         "share_nothing": "Nothing has been posted.",
+        "share_no_text_file": "I couldn't open the draft file %s. Nothing has been posted.",
+        "share_bad_url": "The link should be the project's full web address, starting with https://. I got: %s",
         # practice.py
         "practice_ready": "Your practice project is ready at %s",
         "practice_what": "It's a made-up app called Receipt Buddy, with a few problems hidden on purpose.",
@@ -295,6 +406,29 @@ WORDS = {
         "lic_need_name": "Whose name goes on it? Add --name \"Your Name\" (or your GitHub name).",
         "lic_written": "Wrote LICENSE: %s.",
         "lic_written_next": "Nothing was committed and nothing has left your computer.",
+        # where.py
+        "where_head": "Where %s stands",
+        "where_step_check": "Check",
+        "where_step_license": "License",
+        "where_step_copy": "Clean copy",
+        "where_step_online": "Online",
+        "where_step_hello": "Say hello",
+        "where_check_done": "all clear",
+        "where_check_one": "1 thing to look at",
+        "where_check_many": "%d things to look at",
+        "where_license_none": "none yet",
+        "where_license_untracked": "%s, but git doesn't keep track of it yet",
+        "where_copy_none": "not made yet",
+        "where_copy_stale": "made before your latest changes",
+        "where_online_done": "pushed from this computer",
+        "where_online_linked": "linked to an online address, not pushed yet",
+        "where_not_yet": "not yet",
+        "where_next_check": "Next: the check. A few things are waiting to be looked at together.",
+        "where_next_license": "Next: a license, so others may use what you made. It takes a minute or two.",
+        "where_next_copy": "Next: the clean copy, the version of your project the world will see.",
+        "where_next_copy_stale": "Next: make the clean copy again. Some files changed after it was made.",
+        "where_next_online": "Next: put the copy online. That step is yours, and I'll walk you through it.",
+        "where_next_hello": "Next: say hello. Pick a place that suits it, and write the first post together.",
     },
     "ko": {
         "looked_history": "파일과 예전 버전까지",
@@ -315,11 +449,17 @@ WORDS = {
         "which_fine": "아무것도 컴퓨터 밖으로 나가지 않았어요. 어떤 게 괜찮은지 알려 주세요.",
         "gitleaks_yes": "(gitleaks로 한 번 더 확인했어요.)",
         "gitleaks_no": "(gitleaks는 설치돼 있지 않아요. 괜찮아요.)",
+        "no_folder": "그 폴더를 찾지 못했어요: %s",
+        "no_deny_file": "그 빼는 목록 파일을 찾지 못했어요: %s",
+        "stopped_by_you": "멈췄어요. 아무것도 컴퓨터 밖으로 나가지 않았어요.",
+        "no_git": "이 컴퓨터에서 git을 찾지 못했어요. Unveil은 예전 버전을 살펴보고 깨끗한 사본을 만들 때 git이 필요해요.\n"
+                  "방금 설치했다면 이 창(또는 AI 도구)을 닫았다가 다시 열고 한 번 더 해 보세요. 아무것도 컴퓨터 밖으로 나가지 않았어요.",
         "card_head": "공개하면 이렇게 보여요.",
         "card_no_line": "(아직 한 줄 소개가 없어요)",
         "card_files_one": "파일 %d개",
         "card_files": "파일 %d개",
         "card_fresh": "새 기록으로 시작",
+        "card_history": "저장된 버전 %d개",
         "card_no_license": "아직 라이선스 없음",
         "card_staying": "내 컴퓨터에 남는 것: ",
         "card_more": " 외 %d개",
@@ -357,6 +497,7 @@ WORDS = {
         "pub_summary": "정리하면:",
         "pub_n_files": "  %s, 모두 %s",
         "pub_n_left": "  %s 빠져요",
+        "pub_untracked_one": "  git이 챙기지 않는 %s는 내 컴퓨터에 남아요",
         "pub_untracked": "  git이 챙기지 않는 %s는 내 컴퓨터에 남아요",
         "pub_untracked_hint": "  이 중에 같이 올릴 게 있으면, 먼저 `git add`로 챙겨 주세요.",
         "pub_dirty": "  git에 아직 저장하지 않은 변경이 있어요. 사본은 지금 모습 그대로의 파일을 써요.",
@@ -376,13 +517,19 @@ WORDS = {
         "stop_cred_url": "GitHub 주소 안에 아이디나 비밀번호가 들어 있어요. 기본 주소만 써 주세요.",
         "stop_not_copy": "%s는 Unveil이 만든 사본이 아니에요.",
         "stop_commits": "사본에는 기록이 딱 하나여야 하는데, %d개 있어요.",
-        "stop_changed": "사본을 만든 뒤에 바뀐 게 있어요. 다시 만들어 주세요.",
+        "stop_changed": "사본을 만든 뒤에 바뀐 게 있어요. 전과 같은 명령에 --again을 붙여 다시 만들어 주세요.",
         "stop_has_remote": "사본이 이미 온라인 주소와 연결돼 있어요.",
         "stop_usage": "폴더 두 개를 알려 주세요. 내 프로젝트, 그리고 깨끗한 사본이 생길 곳이요.",
         "stop_no_folder": "그 폴더를 찾지 못했어요: %s",
         "stop_out_inside": "깨끗한 사본이 내 프로젝트 안에 생기게 돼요. 옆에 있는 폴더를 골라 주세요.",
         "stop_src_inside": "내 프로젝트가 사본 폴더 안에 있어요.",
         "stop_not_empty": "%s에 이미 뭔가 들어 있어요. 새 폴더나 빈 폴더를 골라 주세요.",
+        "stop_not_empty_ours": "%s는 전에 만든 깨끗한 사본이에요. 새로 만들려면 같은 명령에 --again을 붙여 주세요.",
+        "again_not_ours": "%s는 이 프로젝트로 만든 깨끗한 사본이 아닌 것 같아서 그대로 두었어요. 새 폴더나 빈 폴더를 골라 주세요.",
+        "again_online": "%s는 이미 온라인 주소와 연결돼 있어서 그대로 두었어요. 새로 만들 사본은 다른 폴더를 골라 주세요.",
+        "again_versions": "%s에는 Unveil이 만든 기록 말고도 저장된 버전이 더 있어서 그대로 두었어요. 새로 만들 사본은 다른 폴더를 골라 주세요.",
+        "copy_replaced": "전에 만든 사본을 이 새 사본으로 바꿨어요.",
+        "copy_kept_aside": "전에 만든 사본에 따로 바뀐 게 있어서 %s로 옮겨 두었어요. 그 안의 내용은 그대로예요.",
         "stop_manifest": "파일 목록은 내 프로젝트와 사본 밖에 저장해야 해요.",
         "stop_all_left": "모든 파일이 빼는 목록에 들어가서, 아직 공유할 게 없어요. 아무것도 만들지 않았어요.",
         "stop_author": "누구 이름으로 올릴까요? --author-name과 --author-email을 붙여 주세요. GitHub의 noreply\n"
@@ -401,6 +548,8 @@ WORDS = {
         "share_in_draft": "보여 드린 초안 그대로예요",
         "share_button": "마음이 정해지면 \"%s\" 버튼을 눌러 주세요. 그 버튼은 직접 누르는 거예요.",
         "share_nothing": "아직 아무것도 올리지 않았어요.",
+        "share_no_text_file": "초안 파일 %s을 열지 못했어요. 아직 아무것도 올리지 않았어요.",
+        "share_bad_url": "링크는 https://로 시작하는 프로젝트 전체 주소여야 해요. 받은 값: %s",
         "practice_ready": "연습 프로젝트를 만들었어요: %s",
         "practice_what": "Receipt Buddy라는 가짜 앱이에요. 문제 몇 개를 일부러 숨겨 뒀어요.",
         "practice_fake": "안에 든 키는 모두 가짜라 위험한 건 없어요. 즐겁게 찾아보세요.",
@@ -461,6 +610,28 @@ WORDS = {
         "lic_need_name": "누구 이름을 넣을까요? --name \"내 이름\"을 붙여 주세요(GitHub 이름도 괜찮아요).",
         "lic_written": "LICENSE 파일을 만들었어요: %s.",
         "lic_written_next": "아직 커밋하지 않았고, 아무것도 밖으로 나가지 않았어요.",
+        "where_head": "%s, 지금 여기까지 왔어요",
+        "where_step_check": "확인",
+        "where_step_license": "라이선스",
+        "where_step_copy": "깨끗한 사본",
+        "where_step_online": "온라인",
+        "where_step_hello": "알리기",
+        "where_check_done": "다 괜찮아요",
+        "where_check_one": "함께 볼 것 1개",
+        "where_check_many": "함께 볼 것 %d개",
+        "where_license_none": "아직 없어요",
+        "where_license_untracked": "%s, 그런데 아직 git이 챙기지 않아요",
+        "where_copy_none": "아직 안 만들었어요",
+        "where_copy_stale": "마지막으로 고치기 전에 만든 사본이에요",
+        "where_online_done": "이 컴퓨터에서 올렸어요",
+        "where_online_linked": "온라인 주소와 이어졌지만 아직 안 올렸어요",
+        "where_not_yet": "아직이에요",
+        "where_next_check": "다음은 확인이에요. 함께 볼 것이 기다리고 있어요.",
+        "where_next_license": "다음은 라이선스예요. 다른 사람이 가져다 쓸 수 있게 해 줘요. 1~2분이면 돼요.",
+        "where_next_copy": "다음은 깨끗한 사본이에요. 공개했을 때 보일 바로 그 모습이에요.",
+        "where_next_copy_stale": "다음은 깨끗한 사본을 다시 만드는 거예요. 사본을 만든 뒤에 바뀐 파일이 있어요.",
+        "where_next_online": "다음은 온라인에 올리기예요. 이건 직접 하시는 단계고, 하나씩 안내해 드릴게요.",
+        "where_next_hello": "다음은 알리기예요. 어울리는 곳을 골라 첫 글을 같이 써요.",
     },
 }
 
