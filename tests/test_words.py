@@ -134,6 +134,18 @@ class NeedGitTest(unittest.TestCase):
             self.assertIsNone(words.need_git(["x"]))
 
 
+class CalmStopTest(unittest.TestCase):
+    def test_ctrl_c_ends_with_one_calm_line(self):
+        import subprocess
+        code = ("import sys, words; sys.argv = ['x', '--lang', 'en']; "
+                "words.setup_output(); raise KeyboardInterrupt")
+        r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
+                           cwd=os.path.join(os.path.dirname(__file__), "..", "checks"))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("Stopped. Nothing has left your computer.", r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+
+
 class CardShapeTest(unittest.TestCase):
     def test_lines_frame_what_goes_out_and_never_get_too_wide(self):
         long = "A" * 200

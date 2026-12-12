@@ -126,6 +126,12 @@ def need_git(argv=None):
     """
     if shutil.which("git"):
         return
+    print(say(lang_from(argv), "no_git"), file=sys.stderr)
+    sys.exit(2)
+
+
+def lang_from(argv=None):
+    """The language asked for on the command line, before argparse has run."""
     argv = sys.argv[1:] if argv is None else argv
     lang = None
     for i, a in enumerate(argv):
@@ -133,13 +139,21 @@ def need_git(argv=None):
             lang = argv[i + 1]
         elif a.startswith("--lang="):
             lang = a.split("=", 1)[1]
-    print(say(pick(lang), "no_git"), file=sys.stderr)
-    sys.exit(2)
+    return pick(lang)
+
+
+def calm_interrupt(kind, value, tb):
+    """Ctrl+C ends with one calm line, not a Python traceback."""
+    if issubclass(kind, KeyboardInterrupt):
+        print("\n" + say(lang_from(), "stopped_by_you"), file=sys.stderr)
+        return
+    sys.__excepthook__(kind, value, tb)
 
 
 def setup_output():
-    """Call once at the start of a script: UTF-8 output, and color for a terminal."""
+    """Call once at the start of a script: UTF-8 output, color for a terminal, a calm Ctrl+C."""
     global COLOR
+    sys.excepthook = calm_interrupt
     utf8_output()
     COLOR = wants_color(sys.stdout)
 
@@ -221,6 +235,7 @@ WORDS = {
         "gitleaks_yes": "(Second opinion from gitleaks: yes.)",
         "gitleaks_no": "(Second opinion from gitleaks: not installed, that's fine.)",
         "no_folder": "I couldn't find that folder: %s",
+        "stopped_by_you": "Stopped. Nothing has left your computer.",
         "no_git": "I couldn't find git on this computer. Unveil needs it to look through old versions and make\n"
                   "the clean copy. If you just installed it, close this window (or your AI tool) and open it again,\n"
                   "then try once more. Nothing has left your computer.",
@@ -430,6 +445,7 @@ WORDS = {
         "gitleaks_yes": "(gitleaks로 한 번 더 확인했어요.)",
         "gitleaks_no": "(gitleaks는 설치돼 있지 않아요. 괜찮아요.)",
         "no_folder": "그 폴더를 찾지 못했어요: %s",
+        "stopped_by_you": "멈췄어요. 아무것도 컴퓨터 밖으로 나가지 않았어요.",
         "no_git": "이 컴퓨터에서 git을 찾지 못했어요. Unveil은 예전 버전을 살펴보고 깨끗한 사본을 만들 때 git이 필요해요.\n"
                   "방금 설치했다면 이 창(또는 AI 도구)을 닫았다가 다시 열고 한 번 더 해 보세요. 아무것도 컴퓨터 밖으로 나가지 않았어요.",
         "card_head": "공개하면 이렇게 보여요.",
