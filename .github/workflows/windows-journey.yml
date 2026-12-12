@@ -1,0 +1,112 @@
+name: windows journey
+# The whole Unveil journey on a real Windows computer (GitHub's Windows
+# server), recorded on video. Nothing is pushed or posted: the practice
+# project's keys are fake and the push step only prints commands.
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  journey:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      # Same plain-git checkout as test.yml.
+      - name: checkout
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git init -q src && cd src
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" \
+            fetch -q --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$SHA"
+          # A local branch, so the journey can clone it the way SETUP.md says
+          # for "a folder on this computer".
+          git checkout -q -B journey FETCH_HEAD
+
+      - name: what this computer has
+        shell: pwsh
+        run: |
+          [Environment]::OSVersion.VersionString
+          "ANSI code page: " + (Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\Nls\CodePage).ACP
+          "Console code page: " + [Console]::OutputEncoding.CodePage
+          foreach ($c in "py","python","python3","git","winget","ffmpeg") {
+            $g = Get-Command $c -ErrorAction SilentlyContinue
+            "{0,-8} {1}" -f $c, ($(if ($g) { $g.Source } else { "(not found)" }))
+          }
+          Get-ChildItem C:\Windows\Fonts -Include malgun*,gulim*,batang*,NanumGothic* -Recurse -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name
+
+      - name: journey in English (Windows PowerShell 5.1)
+        shell: pwsh
+        working-directory: src
+        run: |
+          New-Item -ItemType Directory ..\out -Force | Out-Null
+          powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File .github\windows-journey.ps1 `
+            -Kit $PWD -Branch journey -Lang en -Pause 0 -Work "$env:RUNNER_TEMP\journey-en" -Log ..\out\journey-en.log
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Korean through an old code page
+        shell: pwsh
+        working-directory: src
+        run: |
+          # What an AI tool reads: output through a pipe, with the console on
+          # Korean code page 949. Python's own default there would be cp1252.
+          cmd /c "chcp 949 >nul && py -3 checks\practice.py %RUNNER_TEMP%\ko-pipe --lang ko > ..\out\ko-pipe.txt 2>&1"
+          if ($LASTEXITCODE -ne 0) { Get-Content ..\out\ko-pipe.txt; exit 1 }
+          $text = [IO.File]::ReadAllText("$PWD\..\out\ko-pipe.txt", [Text.Encoding]::UTF8)
+          $text
+          if ($text -notmatch "[\uAC00-\uD7A3]") { "No Korean letters came through"; exit 1 }
+          py -3 -c "import sys; sys.path.insert(0, 'checks'); import words; print('Windows display language id:', hex(words.windows_language() or 0), '-> pick():', words.pick())"
+
+      - name: Git Bash with ~ paths
+        shell: bash
+        working-directory: src
+        run: |
+          py -3 checks/practice.py ~/bash-try
+          py -3 checks/scan.py ~/bash-try --no-gitleaks || test $? -eq 1
+          py -3 checks/publish.py ~/bash-try ~/bash-copy --dry-run --author-name T --author-email t@example.com
+
+      - name: record the journey in Korean
+        shell: pwsh
+        working-directory: src
+        run: |
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg -y --no-progress | Out-Null
+            $env:Path += ";C:\ProgramData\chocolatey\bin"
+          }
+          # A bigger console window, in a font with Korean letters if this Windows has one.
+          New-Item -Path HKCU:\Console -Force | Out-Null
+          Set-ItemProperty HKCU:\Console FaceName "Malgun Gothic"
+          Set-ItemProperty HKCU:\Console FontSize 0x00100000
+          Set-ItemProperty HKCU:\Console WindowSize 0x002A0078
+          Set-ItemProperty HKCU:\Console ScreenBufferSize 0x0BB80078
+          Set-ItemProperty HKCU:\Console QuickEdit 0
+          $rec = Start-Process ffmpeg -PassThru -WindowStyle Hidden -RedirectStandardError ..\out\ffmpeg.log -ArgumentList `
+            "-y -f gdigrab -framerate 8 -draw_mouse 0 -i desktop -c:v libx264 -preset ultrafast -pix_fmt yuv420p ..\out\raw.mkv"
+          Start-Sleep -Seconds 3
+          $p = Start-Process powershell.exe -PassThru -Wait -ArgumentList `
+            "-NoLogo -NoProfile -ExecutionPolicy Bypass -File .github\windows-journey.ps1 -Kit `"$PWD`" -Branch journey -Lang ko -Work `"$env:RUNNER_TEMP\journey-ko`" -Log ..\out\journey-ko.log"
+          Start-Sleep -Seconds 2
+          Stop-Process -Id $rec.Id
+          Start-Sleep -Seconds 2
+          "journey exit code: " + $p.ExitCode
+          Get-Content ..\out\journey-ko.log -Encoding UTF8 -ErrorAction SilentlyContinue
+          ffmpeg -v error -y -i ..\out\raw.mkv -c:v libx264 -pix_fmt yuv420p -movflags +faststart ..\out\windows-journey-ko.mp4
+          ffmpeg -v error -y -i ..\out\raw.mkv -vf "setpts=0.5*PTS,fps=6,scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse" ..\out\windows-journey-ko.gif
+          New-Item -ItemType Directory ..\out\frames -Force | Out-Null
+          ffmpeg -v error -y -i ..\out\raw.mkv -vf "fps=1/15" ..\out\frames\frame-%02d.png
+          Remove-Item ..\out\raw.mkv
+          if ($p.ExitCode -ne 0) { exit 1 }
+
+      # GitHub's own action, the one way to hand files back from a run.
+      - name: keep the video and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-journey
+          path: out
+          retention-days: 14
