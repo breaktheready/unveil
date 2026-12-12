@@ -206,8 +206,8 @@ version, don't count. `--deny FILE` marks files you chose to leave out. `--lang 
 screens in Korean (they also follow the system language). `--json`
 gives machine-readable output, `--no-history` skips old commits. In a
 terminal, headings and the lines that matter are in color; `NO_COLOR=1`
-turns that off. When an AI tool runs the scripts, the output is always
-plain text. If
+turns that off. When an AI tool runs the scripts, it usually gets plain
+text; if color codes still show up there, `NO_COLOR=1` works there too. If
 [gitleaks](https://github.com/gitleaks/gitleaks) is installed, the scanner
 uses it too.
 

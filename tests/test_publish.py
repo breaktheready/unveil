@@ -243,6 +243,48 @@ class PublishTest(unittest.TestCase):
         with open(os.path.join(self.out, "main.py")) as f:
             self.assertEqual(f.read(), "print('hi')\n")
 
+    def test_again_keeps_aside_a_copy_with_a_hidden_env_but_not_one_just_run(self):
+        self.assertEqual(self.publish()[0], 0)
+        os.makedirs(os.path.join(self.out, "__pycache__"))
+        with open(os.path.join(self.out, "__pycache__", "main.cpython.pyc"), "w") as f:
+            f.write("x")
+        code, out = self.publish("--again")
+        self.assertEqual(code, 0, out)
+        self.assertFalse(os.path.exists(self.out + "-earlier"))
+        # An ignored file: git status alone wouldn't list it.
+        with open(os.path.join(self.out, ".git", "info", "exclude"), "a") as f:
+            f.write(".env\n")
+        with open(os.path.join(self.out, ".env"), "w") as f:
+            f.write("MY_KEY=real\n")
+        code, out = self.publish("--again")
+        self.assertEqual(code, 0, out)
+        self.assertTrue(os.path.exists(os.path.join(self.out + "-earlier", ".env")))
+
+    def test_ctrl_c_while_making_it_again_leaves_the_old_copy(self):
+        self.assertEqual(self.publish()[0], 0)
+        before = snapshot(self.out)
+        with mock.patch.object(publish, "make_commit", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                self.publish("--again")
+        self.assertEqual(snapshot(self.out), before)
+        self.assertFalse(os.path.exists(self.out + ".unveil-new"))
+
+    def test_a_failed_swap_puts_the_old_copy_back(self):
+        self.assertEqual(self.publish()[0], 0)
+        before = snapshot(self.out)
+        real_rename = os.rename
+
+        def rename(a, b):
+            if a.endswith(".unveil-new"):
+                raise OSError("in use")
+            return real_rename(a, b)
+        with mock.patch.object(publish.os, "rename", side_effect=rename):
+            code, out = self.publish("--again")
+        self.assertEqual(code, 2)
+        self.assertEqual(snapshot(self.out), before)
+        self.assertFalse(os.path.exists(self.out + ".unveil-new"))
+        self.assertFalse(os.path.exists(self.out + ".unveil-old"))
+
     def test_again_leaves_other_folders_and_online_copies_alone(self):
         os.makedirs(self.out)
         with open(os.path.join(self.out, "mine.txt"), "w") as f:

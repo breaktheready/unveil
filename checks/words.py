@@ -197,10 +197,14 @@ def line_ending(path):
     return "\r\n" if crlf and crlf * 2 >= head.count(b"\n") else "\n"
 
 
+def shown_width(text):
+    """How many columns text takes on screen, counting wide (Korean) letters as two."""
+    return sum(2 if unicodedata.east_asian_width(c) in ("W", "F") else 1 for c in text)
+
+
 def pad(text, width):
     """Left-align text in a column, counting wide (Korean) letters as two."""
-    shown = sum(2 if unicodedata.east_asian_width(c) in ("W", "F") else 1 for c in text)
-    return text + " " * max(0, width - shown)
+    return text + " " * max(0, width - shown_width(text))
 
 
 def cut(text, width):
@@ -235,6 +239,7 @@ WORDS = {
         "gitleaks_yes": "(Second opinion from gitleaks: yes.)",
         "gitleaks_no": "(Second opinion from gitleaks: not installed, that's fine.)",
         "no_folder": "I couldn't find that folder: %s",
+        "no_deny_file": "I couldn't find that leave-out list: %s",
         "stopped_by_you": "Stopped. Nothing has left your computer.",
         "no_git": "I couldn't find git on this computer. Unveil needs it to look through old versions and make\n"
                   "the clean copy. If you just installed it, close this window (or your AI tool) and open it again,\n"
@@ -445,6 +450,7 @@ WORDS = {
         "gitleaks_yes": "(gitleaks로 한 번 더 확인했어요.)",
         "gitleaks_no": "(gitleaks는 설치돼 있지 않아요. 괜찮아요.)",
         "no_folder": "그 폴더를 찾지 못했어요: %s",
+        "no_deny_file": "그 빼는 목록 파일을 찾지 못했어요: %s",
         "stopped_by_you": "멈췄어요. 아무것도 컴퓨터 밖으로 나가지 않았어요.",
         "no_git": "이 컴퓨터에서 git을 찾지 못했어요. Unveil은 예전 버전을 살펴보고 깨끗한 사본을 만들 때 git이 필요해요.\n"
                   "방금 설치했다면 이 창(또는 AI 도구)을 닫았다가 다시 열고 한 번 더 해 보세요. 아무것도 컴퓨터 밖으로 나가지 않았어요.",

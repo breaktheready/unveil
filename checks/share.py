@@ -226,7 +226,10 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     lang = words.pick(args.lang)
-    if args.url and not re.match(r"https?://[^\s/]+\.[^\s]+$", args.url.strip()):
+    args.url = args.url.strip()
+    if args.url and not re.match(r"[a-z][a-z0-9+.-]*:", args.url, re.I) and re.match(r"[^\s/]+\.[^\s]+$", args.url):
+        args.url = "https://" + args.url  # github.com/you/thing, pasted without the start
+    if args.url and not re.match(r"https?://[^\s/]+\.[^\s]+$", args.url):
         print(words.say(lang, "share_bad_url", args.url), file=sys.stderr)
         return 2
     text = ""

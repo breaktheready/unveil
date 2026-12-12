@@ -257,6 +257,21 @@ def why_not_again(output, source, manifest_path):
     return None
 
 
+def has_own_files(copy):
+    """True if anything in the copy was changed or added by hand, ignored files included
+    (a .env made while trying the app). Leftovers from just running it don't count."""
+    out = git(copy, "status", "--porcelain", "--ignored", "--untracked-files=all").stdout
+    for line in out.splitlines():
+        path = line[3:].strip().strip('"').rstrip("/")
+        parts = path.split("/")
+        if line.startswith("!!") and any(fnmatch.fnmatch(part, pat.rstrip("/"))
+                                         for part in parts for pat in RUN_LEFTOVERS):
+            continue
+        if path:
+            return True
+    return False
+
+
 def aside_name(output):
     """A free folder name next to OUTPUT for an earlier copy someone changed by hand."""
     base = output.rstrip(os.sep) + "-earlier"
@@ -337,7 +352,7 @@ def do_publish(args):
         if problem:
             return stop(lang, problem, words.home(output))
         replacing = True
-        keep_aside = bool(git(output, "status", "--porcelain").stdout.strip())
+        keep_aside = has_own_files(output)
 
     deny = list(DEFAULT_DENY)
     if args.deny:
@@ -373,11 +388,13 @@ def do_publish(args):
         print("\n" + words.paint(words.say(lang, "dry_run"), "green"))
         return 0
 
-    # A fresh copy is built next to the old one first, so a failure leaves the old one as it was.
+    # A fresh copy is built next to the old one first. The old one moves only once
+    # the new one is complete, so a failure or Ctrl+C leaves it as it was.
     target = output + ".unveil-new" if replacing else output
     if replacing and os.path.exists(target):
         scan.remove_tree(target)
     created = not os.path.exists(target)
+    old = None
     try:
         os.makedirs(target, exist_ok=True)
         for rel in included:
@@ -387,18 +404,26 @@ def do_publish(args):
             shutil.copymode(os.path.join(source, rel), dst)
         make_commit(target, included, name, email, args.message or words.say(lang, "commit_msg"))
         if replacing:
-            if keep_aside:
-                aside = aside_name(output)
-                os.rename(output, aside)
-            else:
-                scan.remove_tree(output)
+            old = aside_name(output) if keep_aside else output + ".unveil-old"
+            if os.path.exists(old):
+                scan.remove_tree(old)
+            os.rename(output, old)
             os.rename(target, output)
-    except (OSError, RuntimeError) as e:
-        print(words.say(lang, "stop_broke", e), file=sys.stderr)
-        # Replacing: drop the half-made copy, unless the old one is already gone.
+    except (OSError, RuntimeError, KeyboardInterrupt) as e:
+        if old and os.path.exists(old) and not os.path.exists(output):
+            try:
+                os.rename(old, output)  # put the old copy back where it was
+            except OSError:
+                pass
+        # Drop the half-made copy, unless it's all there is where the copy should be.
         if os.path.exists(target) and (os.path.exists(output) if replacing else created):
             scan.remove_tree(target)
+        if isinstance(e, KeyboardInterrupt):
+            raise
+        print(words.say(lang, "stop_broke", e), file=sys.stderr)
         return 2
+    if replacing and not keep_aside:
+        scan.remove_tree(old)
 
     with open(manifest_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
@@ -408,7 +433,7 @@ def do_publish(args):
     print(paint(words.say(lang, "list_saved", words.home(manifest_path)), "dim"))
     print("")
     if replacing:
-        print(words.say(lang, "copy_kept_aside", words.home(aside)) if keep_aside
+        print(words.say(lang, "copy_kept_aside", words.home(old)) if keep_aside
               else words.say(lang, "copy_replaced"))
     print(paint(words.say(lang, "copy_ready", count(lang, len(included), "pub_file_one", "pub_file_many"),
                           words.home(output)), "bold", "green"))

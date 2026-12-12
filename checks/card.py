@@ -160,7 +160,7 @@ def build(copy, manifest):
 
 def width(text):
     """How many columns a line takes on screen, counting Korean letters as two."""
-    return len(words.pad(text, 0))
+    return words.shown_width(text)
 
 
 def render(card, lang="en"):

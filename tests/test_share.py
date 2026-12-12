@@ -21,10 +21,15 @@ def run_main(*argv):
 
 class ShareInputTest(unittest.TestCase):
     def test_link_that_isnt_a_web_address_is_explained(self):
-        code, out, err = run_main("--site", "hn", "--title", "t", "--url", "github.com/a/b")
+        code, out, err = run_main("--site", "hn", "--title", "t", "--url", "my project")
         self.assertEqual(code, 2)
         self.assertIn("starting with https://", err)
         self.assertEqual(out, "")
+
+    def test_address_pasted_without_https_or_with_a_space_still_works(self):
+        code, out, _ = run_main("--site", "hn", "--title", "t", "--url", " github.com/a/b \n")
+        self.assertEqual(code, 0)
+        self.assertIn("u=https%3A%2F%2Fgithub.com%2Fa%2Fb&", out)
 
     def test_missing_draft_file_is_explained_not_a_traceback(self):
         missing = os.path.join(tempfile.mkdtemp(), "nope.txt")

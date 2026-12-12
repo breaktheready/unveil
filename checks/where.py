@@ -66,27 +66,36 @@ def find_copy(root):
     return (best[:-len(".PUBLISH_MANIFEST.txt")], best) if best else (None, None)
 
 
-def changed_since(root, when):
-    """True if a file that would go out was saved after the copy was made."""
+def changed_since(root, when, deny=(), shipped=()):
+    """True if a file that would go out was saved (or deleted) after the copy was made.
+
+    Files that never go out, like .env or ones on the leave-out list, don't count.
+    A deleted file counts only if it is in the copy (SHIPPED).
+    """
     files, _ = publish.candidate_files(root)
-    for rel in files:
+    rules = list(publish.DEFAULT_DENY) + [(p, publish.YOURS) for p in deny]
+    included, excluded = publish.select(root, files, None, rules, "en")
+    gone = words.say("en", "why_missing")
+    if any(why == gone and rel in shipped for rel, why in excluded):
+        return True
+    for rel in included:
         if scan.is_kit_path(rel) or rel == ".unveilignore":
             continue
         try:
             if os.path.getmtime(os.path.join(root, rel)) > when + 1:
                 return True
         except OSError:
-            continue
+            return True
     return False
 
 
-def look_copy(root):
+def look_copy(root, deny=()):
     copy, manifest = find_copy(root)
     if not copy:
         return {"state": "todo", "path": None}
-    files = len(card.shared_files(copy))
-    stale = changed_since(root, os.path.getmtime(manifest))
-    return {"state": "stale" if stale else "done", "path": copy, "files": files}
+    shipped = {f.decode("utf-8", "replace") if isinstance(f, bytes) else f for f in card.shared_files(copy)}
+    stale = changed_since(root, os.path.getmtime(manifest), deny, shipped)
+    return {"state": "stale" if stale else "done", "path": copy, "files": len(shipped)}
 
 
 def look_online(copy):
@@ -99,7 +108,7 @@ def look_online(copy):
 
 def look(root, deny=()):
     steps = {"check": look_check(root, deny), "license": look_license(root)}
-    steps["copy"] = look_copy(root)
+    steps["copy"] = look_copy(root, deny)
     steps["online"] = look_online(steps["copy"].get("path"))
     steps["hello"] = {"state": "todo"}
     if steps["online"]["state"] == "done" and steps["copy"]["state"] == "stale":
@@ -182,6 +191,9 @@ def main(argv=None):
     root = os.path.abspath(os.path.expanduser(args.path))
     if not os.path.isdir(root):
         print(words.say(lang, "no_folder", args.path), file=sys.stderr)
+        return 2
+    if args.deny and not os.path.isfile(args.deny):
+        print(words.say(lang, "no_deny_file", args.deny), file=sys.stderr)
         return 2
     deny_file = args.deny or default_deny_file(root)
     deny = scan.read_patterns(deny_file) if deny_file else []
