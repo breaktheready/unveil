@@ -44,6 +44,26 @@ stop.
    work, once: [show.md](show.md). It's optional; a no is a fine answer.
 4. **Share**: after it's online, follow [share.md](share.md).
 
+## Coming back
+
+People share in more than one sitting, and a new chat doesn't remember the
+last one. If `.unveil` is already there, or the user says they started
+before, don't start over. Look first:
+
+```sh
+python3 <kit>/checks/where.py <project>
+```
+
+(`--lang ko` for a Korean speaker.) It says which steps are done (check,
+license, clean copy, online, say hello), which one is next, and which guide
+covers it (`--json` gives the guide's name). It finds the clean copy next to
+the project and the leave-out list `../<project>-leave-out.txt` by
+itself; pass `--deny <file>` if theirs is somewhere else. Show the list as
+printed, in a code block, say in one line where you'll pick up, and go to
+that guide. It reads only.
+
+## Trying it first
+
 Not everyone has a project ready. If the user wants to try Unveil first, offer
 a practice project: `python3 <kit>/checks/practice.py unveil-practice`
 (add `--lang ko` for Korean)

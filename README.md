@@ -91,7 +91,9 @@ where the site allows it. You sign in, read it once more, and press the
 button yourself.
 
 That's the whole idea. You don't need to learn git, licenses or security
-words first. Unveil does the remembering; you make the calls.
+words first. Unveil does the remembering; you make the calls. It doesn't
+have to happen in one sitting: come back another day, paste the same
+sentence, and it picks up where you left off.
 
 ## Three steps, at your pace
 
@@ -205,8 +207,9 @@ plain text. If
 uses it too.
 
 The other scripts are `checks/publish.py` (the clean copy),
-`checks/card.py` (the card), `checks/license.py` (picking a license), `checks/show.py` (the optional short video) and
-`checks/share.py` (the post page). The step-by-step instructions the AI follows are
+`checks/card.py` (the card), `checks/license.py` (picking a license), `checks/show.py` (the optional short video),
+`checks/share.py` (the post page) and `checks/where.py` (where you left
+off, for coming back another day). The step-by-step instructions the AI follows are
 in [`guides/`](guides/), and the places to share are in
 [`channels/`](channels/).
 </details>

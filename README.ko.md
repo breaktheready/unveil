@@ -91,7 +91,8 @@ GitHub에 올리는 건 내가 직접 해요. 그다음엔 어디에 알릴지 �
 채워 둬요. 로그인하고, 한 번 읽어 보고, 게시 버튼은 내가 눌러요.
 
 git이나 라이선스, 보안 용어를 미리 공부할 필요는 없어요. 순서는 Unveil이
-챙기고, 결정은 내가 해요.
+챙기고, 결정은 내가 해요. 한 번에 끝낼 필요도 없어요. 다른 날 같은 문장을
+다시 붙여 넣으면, 하던 데서부터 이어서 가요.
 
 ## 세 단계, 내 속도대로
 
@@ -205,7 +206,8 @@ python3 unveil/checks/scan.py ~/unveil-practice --lang ko
 [gitleaks](https://github.com/gitleaks/gitleaks)가 깔려 있으면 같이 써요.
 
 다른 스크립트는 `checks/publish.py`(깨끗한 사본), `checks/card.py`(카드), `checks/license.py`(라이선스 고르기),
-`checks/show.py`(선택형 짧은 영상), `checks/share.py`(글쓰기 화면)예요.
+`checks/show.py`(선택형 짧은 영상), `checks/share.py`(글쓰기 화면),
+`checks/where.py`(다른 날 돌아왔을 때 어디까지 했는지)예요.
 AI가 따라 하는 단계별 안내는 [`guides/`](guides/)에, 알릴 곳 안내는
 [`channels/`](channels/)에 있어요.
 </details>
