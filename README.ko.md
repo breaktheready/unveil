@@ -15,6 +15,9 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/breaktheready/unveil/actions/workflows/test.yml"><img alt="Tests" src="https://github.com/breaktheready/unveil/actions/workflows/test.yml/badge.svg"></a>
+  <img alt="Works on Mac, Windows and Linux" src="https://img.shields.io/badge/works%20on-Mac%20%C2%B7%20Windows%20%C2%B7%20Linux-informational">
+  <img alt="No tracking, checks run on your computer" src="https://img.shields.io/badge/tracking-none-brightgreen">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue">
   <img alt="Status: early" src="https://img.shields.io/badge/status-early-orange">
 </p>
@@ -162,7 +165,7 @@ Unveil 스크립트를 깃허브 클라우드의 윈도우 컴퓨터에서 연�
 
 연습 프로젝트로 처음부터 끝까지 돌려 본 터미널 화면이에요. 1분쯤 걸려요.
 
-<img src="docs/demo/demo.gif" alt="터미널 화면: 확인에서 키를 찾고, 다 괜찮아요, 깨끗한 사본, 카드, 글쓰기 화면까지" width="100%">
+<img src="docs/demo/demo.gif" alt="터미널 화면: 확인에서 키를 찾고, 다 괜찮아요, 깨끗한 사본, 카드, 어디까지 했는지, 글쓰기 화면까지" width="100%">
 
 ```sh
 git clone https://github.com/breaktheready/unveil.git

@@ -15,6 +15,9 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/breaktheready/unveil/actions/workflows/test.yml"><img alt="Tests" src="https://github.com/breaktheready/unveil/actions/workflows/test.yml/badge.svg"></a>
+  <img alt="Works on Mac, Windows and Linux" src="https://img.shields.io/badge/works%20on-Mac%20%C2%B7%20Windows%20%C2%B7%20Linux-informational">
+  <img alt="No tracking, checks run on your computer" src="https://img.shields.io/badge/tracking-none-brightgreen">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue">
   <img alt="Status: early" src="https://img.shields.io/badge/status-early-orange">
 </p>
@@ -157,9 +160,9 @@ it online.
 <details>
 <summary>Prefer to run it yourself?</summary>
 
-The whole journey in a terminal, 50 seconds, with the practice project:
+The whole journey in a terminal, about a minute, with the practice project:
 
-<img src="docs/demo/demo.gif" alt="A terminal: the check finds a key, then All clear, the clean copy, the card, and the share page" width="100%">
+<img src="docs/demo/demo.gif" alt="A terminal: the check finds a key, then All clear, the clean copy, the card, where you left off, and the share page" width="100%">
 
 ```sh
 git clone https://github.com/breaktheready/unveil.git
