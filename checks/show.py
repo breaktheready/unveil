@@ -33,7 +33,7 @@ import scan  # noqa: E402
 import words  # noqa: E402
 
 FAKE_VALUE = "demo-only-not-real"
-RUNNERS = ("python3 ", "python ", "node ", "npm ", "npx ", "pnpm ", "yarn ", "bun ", "deno ",
+RUNNERS = ("python3 ", "python ", "py ", "node ", "npm ", "npx ", "pnpm ", "yarn ", "bun ", "deno ",
            "go run", "cargo run", "ruby ", "bash ", "sh ", "./", "uv run", "poetry run")
 CODE_EXT = (".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".rb", ".go", ".sh", ".rs")
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build", ".unveil"}
@@ -50,12 +50,19 @@ PICTURE_EXT = (".gif", ".png", ".jpg", ".jpeg", ".webp")
 MAX_MEDIA_BYTES = 50 * 1024 * 1024
 
 # Commands that would put private things on screen. (id, what it does, regex)
+# PowerShell and cmd don't care about upper or lower case, so their parts are (?i:...).
 RISKY_COMMANDS = [
-    ("shows-env-file", "shows a .env file", r"\b(cat|less|more|head|tail|bat|open|code|nano|vim?)\b[^|;&]*\.env\b"),
+    ("shows-env-file", "shows a .env file",
+     r"\b(cat|less|more|head|tail|bat|open|code|nano|vim?|(?i:type|Get-Content|gc|notepad))\b"
+     r"[^|;&]*\.env\b"),
     ("prints-settings", "prints all your settings, keys included",
-     r"(^|[;&|]\s*)(printenv|env|export|set|declare\s+-x)\s*($|[;&|])"),
-    ("echoes-secret", "prints a secret value", r"\becho\b[^|;&]*\$\{?\w*(KEY|TOKEN|SECRET|PASS)\w*"),
-    ("ssh-folder", "opens your SSH folder", r"(~|\$HOME)/\.ssh"),
+     r"(^|[;&|]\s*)(printenv|env|export|set|declare\s+-x)\s*($|[;&|])"
+     r"|(?i:\b(Get-ChildItem|gci|dir|ls)\s+(-(Path|LiteralPath)\s+)?env:)"),  # PowerShell
+    ("echoes-secret", "prints a secret value",
+     r"\b(echo|(?i:Write-Host|Write-Output))\b[^|;&]*(\$((?i:env):)?\{?\w*|%\w*)"
+     r"(KEY|TOKEN|SECRET|PASS)\w*"),
+    ("ssh-folder", "opens your SSH folder",
+     r"(~|\$HOME|\$(?i:env:USERPROFILE)|(?i:%USERPROFILE%))[\\/]\.ssh"),
     ("shell-history", "shows your command history", r"(^|[;&|]\s*)history\b"),
     ("git-log", "can show names and email addresses", r"\bgit\s+(log|show|blame|shortlog)\b"),
 ]
@@ -63,12 +70,11 @@ RISKY_COMPILED = [(rid, desc, re.compile(rx)) for rid, desc, rx in RISKY_COMMAND
 
 
 def git(cwd, *args, env=None):
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, env=env)
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", env=env)
 
 
-def inside(child, parent):
-    child, parent = os.path.realpath(child), os.path.realpath(parent)
-    return child == parent or child.startswith(parent.rstrip(os.sep) + os.sep)
+inside = scan.inside
 
 
 # ---------- tape ----------
@@ -192,7 +198,7 @@ def do_tape(args, lang):
         return 2
     envs = env_names(copy)
     os.makedirs(out, exist_ok=True)
-    with open(tape_path, "w", encoding="utf-8") as f:
+    with open(tape_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(build_tape(copy, out, commands, envs))
     print(words.say(lang, "show_tape_ready", tape_path))
     print(words.say(lang, "show_tape_runs", ", ".join(commands)))
@@ -282,7 +288,8 @@ def do_frames(args, lang):
         print(words.say(lang, "show_no_ffmpeg"), file=sys.stderr)
         return 2
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                        "-of", "default=nw=1:nk=1", video], capture_output=True, text=True)
+                        "-of", "default=nw=1:nk=1", video], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
     try:
         duration = float(r.stdout.strip())
     except ValueError:
@@ -344,8 +351,7 @@ def do_add(args, lang):
     if not args.video:
         print(words.say(lang, "show_need_video"), file=sys.stderr)
         return 2
-    if not scan.is_git_repo(copy) or git(copy, "rev-parse", "--show-toplevel").stdout.strip() \
-            != os.path.realpath(copy):
+    if not scan.is_git_repo(copy) or not scan.is_git_top(copy):
         print(words.say(lang, "show_not_copy", copy), file=sys.stderr)
         return 2
     n = git(copy, "rev-list", "--count", "--all").stdout.strip()
@@ -388,20 +394,27 @@ def do_add(args, lang):
     if readme:
         with open(readme, encoding="utf-8") as f:
             text = f.read()
+        ending = words.line_ending(readme)
         if not any(rel in text for rel in rels):
             picture = next((r for r in rels if r.lower().endswith(PICTURE_EXT)), None)
             video = next((r for r in rels if not r.lower().endswith(PICTURE_EXT)), None)
             title = card.title_and_line(readme)[0] or os.path.basename(copy)
             # The picture's description follows the README's own language, not the chat's.
             alt_lang = "ko" if re.search("[\uac00-\ud7a3]", text[:2000]) else "en"
-            with open(readme, "w", encoding="utf-8") as f:
+            # Keep the README's own line endings, so only the new lines show as changed.
+            with open(readme, "w", encoding="utf-8", newline=ending) as f:
                 f.write(insert_after_first_paragraph(text, snippet(title, picture, video, alt_lang)))
         readme_note = "show_added_readme"
 
     name = git(copy, "log", "-1", "--format=%an").stdout.strip()
     email = git(copy, "log", "-1", "--format=%ae").stdout.strip()
     env = dict(os.environ, GIT_COMMITTER_NAME=name, GIT_COMMITTER_EMAIL=email)
-    steps = [["add", "-A", "--force"],
+    # Stage only what this step made. --force lets docs/demo/ in even if the
+    # project ignores it; leftovers from running the app stay out.
+    paths = list(rels)
+    if readme:
+        paths.append(os.path.relpath(readme, copy).replace(os.sep, "/"))
+    steps = [["add", "--force", "--"] + paths,
              ["-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false",
               "commit", "-q", "--no-verify", "--amend", "--no-edit"]]
     for step in steps:
@@ -412,7 +425,7 @@ def do_add(args, lang):
 
     manifest = copy.rstrip(os.sep) + ".PUBLISH_MANIFEST.txt"
     if os.path.isfile(manifest):
-        with open(manifest, "a", encoding="utf-8") as f:
+        with open(manifest, "a", encoding="utf-8", newline="\n") as f:
             f.write("\nAdded later by the show step (a short video you watched first):\n")
             for rel in rels:
                 f.write("  %s\n" % rel)
@@ -454,4 +467,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    words.utf8_output()
     sys.exit(main())

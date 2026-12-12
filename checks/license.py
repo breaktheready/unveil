@@ -110,8 +110,10 @@ def lock_libraries(project):
 def python_libraries(project):
     out = []
     for venv in VENV_DIRS:
-        pattern = os.path.join(project, venv, "lib", "python*", "site-packages", "*.dist-info", "METADATA")
-        for meta in glob.glob(pattern):
+        # lib/python3.x/site-packages on Mac and Linux, Lib/site-packages on Windows.
+        metas = glob.glob(os.path.join(project, venv, "lib", "python*", "site-packages", "*.dist-info", "METADATA"))
+        metas += glob.glob(os.path.join(project, venv, "Lib", "site-packages", "*.dist-info", "METADATA"))
+        for meta in sorted(set(metas)):
             name, lic = None, []
             try:
                 with open(meta, encoding="utf-8", errors="replace") as f:
@@ -211,7 +213,7 @@ def do_write(args, lang):
     name_unused = args.pick != "mit" and bool(args.name)
     if have and have != "LICENSE":
         os.remove(os.path.join(project, have))
-    with open(os.path.join(project, "LICENSE"), "w", encoding="utf-8") as f:
+    with open(os.path.join(project, "LICENSE"), "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     if lang == "ko":
         label = label.replace(" license", " 라이선스")
@@ -237,4 +239,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    words.utf8_output()
     sys.exit(main())

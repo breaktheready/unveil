@@ -1,6 +1,5 @@
 """Tests for checks/practice.py: the practice project has the problems we promise."""
 import os
-import shutil
 import sys
 import tempfile
 import unittest
@@ -20,7 +19,7 @@ class PracticeTest(unittest.TestCase):
         self.root = os.path.join(self.tmp, "unveil-practice")
 
     def tearDown(self):
-        shutil.rmtree(self.tmp)
+        scan.remove_tree(self.tmp)
 
     def make(self):
         with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
@@ -63,7 +62,7 @@ class PracticeArgsTest(unittest.TestCase):
             self.assertEqual(os.listdir(tmp), [])
         finally:
             os.chdir(cwd)
-            shutil.rmtree(tmp)
+            scan.remove_tree(tmp)
 
 
 if __name__ == "__main__":

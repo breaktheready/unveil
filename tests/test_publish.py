@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 
@@ -170,12 +171,9 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(snapshot(self.src), before)
 
     def test_korean_list_and_home_shown_as_tilde(self):
-        old = os.environ.get("HOME")
-        os.environ["HOME"] = self.tmp.name
-        try:
+        # Windows finds the home folder through USERPROFILE, Mac and Linux through HOME.
+        with mock.patch.dict(os.environ, {"HOME": self.tmp.name, "USERPROFILE": self.tmp.name}):
             code, out = self.publish("--dry-run", "--lang", "ko")
-        finally:
-            os.environ["HOME"] = old
         self.assertEqual(code, 0, out)
         self.assertIn("사본에 들어가는 파일", out)
         self.assertIn("내 프로젝트: ~/src", out)
@@ -208,7 +206,10 @@ class PublishTest(unittest.TestCase):
         outside = os.path.join(self.tmp.name, "secret.txt")
         with open(outside, "w") as f:
             f.write("private\n")
-        os.symlink(outside, os.path.join(self.src, "link.txt"))
+        try:
+            os.symlink(outside, os.path.join(self.src, "link.txt"))
+        except OSError:
+            self.skipTest("this Windows account can't make symlinks")
         self.commit("link")
         code, out = self.publish()
         self.assertEqual(code, 0, out)
@@ -240,6 +241,25 @@ class PublishTest(unittest.TestCase):
         self.assertIn("Publish repository", out)
         self.assertNotIn("git push", out)
         self.assertEqual(sh(self.out, "git", "remote").strip(), "")
+
+    def test_running_the_copy_is_not_a_change(self):
+        self.assertEqual(self.publish()[0], 0)
+        cache = os.path.join(self.out, "src", "__pycache__")
+        os.makedirs(cache, exist_ok=True)
+        with open(os.path.join(cache, "app.cpython-312.pyc"), "wb") as f:
+            f.write(b"\0")
+        with open(os.path.join(self.out, ".DS_Store"), "wb") as f:
+            f.write(b"\0")
+        code, out = run(self.out, "--push", "desktop", "--i-reviewed-the-file-list")
+        self.assertEqual(code, 0, out)
+
+    def test_changed_file_in_copy_still_stops_push(self):
+        self.assertEqual(self.publish()[0], 0)
+        with open(os.path.join(self.out, "new.txt"), "w") as f:
+            f.write("added after\n")
+        code, out = run(self.out, "--push", "desktop", "--i-reviewed-the-file-list")
+        self.assertEqual(code, 2)
+        self.assertIn("Make it again", out)
 
     def test_push_refuses_url_with_credentials(self):
         self.assertEqual(self.publish()[0], 0)

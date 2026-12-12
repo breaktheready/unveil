@@ -57,7 +57,7 @@ read_patterns = scan.read_patterns
 
 def git(cwd, *args, env=None):
     return subprocess.run(["git", "-C", cwd] + list(args), capture_output=True, text=True,
-                          errors="replace", check=False, env=env)
+                          encoding="utf-8", errors="replace", check=False, env=env)
 
 
 def candidate_files(root):
@@ -118,9 +118,7 @@ def human(n):
         n /= 1024.0
 
 
-def inside(child, parent):
-    child, parent = os.path.realpath(child), os.path.realpath(parent)
-    return child == parent or child.startswith(parent.rstrip(os.sep) + os.sep)
+inside = scan.inside
 
 
 def count(lang, n, one, many):
@@ -187,6 +185,21 @@ def make_commit(output, files, name, email, message):
     if tracked != set(files):
         raise RuntimeError("the commit doesn't match the file list (%d vs %d files)"
                            % (len(tracked), len(files)))
+    ignore_run_leftovers(output)
+
+
+# Files a computer leaves behind when you open or run the copy to look around.
+# They go in the copy's own .git/info/exclude, which is never published, so
+# trying the app before pushing doesn't count as changing the copy.
+RUN_LEFTOVERS = ["__pycache__/", "*.pyc", ".DS_Store", "Thumbs.db", "desktop.ini"]
+
+
+def ignore_run_leftovers(output):
+    info = os.path.join(output, ".git", "info")
+    os.makedirs(info, exist_ok=True)
+    with open(os.path.join(info, "exclude"), "a", encoding="utf-8", newline="\n") as f:
+        f.write("# Left behind by running or opening the copy; never published.\n")
+        f.write("\n".join(RUN_LEFTOVERS) + "\n")
 
 
 def commit_count(path):
@@ -209,9 +222,8 @@ def do_push(args):
     url = args.push
     if CRED_URL.match(url):
         return stop(lang, "stop_cred_url")
-    output = os.path.abspath(args.paths[0])
-    if not scan.is_git_repo(output) or git(output, "rev-parse", "--show-toplevel").stdout.strip() \
-            != os.path.realpath(output):
+    output = os.path.abspath(os.path.expanduser(args.paths[0]))
+    if not scan.is_git_repo(output) or not scan.is_git_top(output):
         return stop(lang, "stop_not_copy", words.home(output))
     n = commit_count(output)
     if n != 1:
@@ -241,8 +253,8 @@ def do_publish(args):
     if len(args.paths) != 2:
         print(words.say(lang, "stop_usage"), file=sys.stderr)
         return 2
-    source = os.path.abspath(args.paths[0])
-    output = os.path.abspath(args.paths[1])
+    source = os.path.abspath(os.path.expanduser(args.paths[0]))
+    output = os.path.abspath(os.path.expanduser(args.paths[1]))
     if not os.path.isdir(source):
         print(words.say(lang, "stop_no_folder", args.paths[0]), file=sys.stderr)
         return 2
@@ -302,10 +314,10 @@ def do_publish(args):
     except (OSError, RuntimeError) as e:
         print(words.say(lang, "stop_broke", e), file=sys.stderr)
         if created:
-            shutil.rmtree(output, ignore_errors=True)
+            scan.remove_tree(output)
         return 2
 
-    with open(manifest_path, "w", encoding="utf-8") as f:
+    with open(manifest_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     print(text, end="")
     print("\n" + words.say(lang, "signed_as", name, email))
@@ -342,4 +354,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    words.utf8_output()
     sys.exit(main())

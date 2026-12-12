@@ -28,6 +28,9 @@ Ask yourself how people use the project, then tell the user which you'd do:
 
 - **Something you type to run** (a command line tool, a script): you can make
   the whole video yourself with a script. Follow "Terminal programs" below.
+  On Windows (outside WSL) that recording tool doesn't fit yet, because the
+  script it plays is written for Mac and Linux terminals. There, treat it
+  like an app with a screen: the user records the terminal window.
 - **Something people open in a browser or a window** (a web app, a desktop
   app): the user records the screen. Follow "Apps with a screen".
 - **A library, a template, documents**: a video rarely helps. Say so kindly

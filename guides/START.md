@@ -17,7 +17,13 @@ exciting moment. Keep it that way: calm, warm, never alarming.
   `--lang ko` to every command when the user writes in Korean (or set
   `UNVEIL_LANG=ko`). For other languages, translate the English output.
 - Translate the scripts' output. Don't paste rule ids like `home-path` at the
-  user; say "a folder path that shows your Mac username".
+  user; say "a folder path that shows your username".
+- Commands in these guides start with `python3`. On Windows that word often
+  doesn't work: use the one [SETUP.md](SETUP.md) found (`py` or `python`).
+  Everything else runs the same in PowerShell, Git Bash, a Mac or Linux.
+  The scripts write UTF-8. If Korean or other non-English output looks
+  garbled in Windows PowerShell, run
+  `[Console]::OutputEncoding = [Text.Encoding]::UTF8` once in that window.
 - After every step, say once that nothing has left their computer.
 - Ask before anything leaves their computer. The last step is always theirs.
 

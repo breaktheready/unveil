@@ -7,8 +7,22 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # Mac and Linux share the same code paths; Windows has its own (paths,
+    # line endings, code pages), so it gets its own run.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: python3
+          - os: windows-latest
+            python: python
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        # Git Bash on Windows, so one script works on both.
+        shell: bash
     steps:
       # No third-party actions: fetch the exact commit with plain git.
       # The token lets this work on a private repo too. It is read-only
@@ -25,4 +39,4 @@ jobs:
           git checkout -q FETCH_HEAD
       - name: unit tests
         working-directory: src
-        run: python3 -m unittest discover -s tests -v
+        run: ${{ matrix.python }} -m unittest discover -s tests -v

@@ -27,13 +27,27 @@ these."
 
 Unveil needs Python 3.9 or newer and git. Nothing else.
 
-- `uname -s` tells you the system. `Darwin` is a Mac.
-- **On a Mac, run `xcode-select -p` first.** If it fails, Apple's developer
+First find out which system this is. You may already know; otherwise
+`uname -s` says `Darwin` on a Mac and `Linux` on Linux. On Windows it says
+something starting with `MINGW` or `MSYS` (Git Bash), or isn't found at all
+(PowerShell, where `$env:OS` says `Windows_NT`).
+
+- **Mac:** run `xcode-select -p` first. If it fails, Apple's developer
   tools aren't installed, and typing `git` or `python3` would pop up a
   window with no explanation. Unless `command -v git python3` finds them
   somewhere other than `/usr/bin` (for example Homebrew), go to step 3
-  before running either.
-- Then `python3 --version` and `git --version`.
+  before running either. Then `python3 --version` and `git --version`.
+- **Linux:** `python3 --version` and `git --version`.
+- **Windows:** `git --version`, then `py -3 --version`. If `py` isn't
+  found, try `python --version`. Watch for one trap: if `python` (or
+  `python3`) opens the Microsoft Store, prints nothing, or says "Python was
+  not found", Python isn't really installed; that's only a shortcut to the
+  Store. WSL is fine too: inside it, follow the
+  Linux line.
+
+Remember which word started Python: `python3`, `py` or `python`. These
+guides write `python3`; on Windows, use the word that worked instead, every
+time.
 
 If everything is there, say one line, such as "Your computer already has
 everything Unveil needs." and go to step 4.
@@ -55,9 +69,26 @@ Say what's missing and why, in one sentence. Then:
   Debian or Ubuntu `sudo apt install -y git python3`, Fedora
   `sudo dnf install -y git python3`. Tell them the password won't show as
   they type; that's normal.
-- **Windows:** Unveil runs inside WSL, Windows' built-in Linux. Say so
-  kindly, and point them to Microsoft's "Install WSL" page. Don't start it
-  yourself: it needs an administrator window and a restart.
+- **Windows:** Windows has its own installer helper, winget. If
+  `winget --version` works, install only what's missing:
+  `winget install -e --id Git.Git --source winget` for git and
+  `winget install -e --id Python.Python.3.12 --source winget` for Python.
+  Tell the user first:
+  > Windows may ask "Do you want to allow this app to make changes?" Press
+  > **Yes**. It takes a minute or two for each.
+
+  If winget stops to ask them to agree to terms, show them the question;
+  that answer is theirs.
+
+  A program installed just now isn't visible to a window that was already
+  open. If `git` or `py` still isn't found afterwards, ask them to close
+  and reopen their AI tool in the same folder, then check again. You'll
+  pick up from there.
+
+  If winget isn't there (older Windows), point them to the installers
+  instead: git-scm.com for git, python.org for Python. For Python, tell
+  them to tick **Add python.exe to PATH** on the first screen; it's easy
+  to miss and without it nothing can find Python.
 - **Python older than 3.9:** rare. Suggest the installer from python.org.
 
 Don't install anything else (Homebrew, package managers, extensions) unless
@@ -110,6 +141,9 @@ One short line, then go on. For example:
 
 > Ready. Unveil is in a hidden `.unveil` folder here. It never goes into
 > anything you share, and nothing has left your computer.
+
+(On Windows the folder isn't hidden: it shows as `.unveil` in File
+Explorer. Say "a folder called `.unveil`" instead.)
 
 - **Practice:** run `python3 .unveil/checks/practice.py unveil-practice`
   (add `--lang ko` for a Korean speaker) inside `unveil-try`, say in a line what it made (a small made-up app with

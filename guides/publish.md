@@ -83,10 +83,10 @@ themselves.
 7. Optional, once: offer a short video before it goes online, as
    [show.md](show.md) says. If they say no, carry on here.
 8. Putting it online is the user's step, and most first-timers have never
-   done it. On a Mac, ask if they have
+   done it. On a Mac or Windows, ask if they have
    [GitHub Desktop](https://desktop.github.com), or are happy to install it
    (it's free, from GitHub). It's the easiest way, and needs no terminal. On
-   Linux, or Windows with WSL, GitHub Desktop can't easily reach the copy's
+   Linux, or inside WSL, GitHub Desktop can't easily reach the copy's
    folder: use the terminal way below instead.
 
    For GitHub Desktop:

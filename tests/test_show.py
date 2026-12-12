@@ -1,6 +1,5 @@
 """Tests for checks/show.py: the optional short video step."""
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -9,6 +8,7 @@ from contextlib import redirect_stdout, redirect_stderr
 from io import StringIO
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "checks"))
+import scan  # noqa: E402
 import show  # noqa: E402
 
 os.environ["UNVEIL_LANG"] = "en"
@@ -40,7 +40,7 @@ class ShowTest(unittest.TestCase):
         self.write("src/app.py", 'import os\nKEY = os.environ["OPENAI_API_KEY"]\nprint("hi")\n')
 
     def tearDown(self):
-        shutil.rmtree(self.tmp)
+        scan.remove_tree(self.tmp)
 
     def write(self, rel, text, root=None):
         path = os.path.join(root or self.copy, rel)
@@ -135,6 +135,22 @@ class ShowTest(unittest.TestCase):
         import card
         self.assertEqual(card.title_and_line(os.path.join(self.copy, "README.md")),
                          ("Tiny App", "Counts things nicely."))
+
+    def test_add_leaves_run_leftovers_out(self):
+        self.commit()
+        # The publish step tells the copy to overlook these; running the app makes them.
+        os.makedirs(os.path.join(self.copy, ".git", "info"), exist_ok=True)
+        with open(os.path.join(self.copy, ".git", "info", "exclude"), "a", encoding="utf-8") as f:
+            f.write("__pycache__/\n")
+        self.write("src/__pycache__/app.cpython-312.pyc", "x")
+        gif = self.write("v/demo.gif", "GIF89a", root=self.tmp)
+        code, out = run("add", self.copy, "--video", gif, "--i-watched-it")
+        self.assertEqual(code, 0, out)
+        files = subprocess.run(["git", "ls-files"], cwd=self.copy,
+                               capture_output=True, text=True).stdout.split()
+        self.assertIn("docs/demo/demo.gif", files)
+        self.assertIn("README.md", files)
+        self.assertFalse(any("__pycache__" in f for f in files), files)
 
     def test_tape_reads_a_fenced_run_block(self):
         self.write("README.md", "# Tiny App\n\nCounts things.\n\n```bash\n$ pip install -r req.txt\n"

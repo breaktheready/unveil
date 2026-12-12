@@ -122,8 +122,9 @@ Open your AI coding tool (Claude Code, Codex or similar) and paste this:
 That's all you do. Your AI checks your computer, gets anything that's
 missing, and brings Unveil in. If it needs you, it says so in plain words:
 on a Mac without Apple's developer tools, that's one **Install** button in a
-small window, about 10 minutes. Your tool may ask before each command; that's
-it keeping you safe.
+small window, about 10 minutes. On Windows without Python or git, it's a
+**Yes** or two while Windows installs them ([more on Windows](docs/windows.md)).
+Your tool may ask before each command; that's it keeping you safe.
 
 Then it offers a practice project first: a small made-up app with a few
 problems hidden on purpose. The keys in it are fake. Go all the way to the
@@ -133,9 +134,9 @@ When you're ready for your own project, open your AI tool in that folder and
 paste the same sentence.
 
 **What you need:** an AI coding tool that can open a folder on your computer
-and run commands (a chat-only AI in the browser won't work yet), a Mac or
-Linux computer (on Windows, install WSL, Windows' built-in Linux, first), and
-a free GitHub account for the moment you put it online.
+and run commands (a chat-only AI in the browser won't work yet), a Mac,
+Windows or Linux computer, and a free GitHub account for the moment you put
+it online.
 
 <details>
 <summary>Prefer to run it yourself?</summary>
@@ -149,6 +150,9 @@ git clone https://github.com/breaktheready/unveil.git
 python3 unveil/checks/practice.py ~/unveil-practice
 python3 unveil/checks/scan.py ~/unveil-practice
 ```
+
+On Windows, type `py` instead of `python3`. The rest is the same in
+PowerShell.
 
 ```text
 I looked through your files and their past versions. 3 things to look at with you. 3 more stay behind on their own.
@@ -199,9 +203,13 @@ in [`guides/`](guides/), and the places to share are in
 - **Phone home.** No tracking, no usage data. The checks run on your machine.
   Your AI tool still reads your files the way it always does, so the reports
   mask key values before they reach it.
-- **Run on Windows directly.** On Windows it should run inside WSL, Windows'
-  built-in Linux, but that hasn't been tested yet. It has been tried on macOS
-  and Linux.
+- **Record the terminal video on Windows.** The optional short video of a
+  command line tool uses a Mac and Linux recorder. On Windows you record the
+  screen yourself instead (the Snipping Tool can). Everything else runs on
+  Windows, in PowerShell or Git Bash. WSL should work too, but no one has
+  tried it yet. The whole journey runs on a
+  Windows server in GitHub's cloud with every proposed change, but no one has
+  tried it on a home PC yet. If something feels off there, please tell us.
 
 ## Why it exists
 

@@ -19,6 +19,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -180,8 +181,43 @@ def ignored(entries, rule_id, path):
 
 
 def git(root, *args):
+    # git speaks UTF-8 (file names, diffs). Say so, or Windows reads it in its old code page.
     return subprocess.run(["git", "-C", root] + list(args), capture_output=True, text=True,
-                          errors="replace", check=False)
+                          encoding="utf-8", errors="replace", check=False)
+
+
+def same_path(a, b):
+    """True if two paths name the same folder. On Windows git says C:/x where Python says C:\\x."""
+    return os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b))
+
+
+def inside(child, parent):
+    """True if child is parent or somewhere under it."""
+    child, parent = os.path.normcase(os.path.realpath(child)), os.path.normcase(os.path.realpath(parent))
+    return child == parent or child.startswith(parent.rstrip(os.sep) + os.sep)
+
+
+def remove_tree(path):
+    """Delete a folder. On Windows, git marks its own files read-only, so lift that first."""
+    def retry(func, p, _exc):
+        # Only a failed delete is worth a second try; anything else is left as is.
+        if func not in (os.unlink, os.remove, os.rmdir):
+            return
+        try:
+            os.chmod(p, os.stat(p).st_mode | stat.S_IWRITE)
+            func(p)
+        except Exception:
+            pass
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(path, onexc=retry)
+    else:
+        shutil.rmtree(path, onerror=retry)
+
+
+def is_git_top(path):
+    """True if path is the top folder of its own git project (not a folder inside another one)."""
+    top = git(path, "rev-parse", "--show-toplevel")
+    return top.returncode == 0 and bool(top.stdout.strip()) and same_path(top.stdout.strip(), path)
 
 
 def is_git_repo(root):
@@ -205,7 +241,7 @@ def list_files(root):
         dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", ".venv", "__pycache__")
                        and not (dirpath == root and d == KIT_DIR)]
         for fn in filenames:
-            files.append(os.path.relpath(os.path.join(dirpath, fn), root))
+            files.append(os.path.relpath(os.path.join(dirpath, fn), root).replace(os.sep, "/"))
     return sorted(files)
 
 
@@ -312,7 +348,7 @@ def main(argv=None):
     lang = words.pick(args.lang)
     deny = read_patterns(args.deny) if args.deny else []
 
-    root = os.path.abspath(args.path)
+    root = os.path.abspath(os.path.expanduser(args.path))
     if not os.path.isdir(root):
         print("not a directory: %s" % args.path, file=sys.stderr)
         return 2
@@ -407,4 +443,5 @@ def report(findings, history=True, closing=None, lang="en", deny=()):
 
 
 if __name__ == "__main__":
+    words.utf8_output()
     sys.exit(main())
