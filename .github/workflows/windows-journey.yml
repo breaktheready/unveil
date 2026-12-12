@@ -173,8 +173,20 @@ jobs:
         run: |
           $u = "C:\Program Files\Git\unins000.exe"
           if (Test-Path $u) { Start-Process $u -ArgumentList "/VERYSILENT /NORESTART /SUPPRESSMSGBOXES" -Wait }
+          # Every Python that Windows lists as an installed program, the py launcher included.
+          $keys = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
+                  "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall",
+                  "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"
+          $listed = { Get-ChildItem $keys -ErrorAction SilentlyContinue | Get-ItemProperty | Where-Object { $_.DisplayName -match "^Python" } }
+          foreach ($e in (& $listed | Where-Object { $_.QuietUninstallString })) {
+            "removing " + $e.DisplayName; cmd /c $e.QuietUninstallString
+          }
+          foreach ($e in (& $listed | Where-Object { $_.PSChildName -match "^\{" })) {
+            "removing " + $e.DisplayName; Start-Process msiexec -ArgumentList "/x $($e.PSChildName) /qn /norestart" -Wait
+          }
+          Remove-Item HKLM:\SOFTWARE\Python, HKCU:\SOFTWARE\Python -Recurse -Force -ErrorAction SilentlyContinue
           foreach ($f in "C:\Windows\py.exe", "C:\Windows\pyw.exe") {
-            if (Test-Path $f) { Rename-Item $f ((Split-Path $f -Leaf) + ".hidden") }
+            if (Test-Path $f) { "still there after uninstalling, hiding it: $f"; Rename-Item $f ((Split-Path $f -Leaf) + ".hidden") }
           }
           foreach ($scope in "Machine", "User") {
             $keep = ([Environment]::GetEnvironmentVariable("Path", $scope) -split ";") |
@@ -242,8 +254,15 @@ jobs:
         run: |
           # A new window reads PATH again, which is why the guide says to reopen.
           $env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")
-          git --version
-          py -3 --version
+          "PATH entries for git and Python now:"
+          $env:Path -split ";" | Where-Object { $_ -match "Python|Git" } | ForEach-Object { "  $_" }
+          foreach ($c in "git", "py", "python", "python3") {
+            $g = Get-Command $c -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+            $v = if ($g) { (& $g.Source --version 2>&1 | Select-Object -First 1) } else { "" }
+            "{0,-8} {1}  {2}" -f $c, ($(if ($g) { $g.Source } else { "(not found)" })), $v
+          }
+          "Where winget put Python:"
+          Get-ChildItem "$env:LOCALAPPDATA\Programs\Python", "C:\Program Files\Python312" -ErrorAction SilentlyContinue | ForEach-Object { "  " + $_.FullName }
           powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File .github\windows-journey.ps1 -Kit "$PWD" -Branch journey -Lang en -Pause 0 -Work "$env:RUNNER_TEMP\fresh"
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
