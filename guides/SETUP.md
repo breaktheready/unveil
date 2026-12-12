@@ -39,9 +39,10 @@ something starting with `MINGW` or `MSYS` (Git Bash), or isn't found at all
   before running either. Then `python3 --version` and `git --version`.
 - **Linux:** `python3 --version` and `git --version`.
 - **Windows:** `git --version`, then `py -3 --version`. If `py` isn't
-  found, try `python --version`. Watch for one trap: if `python` opens the
-  Microsoft Store, or prints nothing, Python isn't really installed; that's
-  only a shortcut to the Store. WSL is fine too: inside it, follow the
+  found, try `python --version`. Watch for one trap: if `python` (or
+  `python3`) opens the Microsoft Store, prints nothing, or says "Python was
+  not found", Python isn't really installed; that's only a shortcut to the
+  Store. WSL is fine too: inside it, follow the
   Linux line.
 
 Remember which word started Python: `python3`, `py` or `python`. These
