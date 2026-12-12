@@ -88,7 +88,7 @@ class KoreanCardTest(unittest.TestCase):
         info = {"title": "Receipt Buddy", "has_title": True, "line": "Turns receipts into a summary.",
                 "files": 3, "license": "MIT license", "left_behind": [".env"]}
         out = card.render(info, "ko")
-        self.assertIn("세상이 보게 될 모습이에요.", out)
+        self.assertIn("공개하면 이렇게 보여요.", out)
         self.assertIn("파일 3개 · 새 기록으로 시작 · MIT 라이선스", out)
         self.assertIn("내 컴퓨터에 남는 것: .env", out)
         self.assertIn("Receipt Buddy", out)
