@@ -31,9 +31,13 @@ Then the questions start. Is there a password somewhere in there? My name, my
 company's name? What do I even write on the page? Where do people share
 things like this, and how do I not look silly?
 
-Unveil sits with your AI tool and walks you through it. You talk the
-way you normally would. It checks, it explains, and it asks before anything
-goes public.
+None of this is hard once you've done it. The first time, though, it's a
+pile of new words at once, and the easy choice is to not share at all.
+
+Unveil sits with your AI tool and walks you through the whole thing, one
+small step at a time. The safety check comes first, because everything else
+waits on it. You talk the way you normally would. It checks, it explains, and
+it asks before anything goes public.
 
 Under the hood it's small: a few Python scripts (standard library only, no
 network calls) that scan your files and git history and make a clean copy,
