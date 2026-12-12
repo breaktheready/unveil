@@ -155,6 +155,14 @@ Title "Pick a license (guides/license.md)" "라이선스 고르기" "Says what o
 $null = Kit @(".unveil\checks\license.py", "look", "unveil-practice", "--lang", $Lang)
 $null = Kit @(".unveil\checks\license.py", "write", "unveil-practice", "--pick", "mit", "--name", "Mina Park", "--lang", $Lang)
 Check ($code -eq 0 -and (Test-Path "unveil-practice\LICENSE")) "LICENSE written"
+# The fixes and the license are saved with git first, the way the dry run below
+# asks. Otherwise the copy would leave the new LICENSE behind.
+$null = Run "git" @("-C", "unveil-practice", "add", "LICENSE", "src/config.py", "notes.md")
+$null = Run "git" @("-C", "unveil-practice", "-c", "user.name=Mina Park", "-c", "user.email=mina@example.com",
+                    "commit", "-q", "-m", "Move the key out of the code, clean the notes, add a license")
+Check ($code -eq 0) "fixes and license saved with git"
+Say "고친 것과 라이선스를 git에 저장했어요. 그래야 사본에 같이 들어가요." `
+    "The fixes and the license are saved with git, so the copy includes them."
 
 # ---------------------------------------------------------------- clean copy
 Title "Look before copying (publish.py --dry-run)" "사본에 들어갈 파일 미리 보기" "Nothing is written yet. You read the list first."
@@ -169,6 +177,7 @@ $null = Kit @(".unveil\checks\publish.py", "unveil-practice", "receipt-buddy",
 Check ($code -eq 0) "clean copy made"
 Check (-not (Test-Path "receipt-buddy\.env")) ".env stayed behind"
 Check (-not (Test-Path "receipt-buddy\aws.txt")) "the old backup key file isn't in the copy"
+Check (Test-Path "receipt-buddy\LICENSE") "the license is in the copy"
 $commits = (git -C receipt-buddy rev-list --count --all)
 Check ($commits -eq "1") "the copy has one fresh commit, no old history"
 $history = (git -C receipt-buddy log -p --all) -join "`n"
@@ -184,6 +193,12 @@ Check ($code -eq 0) "the app in the copy runs"
 Title "The reveal card (card.py)" "공개 전 카드" "What people will see first."
 $card = Kit @(".unveil\checks\card.py", "receipt-buddy", "--lang", $Lang)
 Check ($code -eq 0 -and $card -match "Receipt Buddy") "card shows the project"
+# Running the app above left a __pycache__ folder in the copy. The card counts
+# only what will be shared.
+$cardInfo = (& (Get-Command $python -CommandType Application | Select-Object -First 1).Source @($py) `
+    ".unveil\checks\card.py" "receipt-buddy" "--json") -join "`n" | ConvertFrom-Json
+$shared = @(git -C receipt-buddy ls-files).Count
+Check ($cardInfo.files -eq $shared) "the card counts the $shared shared files, not leftovers from running the app"
 
 Title "Steps for GitHub Desktop (nothing is pushed)" "GitHub Desktop으로 올리는 방법" "Putting it online is your own step. Nothing has left this computer."
 $push = Kit @(".unveil\checks\publish.py", "receipt-buddy", "--push", "desktop", "--i-reviewed-the-file-list", "--lang", $Lang)
