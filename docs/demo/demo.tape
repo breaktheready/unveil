@@ -51,7 +51,16 @@ Enter
 Type "python3 .unveil/checks/scan.py --no-gitleaks --deny leave-out.txt unveil-practice | head -1"
 Enter
 Sleep 3s
-Type "# 2. A clean copy with a fresh history. Your project isn't touched."
+Type "# No license yet. You picked MIT, with your name on it."
+Enter
+Type "python3 .unveil/checks/license.py write unveil-practice --pick mit --name Mina"
+Enter
+Sleep 2s
+Hide
+Type "git -C unveil-practice add LICENSE"
+Enter
+Show
+Type "# 2. A clean copy with a fresh history."
 Enter
 Type "python3 .unveil/checks/publish.py unveil-practice receipt-buddy --deny leave-out.txt --author-name Mina --author-email mina@example.com | tail -3"
 Enter
@@ -65,7 +74,7 @@ Enter
 Sleep 6s
 
 Type "clear" Enter
-Type "# 4. Share. The post page opens with your draft. You press the button."
+Type "# 4. Share. The post page opens with the title and link. You press the button."
 Enter
 Type `python3 .unveil/checks/share.py --site hn --title "Show HN: Receipt Buddy" --url https://github.com/mina/receipt-buddy`
 Enter

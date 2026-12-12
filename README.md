@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/demo/story/story-en.mp4"><img src="docs/demo/story/story-en.gif" alt="A 37-second story: the worry before sharing, a calm check with your AI, the card, and the last step left to you" width="720"></a>
+  <a href="docs/demo/story/story-en.mp4"><img src="docs/demo/story/story-en.gif" alt="A 37-second story: the worry before sharing, a calm check with your AI, the card, and the last step left to you" width="640"></a>
   <br><sub>37 seconds. Click for the version with sound.</sub>
 </p>
 
@@ -33,7 +33,11 @@ things like this, and how do I not look silly?
 
 Unveil sits with your AI tool and walks you through it. You talk the
 way you normally would. It checks, it explains, and it asks before anything
-leaves your computer.
+goes public.
+
+Under the hood it's small: a few Python scripts (standard library only, no
+network calls) that scan your files and git history and make a clean copy,
+plus plain-text guides your AI tool follows. It never pushes or posts.
 
 To begin, you paste one sentence into your AI tool. That's the whole
 install: [Get started](#get-started).
@@ -76,22 +80,24 @@ Nothing has left your computer. When it feels right, the last step is yours.
 
 You put it online yourself. Then it helps you say hello: one or two places
 that suit your project, and a first post written in that place's style.
-It opens that site's "new post" page with your draft ready. You sign in,
-read it once more, and press the button yourself.
+It opens that site's "new post" page, with the title and link filled in
+where the site allows it. You sign in, read it once more, and press the
+button yourself.
 
 That's the whole idea. You don't need to learn git, licenses or security
 words first. Unveil does the remembering; you make the calls.
 
 ## Three steps, at your pace
 
-**1. Check** Looks for keys, passwords, private addresses, home folder
-paths, photo locations, and things only a person would notice, like a
-customer's name. Old versions too. No license yet? It asks two plain
+**1. Check** Looks for keys, passwords, phone numbers, private network
+addresses, home folder paths and location data in JPEG photos, old versions
+too. Then your AI reads the files for what only a person would notice, like
+a customer's name. No license yet? It asks two plain
 questions and suggests one.
 
 **2. Clean copy** Makes a separate copy with only the files you picked and a
-fresh history, then shows you the card above. Your original project is never
-touched. Nothing goes online until you say so, and you press the last button.
+fresh history, then shows you the card above. Your project's own files only
+change when you say yes to a fix. Nothing goes online until you say so, and you press the last button.
 
 If you like, it also offers a short video of your project at work before it
 goes online, made with made-up values. You watch it first. Saying no is fine.
@@ -121,8 +127,10 @@ card. Nothing goes online unless you push it yourself.
 When you're ready for your own project, open your AI tool in that folder and
 paste the same sentence.
 
-**What you need:** an AI coding tool, a Mac or Linux computer (on Windows,
-inside WSL), and a free GitHub account for the moment you put it online.
+**What you need:** an AI coding tool that can open a folder on your computer
+and run commands (a chat-only AI in the browser won't work yet), a Mac or
+Linux computer (on Windows, install WSL, Windows' built-in Linux, first), and
+a free GitHub account for the moment you put it online.
 
 <details>
 <summary>Prefer to run it yourself?</summary>
@@ -162,7 +170,8 @@ Nothing has left your computer. Tell me which of these are fine.
 Key values are masked, so the report is safe to paste into an AI chat.
 Exit code is `0` when nothing needs you and `1` when something does.
 Things that stay behind on their own, like `.env` or keys only in an old
-version, don't count. `--deny FILE` marks files you chose to leave out. `--json`
+version, don't count. `--deny FILE` marks files you chose to leave out. `--lang ko` shows the
+screens in Korean (they also follow the system language). `--json`
 gives machine-readable output, `--no-history` skips old commits. If
 [gitleaks](https://github.com/gitleaks/gitleaks) is installed, the scanner
 uses it too.
@@ -181,6 +190,8 @@ in [`guides/`](guides/), and the places to share are in
 - **Promise it caught everything.** The built-in rules know the common key
   formats. Treat it as a careful second pair of eyes, not the only one.
 - **Phone home.** No tracking, no usage data. The checks run on your machine.
+  Your AI tool still reads your files the way it always does, so the reports
+  mask key values before they reach it.
 - **Run on Windows directly.** On Windows it runs inside WSL, Windows' built-in
   Linux. It has been tried on macOS and Linux so far.
 
