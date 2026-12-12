@@ -69,7 +69,7 @@ def main(argv=None):
     for rel, text in files.items():
         path = os.path.join(root, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
     git(root, "init", "-q", "--template=")
     git(root, "symbolic-ref", "HEAD", "refs/heads/main")
@@ -85,4 +85,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    words.utf8_output()
     sys.exit(main())

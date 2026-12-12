@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 
@@ -170,12 +171,9 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(snapshot(self.src), before)
 
     def test_korean_list_and_home_shown_as_tilde(self):
-        old = os.environ.get("HOME")
-        os.environ["HOME"] = self.tmp.name
-        try:
+        # Windows finds the home folder through USERPROFILE, Mac and Linux through HOME.
+        with mock.patch.dict(os.environ, {"HOME": self.tmp.name, "USERPROFILE": self.tmp.name}):
             code, out = self.publish("--dry-run", "--lang", "ko")
-        finally:
-            os.environ["HOME"] = old
         self.assertEqual(code, 0, out)
         self.assertIn("사본에 들어가는 파일", out)
         self.assertIn("내 프로젝트: ~/src", out)
@@ -208,7 +206,10 @@ class PublishTest(unittest.TestCase):
         outside = os.path.join(self.tmp.name, "secret.txt")
         with open(outside, "w") as f:
             f.write("private\n")
-        os.symlink(outside, os.path.join(self.src, "link.txt"))
+        try:
+            os.symlink(outside, os.path.join(self.src, "link.txt"))
+        except OSError:
+            self.skipTest("this Windows account can't make symlinks")
         self.commit("link")
         code, out = self.publish()
         self.assertEqual(code, 0, out)

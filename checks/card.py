@@ -172,4 +172,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    words.utf8_output()
     sys.exit(main())

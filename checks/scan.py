@@ -180,8 +180,26 @@ def ignored(entries, rule_id, path):
 
 
 def git(root, *args):
+    # git speaks UTF-8 (file names, diffs). Say so, or Windows reads it in its old code page.
     return subprocess.run(["git", "-C", root] + list(args), capture_output=True, text=True,
-                          errors="replace", check=False)
+                          encoding="utf-8", errors="replace", check=False)
+
+
+def same_path(a, b):
+    """True if two paths name the same folder. On Windows git says C:/x where Python says C:\\x."""
+    return os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b))
+
+
+def inside(child, parent):
+    """True if child is parent or somewhere under it."""
+    child, parent = os.path.normcase(os.path.realpath(child)), os.path.normcase(os.path.realpath(parent))
+    return child == parent or child.startswith(parent.rstrip(os.sep) + os.sep)
+
+
+def is_git_top(path):
+    """True if path is the top folder of its own git project (not a folder inside another one)."""
+    top = git(path, "rev-parse", "--show-toplevel")
+    return top.returncode == 0 and bool(top.stdout.strip()) and same_path(top.stdout.strip(), path)
 
 
 def is_git_repo(root):
@@ -205,7 +223,7 @@ def list_files(root):
         dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", ".venv", "__pycache__")
                        and not (dirpath == root and d == KIT_DIR)]
         for fn in filenames:
-            files.append(os.path.relpath(os.path.join(dirpath, fn), root))
+            files.append(os.path.relpath(os.path.join(dirpath, fn), root).replace(os.sep, "/"))
     return sorted(files)
 
 
@@ -407,4 +425,5 @@ def report(findings, history=True, closing=None, lang="en", deny=()):
 
 
 if __name__ == "__main__":
+    words.utf8_output()
     sys.exit(main())

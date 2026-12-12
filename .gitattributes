@@ -1,0 +1,3 @@
+# Plain LF line endings on every computer, Windows included, so the
+# templates the kit copies and the tests read the same everywhere.
+* text=auto eol=lf

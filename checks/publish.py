@@ -57,7 +57,7 @@ read_patterns = scan.read_patterns
 
 def git(cwd, *args, env=None):
     return subprocess.run(["git", "-C", cwd] + list(args), capture_output=True, text=True,
-                          errors="replace", check=False, env=env)
+                          encoding="utf-8", errors="replace", check=False, env=env)
 
 
 def candidate_files(root):
@@ -118,9 +118,7 @@ def human(n):
         n /= 1024.0
 
 
-def inside(child, parent):
-    child, parent = os.path.realpath(child), os.path.realpath(parent)
-    return child == parent or child.startswith(parent.rstrip(os.sep) + os.sep)
+inside = scan.inside
 
 
 def count(lang, n, one, many):
@@ -210,8 +208,7 @@ def do_push(args):
     if CRED_URL.match(url):
         return stop(lang, "stop_cred_url")
     output = os.path.abspath(args.paths[0])
-    if not scan.is_git_repo(output) or git(output, "rev-parse", "--show-toplevel").stdout.strip() \
-            != os.path.realpath(output):
+    if not scan.is_git_repo(output) or not scan.is_git_top(output):
         return stop(lang, "stop_not_copy", words.home(output))
     n = commit_count(output)
     if n != 1:
@@ -305,7 +302,7 @@ def do_publish(args):
             shutil.rmtree(output, ignore_errors=True)
         return 2
 
-    with open(manifest_path, "w", encoding="utf-8") as f:
+    with open(manifest_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     print(text, end="")
     print("\n" + words.say(lang, "signed_as", name, email))
@@ -342,4 +339,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    words.utf8_output()
     sys.exit(main())

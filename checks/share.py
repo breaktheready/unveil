@@ -10,6 +10,7 @@ left to the person. This script never talks to any site itself.
         --text-file draft.txt [--copy] [--open]
 """
 import argparse
+import codecs
 import json
 import shutil
 import subprocess
@@ -95,12 +96,32 @@ def build_link(site, title="", url="", text="", subreddit=""):
     return page + ("?" + urlencode(params) if params else "")
 
 
+# (command, how it wants the text). Mac, Linux (Wayland, then X11), then Windows.
+# Windows' clip reads the old code page unless the text starts with a UTF-16 mark,
+# so Korean and emoji go in as UTF-16. clip.exe also works from inside WSL.
+CLIPBOARD = [
+    (["pbcopy"], "utf-8"),
+    (["wl-copy"], "utf-8"),
+    (["xclip", "-selection", "clipboard"], "utf-8"),
+    (["clip"], "utf-16"),
+    (["clip.exe"], "utf-16"),
+]
+
+
+def clipboard_bytes(text, how):
+    if how == "utf-16":
+        return codecs.BOM_UTF16_LE + text.encode("utf-16-le")
+    return text.encode("utf-8")
+
+
 def copy_to_clipboard(text):
     """True if the text is on the clipboard."""
-    for cmd in (["pbcopy"], ["wl-copy"], ["xclip", "-selection", "clipboard"]):
-        if shutil.which(cmd[0]):
+    for cmd, how in CLIPBOARD:
+        exe = shutil.which(cmd[0])
+        if exe:
             try:
-                subprocess.run(cmd, input=text.encode("utf-8"), check=True)
+                subprocess.run([exe] + cmd[1:], input=clipboard_bytes(text, how), check=True,
+                               capture_output=True)
                 return True
             except (OSError, subprocess.CalledProcessError):
                 continue
@@ -163,4 +184,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    words.utf8_output()
     sys.exit(main())

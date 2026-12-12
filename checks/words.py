@@ -1,10 +1,12 @@
 """What the scripts say to people, in English and Korean.
 
 Pick the language with --lang (en or ko), or UNVEIL_LANG. With neither, a
-Korean system language (LANG=ko_KR...) picks Korean; anything else is English.
+Korean system language (LANG=ko_KR..., or Korean Windows) picks Korean;
+anything else is English.
 For other languages the AI translates the English output, as the guides say.
 """
 import os
+import sys
 import unicodedata
 
 LANGS = ("en", "ko")
@@ -19,7 +21,35 @@ def pick(lang=None):
         value = os.environ.get(var)
         if value:
             return "ko" if value.lower().startswith("ko") else "en"
+    if sys.platform == "win32" and windows_language() == KOREAN_LANGID:
+        return "ko"
     return "en"
+
+
+KOREAN_LANGID = 0x12  # the "primary language" part of a Windows language id
+
+
+def windows_language():
+    """The primary language of Windows' display language, or None. Windows has no LANG."""
+    try:
+        import ctypes
+        return ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF
+    except (ImportError, AttributeError, OSError):
+        return None
+
+
+def utf8_output():
+    """Print in UTF-8 even where the system default can't spell Korean or a "✓".
+
+    On Windows, output that goes to an AI tool rather than a window uses the old
+    code page (cp1252 or cp949), so Korean text could crash or turn into "?".
+    """
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except (ValueError, OSError):
+                pass
 
 
 def say(lang, key, *args):
@@ -35,11 +65,28 @@ def what(lang, desc):
 
 
 def home(path):
-    """Show a path with ~ for the home folder, so a username doesn't scroll by on screen."""
-    h = os.path.expanduser("~").rstrip("/")
-    if h and h != "/" and (path == h or path.startswith(h + "/")):
-        return "~" + path[len(h):]
+    """Show a path with ~ for the home folder, so a username doesn't scroll by on screen.
+
+    On Windows the rest of the path is shown with / (~/projects/app), which
+    PowerShell, Git Bash and Python all understand.
+    """
+    h = os.path.expanduser("~").rstrip("/\\")
+    if not h or h in ("/", "~"):
+        return path
+    same = os.path.normcase  # Windows: C:\Users\Mina and c:/users/mina are the same folder
+    if same(path) == same(h) or same(path).startswith(same(h + os.sep)):
+        rest = path[len(h):]
+        return "~" + (rest.replace(os.sep, "/") if os.sep != "/" else rest)
     return path
+
+
+def line_ending(path):
+    """The line ending a text file already uses: "\\r\\n" (common on Windows) or "\\n"."""
+    try:
+        with open(path, "rb") as f:
+            return "\r\n" if b"\r\n" in f.read(65536) else "\n"
+    except OSError:
+        return "\n"
 
 
 def pad(text, width):
