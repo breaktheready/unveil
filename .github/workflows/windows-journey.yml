@@ -50,6 +50,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Korean through an old code page
+        if: ${{ !cancelled() }}
         shell: pwsh
         working-directory: src
         run: |
@@ -62,7 +63,22 @@ jobs:
           if ($text -notmatch "[\uAC00-\uD7A3]") { "No Korean letters came through"; exit 1 }
           py -3 -c "import sys; sys.path.insert(0, 'checks'); import words; print('Windows display language id:', hex(words.windows_language() or 0), '-> pick():', words.pick())"
 
+      - name: clip.exe with and without a byte-order mark (for WSL)
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          # Inside WSL the kit can only reach the clipboard through clip.exe.
+          # This shows which bytes clip.exe turns back into the exact text.
+          foreach ($mark in @("with", "without")) {
+            py -3 -c "import codecs,sys; t='Receipt Buddy: \uc601\uc218\uc99d \u2713'; b=t.encode('utf-16-le'); open(sys.argv[2],'wb').write((codecs.BOM_UTF16_LE + b) if sys.argv[1]=='with' else b)" $mark "$env:RUNNER_TEMP\clip-$mark.bin"
+            cmd /c "clip < `"$env:RUNNER_TEMP\clip-$mark.bin`""
+            $got = [string](Get-Clipboard -Raw)
+            $codes = ($got.ToCharArray() | Select-Object -First 3 | ForEach-Object { "U+{0:X4}" -f [int]$_ }) -join " "
+            "$mark mark: first characters $codes, whole text: $got"
+          }
+
       - name: Git Bash with ~ paths
+        if: ${{ !cancelled() }}
         shell: bash
         working-directory: src
         run: |
@@ -71,6 +87,7 @@ jobs:
           py -3 checks/publish.py ~/bash-try ~/bash-copy --dry-run --author-name T --author-email t@example.com
 
       - name: record on the Windows desktop
+        if: ${{ !cancelled() }}
         shell: pwsh
         working-directory: src
         run: |

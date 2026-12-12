@@ -242,6 +242,25 @@ class PublishTest(unittest.TestCase):
         self.assertNotIn("git push", out)
         self.assertEqual(sh(self.out, "git", "remote").strip(), "")
 
+    def test_running_the_copy_is_not_a_change(self):
+        self.assertEqual(self.publish()[0], 0)
+        cache = os.path.join(self.out, "src", "__pycache__")
+        os.makedirs(cache, exist_ok=True)
+        with open(os.path.join(cache, "app.cpython-312.pyc"), "wb") as f:
+            f.write(b"\0")
+        with open(os.path.join(self.out, ".DS_Store"), "wb") as f:
+            f.write(b"\0")
+        code, out = run(self.out, "--push", "desktop", "--i-reviewed-the-file-list")
+        self.assertEqual(code, 0, out)
+
+    def test_changed_file_in_copy_still_stops_push(self):
+        self.assertEqual(self.publish()[0], 0)
+        with open(os.path.join(self.out, "new.txt"), "w") as f:
+            f.write("added after\n")
+        code, out = run(self.out, "--push", "desktop", "--i-reviewed-the-file-list")
+        self.assertEqual(code, 2)
+        self.assertIn("Make it again", out)
+
     def test_push_refuses_url_with_credentials(self):
         self.assertEqual(self.publish()[0], 0)
         secret = "hunter" + "2hunter2"

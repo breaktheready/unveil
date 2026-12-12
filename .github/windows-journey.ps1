@@ -189,10 +189,11 @@ $post = "Receipt Buddy: $hello (receipts to a monthly summary) - " + [char]0x271
 $null = Kit @(".unveil\checks\share.py", "--site", "hn", "--title", "Show HN: Receipt Buddy",
              "--url", "https://github.com/example/receipt-buddy", "--text-file", "$Work\post.txt", "--copy", "--lang", $Lang)
 Check ($code -eq 0) "share page link made (the browser isn't opened here)"
-$clip = (Get-Clipboard -Raw)
-if ($clip) { $clip = $clip.Trim() }
-Write-Host ("   clipboard now holds: " + $clip)
-Check ($clip -eq $post) "the post text, Korean included, is on the Windows clipboard exactly"
+$clip = [string](Get-Clipboard -Raw)
+$clip = $clip.TrimEnd([char[]]"`r`n")
+if (-not $Tour) { Write-Host ("   clipboard now holds: " + $clip) }
+Check ($clip.Length -eq 0 -or [int]$clip[0] -ne 0xFEFF) "no hidden mark at the start of the pasted text"
+Check ([string]::Equals($clip, $post, [StringComparison]::Ordinal)) "the post text, Korean included, is on the Windows clipboard exactly"
 Say "글은 클립보드에 들어가 있어요. 붙여 넣고, 올리기 버튼은 내가 직접 눌러요." `
     "The text is on the clipboard. Paste it, and press Post yourself."
 

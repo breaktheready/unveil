@@ -38,6 +38,28 @@ def quiet(fn, *argv):
     return code, out.getvalue()
 
 
+def read_windows_clipboard():
+    import ctypes
+    from ctypes import wintypes
+    kernel = ctypes.WinDLL("kernel32")
+    user = ctypes.WinDLL("user32")
+    user.OpenClipboard.argtypes = [wintypes.HWND]
+    user.GetClipboardData.restype = wintypes.HANDLE
+    kernel.GlobalLock.argtypes = [wintypes.HGLOBAL]
+    kernel.GlobalLock.restype = ctypes.c_void_p
+    kernel.GlobalUnlock.argtypes = [wintypes.HGLOBAL]
+    user.OpenClipboard(None)
+    try:
+        handle = user.GetClipboardData(13)
+        where = kernel.GlobalLock(handle)
+        try:
+            return ctypes.wstring_at(where)
+        finally:
+            kernel.GlobalUnlock(handle)
+    finally:
+        user.CloseClipboard()
+
+
 class WindowsTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
@@ -161,7 +183,8 @@ class WindowsTest(unittest.TestCase):
 
     def test_clipboard_falls_back_to_windows_clip(self):
         found = {"clip": r"C:\Windows\system32\clip.exe"}
-        with mock.patch.object(share.shutil, "which", side_effect=found.get), \
+        with mock.patch.object(share, "windows_clipboard", return_value=False), \
+                mock.patch.object(share.shutil, "which", side_effect=found.get), \
                 mock.patch.object(share.subprocess, "run") as run:
             self.assertTrue(share.copy_to_clipboard("안녕"))
         args, kwargs = run.call_args
@@ -169,8 +192,24 @@ class WindowsTest(unittest.TestCase):
         self.assertEqual(kwargs["input"], codecs.BOM_UTF16_LE + "안녕".encode("utf-16-le"))
 
     def test_no_clipboard_tool_says_so(self):
-        with mock.patch.object(share.shutil, "which", return_value=None):
+        with mock.patch.object(share, "windows_clipboard", return_value=False), \
+                mock.patch.object(share.shutil, "which", return_value=None):
             self.assertFalse(share.copy_to_clipboard("x"))
+
+    def test_windows_hands_text_over_without_clip(self):
+        with mock.patch.object(share.sys, "platform", "win32"), \
+                mock.patch.object(share, "windows_clipboard", return_value=True) as direct, \
+                mock.patch.object(share.subprocess, "run") as run:
+            self.assertTrue(share.copy_to_clipboard("안녕"))
+        direct.assert_called_once_with("안녕")
+        run.assert_not_called()
+
+    @unittest.skipUnless(sys.platform == "win32", "needs a real Windows clipboard")
+    def test_real_windows_clipboard_has_no_hidden_mark(self):
+        text = "Receipt Buddy: 영수증 정리 ✓\nline two"
+        if not share.windows_clipboard(text):
+            self.skipTest("no clipboard on this machine")
+        self.assertEqual(read_windows_clipboard(), text.replace("\n", "\r\n"))
 
     # ---- commands that would show private things, PowerShell and cmd ----
 

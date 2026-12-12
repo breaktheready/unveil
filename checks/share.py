@@ -15,6 +15,7 @@ import json
 import shutil
 import subprocess
 import sys
+import time
 import webbrowser
 import os
 
@@ -114,8 +115,61 @@ def clipboard_bytes(text, how):
     return text.encode("utf-8")
 
 
+def windows_clipboard(text):
+    """Put text on the Windows clipboard through Windows itself, no helper program.
+
+    clip.exe keeps a byte-order mark at the start, which then pastes as an
+    invisible character, so on Windows we hand the text over directly.
+    """
+    import ctypes
+    from ctypes import wintypes
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    user = ctypes.WinDLL("user32", use_last_error=True)
+    kernel.GlobalAlloc.argtypes = [wintypes.UINT, ctypes.c_size_t]
+    kernel.GlobalAlloc.restype = wintypes.HGLOBAL
+    kernel.GlobalLock.argtypes = [wintypes.HGLOBAL]
+    kernel.GlobalLock.restype = ctypes.c_void_p
+    kernel.GlobalUnlock.argtypes = [wintypes.HGLOBAL]
+    kernel.GlobalFree.argtypes = [wintypes.HGLOBAL]
+    kernel.GlobalFree.restype = wintypes.HGLOBAL
+    user.OpenClipboard.argtypes = [wintypes.HWND]
+    user.SetClipboardData.argtypes = [wintypes.UINT, wintypes.HANDLE]
+    user.SetClipboardData.restype = wintypes.HANDLE
+    data = (text.replace("\r\n", "\n").replace("\n", "\r\n") + "\0").encode("utf-16-le")
+    handle = kernel.GlobalAlloc(0x0002, len(data))  # GMEM_MOVEABLE
+    if not handle:
+        return False
+    where = kernel.GlobalLock(handle)
+    if not where:
+        kernel.GlobalFree(handle)
+        return False
+    ctypes.memmove(where, data, len(data))
+    kernel.GlobalUnlock(handle)
+    for _ in range(10):  # another program may be holding the clipboard for a moment
+        if user.OpenClipboard(None):
+            break
+        time.sleep(0.05)
+    else:
+        kernel.GlobalFree(handle)
+        return False
+    try:
+        user.EmptyClipboard()
+        if not user.SetClipboardData(13, handle):  # CF_UNICODETEXT
+            kernel.GlobalFree(handle)
+            return False
+        return True  # Windows owns the memory now
+    finally:
+        user.CloseClipboard()
+
+
 def copy_to_clipboard(text):
     """True if the text is on the clipboard."""
+    if sys.platform == "win32":
+        try:
+            if windows_clipboard(text):
+                return True
+        except (OSError, AttributeError, ValueError):
+            pass
     for cmd, how in CLIPBOARD:
         exe = shutil.which(cmd[0])
         if exe:

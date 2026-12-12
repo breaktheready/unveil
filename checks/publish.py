@@ -185,6 +185,21 @@ def make_commit(output, files, name, email, message):
     if tracked != set(files):
         raise RuntimeError("the commit doesn't match the file list (%d vs %d files)"
                            % (len(tracked), len(files)))
+    ignore_run_leftovers(output)
+
+
+# Files a computer leaves behind when you open or run the copy to look around.
+# They go in the copy's own .git/info/exclude, which is never published, so
+# trying the app before pushing doesn't count as changing the copy.
+RUN_LEFTOVERS = ["__pycache__/", "*.pyc", ".DS_Store", "Thumbs.db", "desktop.ini"]
+
+
+def ignore_run_leftovers(output):
+    info = os.path.join(output, ".git", "info")
+    os.makedirs(info, exist_ok=True)
+    with open(os.path.join(info, "exclude"), "a", encoding="utf-8", newline="\n") as f:
+        f.write("# Left behind by running or opening the copy; never published.\n")
+        f.write("\n".join(RUN_LEFTOVERS) + "\n")
 
 
 def commit_count(path):
