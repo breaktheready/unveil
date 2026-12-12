@@ -9,8 +9,8 @@ Output docs/demo/demo.gif
 Output docs/demo/demo.mp4
 
 Set Shell "bash"
-Set FontSize 17
-Set Width 1440
+Set FontSize 16
+Set Width 1600
 Set Height 760
 Set Padding 32
 Set Theme "Catppuccin Mocha"
