@@ -19,6 +19,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -196,6 +197,20 @@ def inside(child, parent):
     return child == parent or child.startswith(parent.rstrip(os.sep) + os.sep)
 
 
+def remove_tree(path):
+    """Delete a folder. On Windows, git marks its own files read-only, so lift that first."""
+    def retry(func, p, _exc):
+        try:
+            os.chmod(p, stat.S_IWRITE)
+            func(p)
+        except OSError:
+            pass
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(path, onexc=retry)
+    else:
+        shutil.rmtree(path, onerror=retry)
+
+
 def is_git_top(path):
     """True if path is the top folder of its own git project (not a folder inside another one)."""
     top = git(path, "rev-parse", "--show-toplevel")
@@ -330,7 +345,7 @@ def main(argv=None):
     lang = words.pick(args.lang)
     deny = read_patterns(args.deny) if args.deny else []
 
-    root = os.path.abspath(args.path)
+    root = os.path.abspath(os.path.expanduser(args.path))
     if not os.path.isdir(root):
         print("not a directory: %s" % args.path, file=sys.stderr)
         return 2

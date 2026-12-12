@@ -1,6 +1,5 @@
 """Tests for checks/show.py: the optional short video step."""
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -9,6 +8,7 @@ from contextlib import redirect_stdout, redirect_stderr
 from io import StringIO
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "checks"))
+import scan  # noqa: E402
 import show  # noqa: E402
 
 os.environ["UNVEIL_LANG"] = "en"
@@ -40,7 +40,7 @@ class ShowTest(unittest.TestCase):
         self.write("src/app.py", 'import os\nKEY = os.environ["OPENAI_API_KEY"]\nprint("hi")\n')
 
     def tearDown(self):
-        shutil.rmtree(self.tmp)
+        scan.remove_tree(self.tmp)
 
     def write(self, rel, text, root=None):
         path = os.path.join(root or self.copy, rel)

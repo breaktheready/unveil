@@ -161,7 +161,7 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true", help="print machine-readable JSON")
     ap.add_argument("--lang", help="en or ko (default: UNVEIL_LANG, then the system language)")
     args = ap.parse_args(argv)
-    copy = os.path.abspath(args.copy)
+    copy = os.path.abspath(os.path.expanduser(args.copy))
     if not os.path.isdir(copy):
         print("I couldn't find that folder: %s" % args.copy, file=sys.stderr)
         return 2

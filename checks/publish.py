@@ -207,7 +207,7 @@ def do_push(args):
     url = args.push
     if CRED_URL.match(url):
         return stop(lang, "stop_cred_url")
-    output = os.path.abspath(args.paths[0])
+    output = os.path.abspath(os.path.expanduser(args.paths[0]))
     if not scan.is_git_repo(output) or not scan.is_git_top(output):
         return stop(lang, "stop_not_copy", words.home(output))
     n = commit_count(output)
@@ -238,8 +238,8 @@ def do_publish(args):
     if len(args.paths) != 2:
         print(words.say(lang, "stop_usage"), file=sys.stderr)
         return 2
-    source = os.path.abspath(args.paths[0])
-    output = os.path.abspath(args.paths[1])
+    source = os.path.abspath(os.path.expanduser(args.paths[0]))
+    output = os.path.abspath(os.path.expanduser(args.paths[1]))
     if not os.path.isdir(source):
         print(words.say(lang, "stop_no_folder", args.paths[0]), file=sys.stderr)
         return 2
@@ -299,7 +299,7 @@ def do_publish(args):
     except (OSError, RuntimeError) as e:
         print(words.say(lang, "stop_broke", e), file=sys.stderr)
         if created:
-            shutil.rmtree(output, ignore_errors=True)
+            scan.remove_tree(output)
         return 2
 
     with open(manifest_path, "w", encoding="utf-8", newline="\n") as f:

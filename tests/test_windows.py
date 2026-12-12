@@ -5,9 +5,7 @@ backslash paths, git saying C:/ where Python says C:\\, Korean text through
 an old code page, and files with Windows line endings.
 """
 import codecs
-import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -45,7 +43,7 @@ class WindowsTest(unittest.TestCase):
         self.tmp = tempfile.mkdtemp()
 
     def tearDown(self):
-        shutil.rmtree(self.tmp, ignore_errors=True)
+        scan.remove_tree(self.tmp)
 
     def write(self, rel, data, root=None):
         path = os.path.join(root or self.tmp, *rel.split("/"))
@@ -94,6 +92,16 @@ class WindowsTest(unittest.TestCase):
         os.makedirs(os.path.join(self.tmp, "inner"))
         self.assertTrue(scan.is_git_top(self.tmp))
         self.assertFalse(scan.is_git_top(os.path.join(self.tmp, "inner")))
+
+    def test_a_half_made_copy_can_be_removed(self):
+        # git's own files are read-only on Windows; a failed copy must still go away completely.
+        copy = os.path.join(self.tmp, "copy")
+        self.write("a.txt", "a\n", root=copy)
+        git(copy, "init", "-q", "--template=")
+        git(copy, "add", "-A")
+        git(copy, "commit", "-q", "-m", "first")
+        scan.remove_tree(copy)
+        self.assertFalse(os.path.exists(copy))
 
     def test_files_outside_git_use_forward_slashes(self):
         self.write("src/deep/config.py", "x = 1\n")
