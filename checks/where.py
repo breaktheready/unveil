@@ -169,7 +169,7 @@ def render(state, lang="en"):
             mark, tone = "-", ("dim",)
         label = words.pad(say("where_step_" + step), 14)
         shown = paint(detail, "dim") if mark == "-" else detail
-        lines.append(("  %s %s %s" % (paint(mark, *tone), paint(label, *(tone if mark != "✓" else ())),
+        lines.append(("  %s %s %s" % (paint(mark, *tone), paint(label, *(tone[:1] if mark != "✓" else ())),
                                       shown)).rstrip())
     lines.append("")
     lines.append(say("where_next_" + state["next"] + ("_stale" if state["next"] == "copy"

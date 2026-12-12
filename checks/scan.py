@@ -414,8 +414,7 @@ def report(findings, history=True, closing=None, lang="en", deny=()):
             if lang == "ko":
                 shown = re.sub(r"…\((\d+) chars\)$", "…(\\1자)", shown)
             quiet = tone == ("dim",)
-            row = "  %s %s %s%s" % (words.pad(name, 32), words.pad(loc, 28) if quiet else
-                                      paint(words.pad(loc, 28), "cyan"), shown, old)
+            row = "  %s %s %s%s" % (words.pad(name, 32), words.pad(loc, 28), shown, old)
             lines.append((paint(row, "dim") if quiet else row) + "  " + paint("[%s]" % f["rule"], "dim"))
         lines.append("")
 
@@ -429,14 +428,14 @@ def report(findings, history=True, closing=None, lang="en", deny=()):
             head += say("count_behind", len(behind))
         lines.append(paint(head, "bold"))
         lines.append("")
-        block(say("urgent"), urgent, ("yellow",))
+        block(say("urgent"), urgent, ("underline",))
         block(say("check"), check, ())
     block(say("behind"), behind, ("dim",))
     if behind:
         if any(f["where"] != "files" for f in behind):
-            lines.append(paint(say("behind_old"), "dim"))
+            lines.append(say("behind_old"))
         if any(f["where"] == "files" for f in behind):
-            lines.append(paint(say("behind_files"), "dim"))
+            lines.append(say("behind_files"))
         if any(is_urgent(f) for f in behind):
             lines.append(say("behind_real"))
         lines.append("")

@@ -71,7 +71,7 @@ def utf8_output():
 # runs the scripts, output goes to a pipe, not a terminal, so it stays plain
 # text with no escape codes for the AI to paste into a chat.
 COLOR = False
-STYLES = {"bold": "1", "dim": "2", "green": "32", "yellow": "33", "cyan": "36"}
+STYLES = {"bold": "1", "dim": "2", "green": "32", "yellow": "33", "cyan": "36", "underline": "4"}
 
 
 def wants_color(stream=None):

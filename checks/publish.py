@@ -297,7 +297,7 @@ def do_publish(args):
     # gitleaks isn't used here: it can't be pointed at an explicit file list.
     findings = scan.scan_paths(source, included, scan.load_ignore(source))
     if findings:
-        print(words.paint(words.say(lang, "pause"), "bold", "yellow"))
+        print(words.paint(words.say(lang, "pause"), "bold"))
         print(scan.report(findings, history=False, closing=words.say(lang, "pause_close"), lang=lang), end="")
         return 1
 

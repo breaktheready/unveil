@@ -205,7 +205,7 @@ def render(site, link, copied, has_text, lang="en", opened=True, title=""):
     paint = words.paint
     lines = [paint(say("share_head", info["name"]), "bold"), ""]
     lines += ["  %s %s" % (paint("%d." % i, "dim"), s_) for i, s_ in enumerate(steps, 1)]
-    lines += ["", "  %s" % paint(link, "cyan"), ""]
+    lines += ["", "  %s" % paint(link, "underline"), ""]
     if site == "hn" and len(title) > HN_TITLE_MAX:
         lines += [say("share_title_long", len(title), HN_TITLE_MAX), ""]
     lines.append(paint(say("share_nothing"), "green"))

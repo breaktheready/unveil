@@ -184,10 +184,10 @@ def render(card, lang="en"):
     lines = [paint(say("card_head"), "bold"), ""]
     lines.append("  " + paint(rule, "dim"))
     lines.append("  " + paint(title, "bold"))
-    lines.append("  " + (paint(line, "yellow") if not card["line"] else line))
+    lines.append("  " + (paint(line, "bold") if not card["line"] else line))
     lines.append("")
     lines.append("  " + (facts if lic else facts.replace(say("card_no_license"),
-                                                         paint(say("card_no_license"), "yellow"))))
+                                                         paint(say("card_no_license"), "bold"))))
     lines.append("  " + paint(rule, "dim"))
     if card["left_behind"]:
         shown = card["left_behind"][:5]

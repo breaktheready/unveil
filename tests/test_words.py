@@ -101,6 +101,20 @@ class ColorTest(unittest.TestCase):
         words.COLOR = True
         self.assertEqual(ESC.sub("", scan.report(findings)), plain)
 
+    def test_words_that_matter_are_never_in_yellow_or_cyan(self):
+        # Yellow and cyan fade to about 3:1 on white terminals (macOS Terminal's default).
+        # Anything a person has to read stays in their own text color: bold or underline instead.
+        findings = [{"rule": "openai-key", "what": "OpenAI API key", "path": "src/config.py", "line": 2,
+                     "where": "files", "match": "sk-p…(44 chars)", "stays_behind": False}]
+        words.COLOR = True
+        out = scan.report(findings) + card.render(
+            {"title": "", "has_title": False, "line": "", "files": 1, "license": None,
+             "left_behind": [], "versions": 1})
+        self.assertNotIn("\033[33m", out)
+        self.assertNotIn("\033[36m", out)
+        self.assertNotIn(";33m", out)
+        self.assertNotIn(";36m", out)
+
 
 class CardShapeTest(unittest.TestCase):
     def test_lines_frame_what_goes_out_and_never_get_too_wide(self):
