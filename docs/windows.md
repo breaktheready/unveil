@@ -7,8 +7,9 @@ here the same way it does on a Mac: you paste one sentence into your AI
 tool, and it walks you through the rest. You don't need WSL, and you don't
 need to learn the terminal.
 
-Every step below was run on a real Windows computer in GitHub's cloud,
-with fake keys, every time a change to the kit is proposed.
+Every step below runs on a real Windows computer in GitHub's cloud, with
+fake keys, each time a change to the kit is proposed. The one thing it
+can't watch there is the posting page opening in your browser.
 
 ## What it looks like
 
@@ -76,7 +77,13 @@ Add `--lang ko` for Korean. If Windows or its region is set to Korean, it picks 
 - The short terminal video in the optional show step uses a recorder made
   for Mac and Linux. On Windows, record the screen yourself instead: the
   Snipping Tool can (**Windows-Shift-R** on recent versions).
-- These checks ran on a Windows server in the cloud, not a home PC.
-  Winget's questions on a brand-new computer, and Korean Windows set up from
-  scratch, haven't been tried by a person yet. If something feels off, please
+- These checks run on Windows servers in the cloud, not a home PC. They
+  cover a computer with no git or Python yet (installed with winget) and one
+  with its region set to Korean. Three things haven't been tried by a person:
+  the Windows window that asks "Do you want to allow this app to make
+  changes?" during an install, the terms winget asks you to accept the very
+  first time on a new PC, and Windows installed in Korean from the start (the
+  cloud server can switch its region, but not its display language). If
+  something feels off, please
   [tell us](https://github.com/breaktheready/unveil/issues).
+- WSL should work too, but no one has tried it yet.

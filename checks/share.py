@@ -97,8 +97,9 @@ def build_link(site, title="", url="", text="", subreddit=""):
 
 
 # (command, how it wants the text). Mac, Linux (Wayland, then X11), then Windows.
-# Windows' clip reads the old code page unless the text starts with a UTF-16 mark,
-# so Korean and emoji go in as UTF-16. clip.exe also works from inside WSL.
+# On Windows itself we skip these and use windows_clipboard() below. clip is the
+# fallback: it gets UTF-16 so Korean and emoji survive. clip.exe also works from
+# inside WSL.
 CLIPBOARD = [
     (["pbcopy"], "utf-8"),
     (["wl-copy"], "utf-8"),
@@ -175,10 +176,12 @@ def copy_to_clipboard(text):
         exe = shutil.which(cmd[0])
         if exe:
             try:
+                # xclip and wl-copy stay behind to hold the text. Not reading their
+                # output means we don't wait for them to go.
                 subprocess.run([exe] + cmd[1:], input=clipboard_bytes(text, how), check=True,
-                               capture_output=True)
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
                 return True
-            except (OSError, subprocess.CalledProcessError):
+            except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
                 continue
     return False
 

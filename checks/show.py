@@ -50,15 +50,19 @@ PICTURE_EXT = (".gif", ".png", ".jpg", ".jpeg", ".webp")
 MAX_MEDIA_BYTES = 50 * 1024 * 1024
 
 # Commands that would put private things on screen. (id, what it does, regex)
+# PowerShell and cmd don't care about upper or lower case, so their parts are (?i:...).
 RISKY_COMMANDS = [
     ("shows-env-file", "shows a .env file",
-     r"\b(cat|less|more|head|tail|bat|open|code|nano|vim?|type|Get-Content|gc|notepad)\b[^|;&]*\.env\b"),
+     r"\b(cat|less|more|head|tail|bat|open|code|nano|vim?|(?i:type|Get-Content|gc|notepad))\b"
+     r"[^|;&]*\.env\b"),
     ("prints-settings", "prints all your settings, keys included",
      r"(^|[;&|]\s*)(printenv|env|export|set|declare\s+-x)\s*($|[;&|])"
-     r"|\b(Get-ChildItem|gci|dir|ls)\s+env:"),  # PowerShell
+     r"|(?i:\b(Get-ChildItem|gci|dir|ls)\s+(-(Path|LiteralPath)\s+)?env:)"),  # PowerShell
     ("echoes-secret", "prints a secret value",
-     r"\b(echo|Write-Host|Write-Output)\b[^|;&]*(\$(env:)?\{?\w*|%\w*)(KEY|TOKEN|SECRET|PASS)\w*"),
-    ("ssh-folder", "opens your SSH folder", r"(~|\$HOME|\$env:USERPROFILE|%USERPROFILE%)[\\/]\.ssh"),
+     r"\b(echo|(?i:Write-Host|Write-Output))\b[^|;&]*(\$((?i:env):)?\{?\w*|%\w*)"
+     r"(KEY|TOKEN|SECRET|PASS)\w*"),
+    ("ssh-folder", "opens your SSH folder",
+     r"(~|\$HOME|\$(?i:env:USERPROFILE)|(?i:%USERPROFILE%))[\\/]\.ssh"),
     ("shell-history", "shows your command history", r"(^|[;&|]\s*)history\b"),
     ("git-log", "can show names and email addresses", r"\bgit\s+(log|show|blame|shortlog)\b"),
 ]
@@ -405,7 +409,12 @@ def do_add(args, lang):
     name = git(copy, "log", "-1", "--format=%an").stdout.strip()
     email = git(copy, "log", "-1", "--format=%ae").stdout.strip()
     env = dict(os.environ, GIT_COMMITTER_NAME=name, GIT_COMMITTER_EMAIL=email)
-    steps = [["add", "-A", "--force"],
+    # Stage only what this step made. --force lets docs/demo/ in even if the
+    # project ignores it; leftovers from running the app stay out.
+    paths = list(rels)
+    if readme:
+        paths.append(os.path.relpath(readme, copy).replace(os.sep, "/"))
+    steps = [["add", "--force", "--"] + paths,
              ["-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false",
               "commit", "-q", "--no-verify", "--amend", "--no-edit"]]
     for step in steps:

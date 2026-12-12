@@ -206,7 +206,8 @@ in [`guides/`](guides/), and the places to share are in
 - **Record the terminal video on Windows.** The optional short video of a
   command line tool uses a Mac and Linux recorder. On Windows you record the
   screen yourself instead (the Snipping Tool can). Everything else runs on
-  Windows, in PowerShell, Git Bash or WSL. The whole journey runs on a
+  Windows, in PowerShell or Git Bash. WSL should work too, but no one has
+  tried it yet. The whole journey runs on a
   Windows server in GitHub's cloud with every proposed change, but no one has
   tried it on a home PC yet. If something feels off there, please tell us.
 

@@ -159,13 +159,13 @@ Check ($code -eq 0 -and (Test-Path "unveil-practice\LICENSE")) "LICENSE written"
 # ---------------------------------------------------------------- clean copy
 Title "Look before copying (publish.py --dry-run)" "사본에 들어갈 파일 미리 보기" "Nothing is written yet. You read the list first."
 $dry = Kit @(".unveil\checks\publish.py", "unveil-practice", "receipt-buddy", "--dry-run",
-            "--author-name", "Mina Park", "--author-email", "mina@users.noreply.github.com", "--lang", $Lang)
+            "--author-name", "Mina Park", "--author-email", "mina@example.com", "--lang", $Lang)
 Check ($code -eq 0) "dry run ok"
 Check (-not (Test-Path "receipt-buddy")) "dry run wrote nothing"
 
 Title "Make the clean copy (publish.py)" "깨끗한 사본 만들기" "A new folder with one fresh version and no old history. Your project stays as it is."
 $null = Kit @(".unveil\checks\publish.py", "unveil-practice", "receipt-buddy",
-             "--author-name", "Mina Park", "--author-email", "mina@users.noreply.github.com", "--lang", $Lang)
+             "--author-name", "Mina Park", "--author-email", "mina@example.com", "--lang", $Lang)
 Check ($code -eq 0) "clean copy made"
 Check (-not (Test-Path "receipt-buddy\.env")) ".env stayed behind"
 Check (-not (Test-Path "receipt-buddy\aws.txt")) "the old backup key file isn't in the copy"

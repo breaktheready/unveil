@@ -70,8 +70,26 @@ jobs:
         run: |
           ./.github/ai-paste.ps1 -Ref $env:REF -Budget ([double]$env:BUDGET) -Model $env:MODEL
 
-      - name: keep the conversation
+      - name: make sure the key isn't in what we keep
         if: ${{ always() && steps.key.outputs.run == 'yes' }}
+        shell: pwsh
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          # The AI tool could print its own settings. If the key shows up in the
+          # saved conversation, throw the files away instead of keeping them.
+          $key = $env:ANTHROPIC_API_KEY
+          $bad = @(Get-ChildItem out -Recurse -File -ErrorAction SilentlyContinue |
+                   Where-Object { [IO.File]::ReadAllText($_.FullName).Contains($key) })
+          if ($bad.Count) {
+            Remove-Item out -Recurse -Force
+            "::error::The key appeared in $($bad.Count) saved file(s), so they were deleted and not kept."
+            exit 1
+          }
+          "The key isn't in any saved file."
+
+      - name: keep the conversation
+        if: ${{ always() && steps.key.outputs.run == 'yes' && hashFiles('out/**') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: ai-paste

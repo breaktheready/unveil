@@ -17,12 +17,14 @@ def pick(lang=None):
         if value:
             value = value.strip().lower()[:2]
             return value if value in LANGS else "en"
+    # On Windows, ask Windows first: Git Bash sets LANG to English by itself,
+    # even on a Korean computer. --lang or UNVEIL_LANG still win.
+    if sys.platform == "win32" and KOREAN_LANGID in (windows_language(), windows_region_language()):
+        return "ko"
     for var in ("LC_ALL", "LC_MESSAGES", "LANG"):
         value = os.environ.get(var)
         if value:
             return "ko" if value.lower().startswith("ko") else "en"
-    if sys.platform == "win32" and KOREAN_LANGID in (windows_language(), windows_region_language()):
-        return "ko"
     return "en"
 
 
@@ -94,12 +96,14 @@ def home(path):
 
 
 def line_ending(path):
-    """The line ending a text file already uses: "\\r\\n" (common on Windows) or "\\n"."""
+    """The line ending most lines of a text file use: "\\r\\n" (common on Windows) or "\\n"."""
     try:
         with open(path, "rb") as f:
-            return "\r\n" if b"\r\n" in f.read(65536) else "\n"
+            head = f.read(65536)
     except OSError:
         return "\n"
+    crlf = head.count(b"\r\n")
+    return "\r\n" if crlf and crlf * 2 >= head.count(b"\n") else "\n"
 
 
 def pad(text, width):

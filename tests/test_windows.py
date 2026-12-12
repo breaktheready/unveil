@@ -87,6 +87,25 @@ class WindowsTest(unittest.TestCase):
                     mock.patch.object(words, "windows_region_language", return_value=region):
                 self.assertEqual(words.pick(), want, (display, region))
 
+    def test_git_bash_english_lang_still_gets_korean(self):
+        # Git Bash sets LANG=en_US.UTF-8 by itself, even on a Korean computer.
+        env = {k: v for k, v in os.environ.items() if k not in ("UNVEIL_LANG", "LC_ALL", "LC_MESSAGES")}
+        env["LANG"] = "en_US.UTF-8"
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(sys, "platform", "win32"), \
+                mock.patch.object(words, "windows_language", return_value=0x09), \
+                mock.patch.object(words, "windows_region_language", return_value=words.KOREAN_LANGID):
+            self.assertEqual(words.pick(), "ko")
+            self.assertEqual(words.pick("en"), "en")
+
+    def test_line_ending_follows_most_lines(self):
+        mixed = os.path.join(self.tmp, "mixed.md")
+        with open(mixed, "wb") as f:
+            f.write(b"# Title\r\n\nline\nline\nline\n")
+        self.assertEqual(words.line_ending(mixed), "\n")
+        with open(mixed, "wb") as f:
+            f.write(b"# Title\r\nline\r\nlast\n")
+        self.assertEqual(words.line_ending(mixed), "\r\n")
+
     def test_korean_output_survives_an_old_code_page(self):
         # On Windows, output read by an AI tool goes through cp1252 or cp949 unless we say UTF-8.
         env = dict(os.environ, PYTHONIOENCODING="cp1252")
@@ -221,6 +240,11 @@ class WindowsTest(unittest.TestCase):
             "type .env": "shows-env-file",
             "Get-ChildItem env:": "prints-settings",
             "gci env:": "prints-settings",
+            "Get-ChildItem Env:": "prints-settings",
+            "get-childitem -Path Env:": "prints-settings",
+            "Write-Host $Env:OPENAI_API_KEY": "echoes-secret",
+            "get-content .env": "shows-env-file",
+            "GC .env": "shows-env-file",
             "Write-Host $env:OPENAI_API_KEY": "echoes-secret",
             "echo %GITHUB_TOKEN%": "echoes-secret",
             "dir $env:USERPROFILE\\.ssh": "ssh-folder",

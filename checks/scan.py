@@ -200,10 +200,13 @@ def inside(child, parent):
 def remove_tree(path):
     """Delete a folder. On Windows, git marks its own files read-only, so lift that first."""
     def retry(func, p, _exc):
+        # Only a failed delete is worth a second try; anything else is left as is.
+        if func not in (os.unlink, os.remove, os.rmdir):
+            return
         try:
-            os.chmod(p, stat.S_IWRITE)
+            os.chmod(p, os.stat(p).st_mode | stat.S_IWRITE)
             func(p)
-        except OSError:
+        except Exception:
             pass
     if sys.version_info >= (3, 12):
         shutil.rmtree(path, onexc=retry)
