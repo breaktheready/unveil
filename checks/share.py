@@ -36,10 +36,10 @@ SITES = {
     "reddit": {
         "name": "Reddit",
         "page": None,  # depends on the subreddit
-        "params": lambda t, u, x, sub: ({"title": t, "selftext": "true", "text": x} if x
+        "params": lambda t, u, x, sub: ({"title": t, "selftext": "true", "text": with_link(x, u)} if x
                                          else {"title": t, "url": u}),
-        "filled": "title, and the text if Reddit keeps it",
-        "filled_ko": "제목(Reddit이 받아 주면 본문도)",
+        "filled": "title and, usually, the text",
+        "filled_ko": "제목과 (대개는) 본문",
         "text_goes": "If the text box is empty, paste it there.",
         "text_goes_ko": "본문 칸이 비어 있으면 거기 붙여 넣어 주세요.",
         "button": "Post",
@@ -75,6 +75,14 @@ SITES = {
 }
 
 
+HN_TITLE_MAX = 80
+
+
+def with_link(text, url):
+    """A text post must still carry the project's link."""
+    return text if (not url or url in text) else text.rstrip() + "\n\n" + url
+
+
 def build_link(site, title="", url="", text="", subreddit=""):
     info = SITES[site]
     page = info["page"]
@@ -99,11 +107,13 @@ def copy_to_clipboard(text):
     return False
 
 
-def render(site, link, copied, has_text, lang="en"):
+def render(site, link, copied, has_text, lang="en", opened=True, title=""):
     info = SITES[site]
     say = lambda key, *a: words.say(lang, key, *a)  # noqa: E731
     ko = lang == "ko"
-    steps = [say("share_sign_in")]
+    steps = [] if opened else [say("share_open")]
+    # Some sites (GeekNews) drop the ready-made draft on the way through sign-in.
+    steps.append(say("share_sign_in_again" if info["filled"] else "share_sign_in"))
     if info["filled"]:
         steps.append(say("share_filled", info["filled_ko"] if ko else info["filled"]))
     else:
@@ -114,7 +124,10 @@ def render(site, link, copied, has_text, lang="en"):
     steps.append(say("share_button", info["button"]))
     lines = [say("share_head", info["name"]), ""]
     lines += ["  %d. %s" % (i, s_) for i, s_ in enumerate(steps, 1)]
-    lines += ["", "  %s" % link, "", say("share_nothing")]
+    lines += ["", "  %s" % link, ""]
+    if site == "hn" and len(title) > HN_TITLE_MAX:
+        lines += [say("share_title_long", len(title), HN_TITLE_MAX), ""]
+    lines.append(say("share_nothing"))
     return "\n".join(lines) + "\n"
 
 
@@ -140,10 +153,12 @@ def main(argv=None):
     opened = webbrowser.open(link) if args.open else False
 
     if args.json:
-        print(json.dumps({"site": args.site, "link": link, "copied": copied, "opened": bool(opened)},
+        print(json.dumps({"site": args.site, "link": link, "copied": copied, "opened": bool(opened),
+                          "title_too_long": args.site == "hn" and len(args.title) > HN_TITLE_MAX},
                          ensure_ascii=False, indent=2))
     else:
-        print(render(args.site, link, copied, bool(text), words.pick(args.lang)), end="")
+        print(render(args.site, link, copied, bool(text), words.pick(args.lang), bool(opened), args.title),
+              end="")
     return 0
 
 

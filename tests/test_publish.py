@@ -117,8 +117,8 @@ class PublishTest(unittest.TestCase):
             self.assertNotIn(bad, got)
         self.assertIn(".env.example", got)
         self.assertIn(".gitignore", got)
-        self.assertIn("denylist: .env", out)
-        self.assertIn("6 tracked file(s) excluded", out)
+        self.assertIn(".env  -- always left out: environment file", out)
+        self.assertIn("6 files left out", out)
 
     def test_user_deny_and_allow_lists(self):
         deny = os.path.join(self.tmp.name, "deny.txt")
@@ -167,6 +167,19 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(set(os.listdir(self.tmp.name)), listing)
         self.assertEqual(snapshot(self.src), before)
 
+    def test_korean_list_and_home_shown_as_tilde(self):
+        old = os.environ.get("HOME")
+        os.environ["HOME"] = self.tmp.name
+        try:
+            code, out = self.publish("--dry-run", "--lang", "ko")
+        finally:
+            os.environ["HOME"] = old
+        self.assertEqual(code, 0, out)
+        self.assertIn("사본에 들어가는 파일", out)
+        self.assertIn("내 프로젝트: ~/src", out)
+        self.assertNotIn(self.tmp.name, out)
+        self.assertNotIn("Files", out)
+
     def test_manifest_outside_copy(self):
         code, out = self.publish()
         self.assertEqual(code, 0, out)
@@ -175,7 +188,7 @@ class PublishTest(unittest.TestCase):
         self.assertNotIn("PUBLISH_MANIFEST.txt", " ".join(os.listdir(self.out)))
         with open(manifest) as f:
             text = f.read()
-        self.assertIn("3 file(s)", text)
+        self.assertIn("3 files", text)
 
     def test_refuses_nonempty_output_and_output_inside_source(self):
         os.makedirs(self.out)
@@ -183,7 +196,7 @@ class PublishTest(unittest.TestCase):
             f.write("x")
         code, out = self.publish()
         self.assertEqual(code, 2)
-        self.assertIn("isn't an empty folder", out)
+        self.assertIn("already has things in it", out)
         code, out = run(self.src, os.path.join(self.src, "pub"), "--author-name", "a",
                         "--author-email", "a@example.com")
         self.assertEqual(code, 2)
@@ -198,7 +211,7 @@ class PublishTest(unittest.TestCase):
         code, out = self.publish()
         self.assertEqual(code, 0, out)
         self.assertNotIn("link.txt", self.published())
-        self.assertIn("symlink", out)
+        self.assertIn("shortcut (link), not followed", out)
 
     def test_push_without_review_flag_refuses(self):
         self.assertEqual(self.publish()[0], 0)
@@ -215,6 +228,15 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("git push -u origin main", out)
         self.assertIn("Nothing was pushed", out)
+        self.assertEqual(sh(self.out, "git", "remote").strip(), "")
+
+    def test_push_desktop_prints_desktop_steps(self):
+        self.assertEqual(self.publish()[0], 0)
+        code, out = run(self.out, "--push", "desktop", "--i-reviewed-the-file-list")
+        self.assertEqual(code, 0, out)
+        self.assertIn("GitHub Desktop", out)
+        self.assertIn("Publish repository", out)
+        self.assertNotIn("git push", out)
         self.assertEqual(sh(self.out, "git", "remote").strip(), "")
 
     def test_push_refuses_url_with_credentials(self):

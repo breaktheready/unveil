@@ -87,6 +87,13 @@ def license_name(copy):
     return None
 
 
+# Section headings in every language publish.py writes, old and new.
+HEAD_FILES = ("Files to publish:", "Files that go into the copy:", "사본에 들어가는 파일:")
+HEAD_LEFT = ("Excluded:", "Left out:", "빠지는 것:")
+HEAD_END = ("Summary:", "In short:", "정리하면:")
+NOTHING = ("(none)", "(nothing)", "(없음)")
+
+
 def read_manifest(path):
     """Files published and files left behind, from publish.py's manifest."""
     published, left = [], []
@@ -94,12 +101,12 @@ def read_manifest(path):
     with open(path, encoding="utf-8") as f:
         for raw in f:
             s = raw.rstrip("\n")
-            if s in ("Files to publish:", "Excluded:", "Summary:"):
-                section = s
+            if s in HEAD_FILES + HEAD_LEFT + HEAD_END:
+                section = "files" if s in HEAD_FILES else "left" if s in HEAD_LEFT else None
                 continue
-            if section == "Files to publish:" and s.strip():
+            if section == "files" and s.strip():
                 published.append(s.split(None, 2)[-1])
-            elif section == "Excluded:" and s.strip() and s.strip() != "(none)":
+            elif section == "left" and s.strip() and s.strip() not in NOTHING:
                 left.append(s.strip().split("  -- ")[0])
     return published, left
 

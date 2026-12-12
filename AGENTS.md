@@ -19,8 +19,9 @@ Read this before changing anything. Keep changes small.
   reference text. Must not contain commands to run.
 - `templates/` Files we copy into a user's public repo.
 - `tests/` `python3 -m unittest discover -s tests`
-- `docs/PRD.md` (working notes, left out of the public copy) What we're building and what "done" means. Update the
-  checkboxes when you finish something.
+- `docs/PRD.md` What we're building and what "done" means (working notes,
+  left out of the public copy). Update the checkboxes when you finish
+  something.
 
 ## Core principle: feel before features
 

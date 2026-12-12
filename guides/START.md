@@ -21,7 +21,7 @@ exciting moment. Keep it that way: calm, warm, never alarming.
 - After every step, say once that nothing has left their computer.
 - Ask before anything leaves their computer. The last step is always theirs.
 
-The journey has three scenes. Go one at a time and stop where a guide says
+The journey has four scenes. Go one at a time and stop where a guide says
 stop.
 
 1. **Bring Unveil in.** If there's no `.unveil` folder yet, follow

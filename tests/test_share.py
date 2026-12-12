@@ -26,7 +26,16 @@ class ShareLinkTest(unittest.TestCase):
     def test_reddit_text_post_goes_to_the_subreddit(self):
         link = share.build_link("reddit", "I made a thing", "https://github.com/a/b", "Hi all", "r/SideProject")
         self.assertTrue(link.startswith("https://www.reddit.com/r/SideProject/submit?"))
-        self.assertEqual(self.q(link)["text"], "Hi all")
+        # The project's link rides along in the text, so the post still points to it.
+        self.assertEqual(self.q(link)["text"], "Hi all\n\nhttps://github.com/a/b")
+        link = share.build_link("reddit", "t", "https://github.com/a/b", "See https://github.com/a/b", "SideProject")
+        self.assertEqual(self.q(link)["text"], "See https://github.com/a/b")
+
+    def test_long_hn_title_and_unopened_page(self):
+        title = "Show HN: " + "x" * 80
+        out = share.render("hn", "https://news.ycombinator.com/submitlink", False, False, opened=False, title=title)
+        self.assertIn("Open the page below.", out)
+        self.assertIn("allows 80", out)
 
     def test_sites_without_prefill_get_their_plain_page(self):
         self.assertEqual(share.build_link("producthunt", "x", "y"), "https://www.producthunt.com/posts/new")
@@ -45,6 +54,15 @@ class KoreanShareTest(unittest.TestCase):
         self.assertIn("GeekNews에 올릴 글이 준비됐어요.", out)
         self.assertIn("\"등록\" 버튼을 눌러 주세요", out)
         self.assertIn("아직 아무것도 올리지 않았어요.", out)
+
+
+
+class SignInTest(unittest.TestCase):
+    def test_prefilled_site_says_to_open_the_link_again_after_sign_in(self):
+        out = share.render("geeknews", "https://news.hada.io/write?url=x", False, False, "en")
+        self.assertIn("open the same link once more", out)
+        out = share.render("producthunt", "https://www.producthunt.com/posts/new", False, False, "en")
+        self.assertNotIn("open the same link once more", out)
 
 
 if __name__ == "__main__":

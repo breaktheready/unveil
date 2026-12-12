@@ -66,7 +66,7 @@ Unveil은 쓰던 AI 도구 옆에서 이 과정을 같이 걸어줘요. 평소�
 세상이 보게 될 모습이에요.
 
   Receipt Buddy
-  Turns a folder of receipts into a tidy monthly summary.
+  영수증 폴더를 깔끔한 월별 요약으로 바꿔 줘요.
 
   파일 4개 · 새 기록으로 시작 · MIT 라이선스
   내 컴퓨터에 남는 것: .env, notes.md
@@ -130,7 +130,7 @@ AI 코딩 도구(Claude Code, Codex 같은 것)를 열고 이 문장을 붙여 �
 
 ```sh
 git clone https://github.com/breaktheready/unveil.git
-python3 unveil/checks/practice.py ~/unveil-practice
+python3 unveil/checks/practice.py ~/unveil-practice --lang ko
 python3 unveil/checks/scan.py ~/unveil-practice --lang ko
 ```
 
@@ -138,7 +138,7 @@ python3 unveil/checks/scan.py ~/unveil-practice --lang ko
 파일과 예전 버전까지 살펴봤어요. 함께 볼 것이 3개 있어요.
 
 이것부터 함께 정리해요
-  OpenAI API 키                    src/config.py:2              sk-p…(44 chars)  [openai-key]
+  OpenAI API 키                    src/config.py:2              sk-p…(44자)  [openai-key]
 
 한 번 볼 만한 것, 대개는 괜찮아요
   내부 네트워크 주소               notes.md:3                   192.168.0.12  [private-ip]
@@ -146,15 +146,14 @@ python3 unveil/checks/scan.py ~/unveil-practice --lang ko
 
 알아서 남겨지는 것, 따로 할 일은 없어요
   환경 설정 파일                   .env                         .env  [risky-file]
-  OpenAI API 키                    .env:1                       sk-p…(44 chars)  [openai-key]
-  AWS 접근 키                      aws.txt                      AKIA…(20 chars)  (예전 버전에만 있어요)  [aws-access-key]
+  OpenAI API 키                    .env:1                       sk-p…(44자)  [openai-key]
+  AWS 접근 키                      aws.txt                      AKIA…(20자)  (예전 버전에만 있어요)  [aws-access-key]
 
 예전 버전에만 있는 건 따라가지 않아요. 깨끗한 사본은 새 기록으로 시작해요.
 .env 같은 파일과 빼기로 한 파일은 내 컴퓨터에만 남아요.
 혹시 진짜 키였다면, 그래도 꺼 두세요.
 
 아무것도 컴퓨터 밖으로 나가지 않았어요. 어떤 게 괜찮은지 알려 주세요.
-(gitleaks는 설치돼 있지 않아요. 괜찮아요.)
 ```
 
 키 값은 가려서 보여주니 결과를 AI 채팅에 붙여 넣어도 괜찮아요. 내가 할
@@ -178,7 +177,8 @@ AI가 따라 하는 단계별 안내는 [`guides/`](guides/)에, 알릴 곳 안�
   두 번째 눈으로 써 주세요. 유일한 눈으로는 말고요.
 - **몰래 정보 보내기.** 추적도, 사용 기록 수집도 없어요. 확인은 내 컴퓨터
   안에서만 해요.
-- **윈도우.** 아직 맥에서만 써 봤어요.
+- **윈도우에서 바로 실행하기.** 윈도우에서는 WSL(윈도우에 들어 있는 리눅스) 안에서
+  돌아가요. 지금까지 맥과 리눅스에서 써 봤어요.
 
 ## 왜 만들었냐면
 
@@ -189,7 +189,11 @@ AI가 따라 하는 단계별 안내는 [`guides/`](guides/)에, 알릴 곳 안�
 
 ## 함께 만들기
 
-지금 가장 반가운 건 두 가지예요. 확인에서 놓친 사례, 그리고 잘 아는 공유
+어디선가 막혔거나 헷갈렸다면, 그게 가장 반가운 이야기예요.
+[막힌 곳 알려 주기](https://github.com/breaktheready/unveil/issues/new?template=stuck.yml)에
+편한 말로 남겨 주세요. 코드는 몰라도 돼요.
+
+그 밖에 반가운 건 두 가지예요. 확인에서 놓친 사례, 그리고 잘 아는 공유
 장소의 안내서예요. 두 번째는 코드를 몰라도 돼요.
 [CONTRIBUTING.md](CONTRIBUTING.md)를 봐 주세요.
 

@@ -90,6 +90,45 @@ class LicenseTest(unittest.TestCase):
         self.assertNotIn("pyfine", out)  # the body after the headers doesn't count
         self.assertIn("package.json says: MIT", out)
 
+    def test_reads_lock_file_without_installed_libraries(self):
+        self.write("package-lock.json", json.dumps({"lockfileVersion": 3, "packages": {
+            "": {"name": "app"},
+            "node_modules/leafy-chart": {"license": "GPL-3.0-or-later"},
+            "node_modules/tiny": {"license": "MIT"}}}))
+        code, out = run("look", self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("leafy-chart (GPL-3.0-or-later)", out)
+        self.assertNotIn("couldn't see", out)
+
+    def test_listed_but_not_installed_gives_no_reassurance(self):
+        self.write("requirements.txt", "leafy-chart\n")
+        code, out = run("look", self.root)
+        self.assertNotIn("limits your choice", out)
+        self.assertIn("Install them", out)
+
+    def test_no_libraries_at_all_says_nothing_about_them(self):
+        code, out = run("look", self.root)
+        self.assertNotIn("limits your choice", out)
+        self.assertNotIn("Install them", out)
+
+    def test_gpl2_only_is_not_steered_to_gpl3(self):
+        self.write("node_modules/old/package.json", json.dumps({"name": "old", "license": "GPL-2.0-only"}))
+        self.write("node_modules/newer/package.json", json.dumps({"name": "newer", "license": "GPL-2.0-or-later"}))
+        code, out = run("look", self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("version 2 only", out)
+        self.assertIn("old (GPL-2.0-only)", out.split("version 2 only")[1])
+        self.assertNotIn("newer", out.split("version 2 only")[1])
+
+    def test_gpl_license_fits_gpl_library(self):
+        self.write("node_modules/strict/package.json", json.dumps({"name": "strict", "license": "GPL-3.0"}))
+        code, out = run("write", self.root, "--pick", "gpl-3.0", "--name", "Mina")
+        self.assertEqual(code, 0, out)
+        self.assertIn("no line for a name", out)
+        code, out = run("look", self.root)
+        self.assertEqual(code, 0, out)
+        self.assertIn("fits these libraries", out)
+
     def test_korean_words(self):
         code, out = run("look", self.root, "--lang", "ko")
         self.assertIn("아직 라이선스가 없어요", out)

@@ -50,6 +50,7 @@ SAFE_ENV_SUFFIXES = scan.SAFE_ENV_SUFFIXES
 CRED_URL = re.compile(r"^[a-z][a-z0-9+.\-]*://[^/\s@]+@", re.I)
 
 
+YOURS = "your leave-out list"
 matches = scan.matches
 read_patterns = scan.read_patterns
 
@@ -74,11 +75,12 @@ def candidate_files(root):
 
 def untracked_count(root):
     out = git(root, "ls-files", "-z", "--others", "--directory").stdout
-    return len([p for p in out.split("\0") if p])
+    return len([p for p in out.split("\0") if p and p.rstrip("/") != ".unveil"])
 
 
-def select(root, files, allow, deny):
+def select(root, files, allow, deny, lang="en"):
     """Split files into (included, excluded). excluded is a list of (path, reason)."""
+    say = lambda key, *a: words.say(lang, key, *a)  # noqa: E731
     included, excluded = [], []
     for rel in files:
         full = os.path.join(root, rel)
@@ -87,17 +89,17 @@ def select(root, files, allow, deny):
             if matches(rel, pattern):
                 if why == "environment file" and rel.endswith(SAFE_ENV_SUFFIXES):
                     continue
-                reason = "denylist: %s (%s)" % (pattern, why)
+                reason = say("why_yours") if why == YOURS else say("why_always", words.what(lang, why))
                 break
         if reason is None and allow is not None and not any(matches(rel, p) for p in allow):
-            reason = "not in allowlist"
+            reason = say("why_not_allowed")
         if reason is None:
             if os.path.islink(full):
-                reason = "symlink (not followed)"
+                reason = say("why_symlink")
             elif not os.path.exists(full):
-                reason = "tracked but missing on disk"
+                reason = say("why_missing")
             elif not os.path.isfile(full):
-                reason = "not a regular file (submodule?)"
+                reason = say("why_odd")
         if reason:
             excluded.append((rel, reason))
         else:
@@ -117,33 +119,34 @@ def inside(child, parent):
     return child == parent or child.startswith(parent.rstrip(os.sep) + os.sep)
 
 
-def build_manifest(source, output, included, sizes, excluded, untracked, dirty, dry_run):
-    lines = ["Unveil publish manifest", ""]
-    lines.append("source: %s" % source)
-    lines.append("copy:   %s%s" % (output, "  (dry run, nothing written)" if dry_run else ""))
+def count(lang, n, one, many):
+    return words.say(lang, one) if n == 1 else words.say(lang, many, n)
+
+
+def build_manifest(source, output, included, sizes, excluded, untracked, dirty, dry_run, lang="en"):
+    say = lambda key, *a: words.say(lang, key, *a)  # noqa: E731
+    lines = [say("pub_title"), ""]
+    lines.append(say("pub_source", words.home(source)))
+    lines.append(say("pub_copy", words.home(output)) + (say("pub_preview") if dry_run else ""))
     lines.append("")
-    lines.append("Files to publish:")
+    lines.append(say("pub_files"))
     for rel in included:
         lines.append("  %10s  %s" % (human(sizes[rel]), rel))
     lines.append("")
-    lines.append("Excluded:")
+    lines.append(say("pub_left"))
     for rel, why in excluded:
         lines.append("  %s  -- %s" % (rel, why))
     if not excluded:
-        lines.append("  (none)")
+        lines.append(say("pub_none"))
     lines.append("")
-    lines.append("Summary:")
-    lines.append("  %d file(s), %s total" % (len(included), human(sum(sizes.values()))))
-    lines.append("  %d tracked file(s) excluded" % len(excluded))
-    counts = {}
-    for _, why in excluded:
-        counts[why] = counts.get(why, 0) + 1
-    for why in sorted(counts):
-        lines.append("    %3d  %s" % (counts[why], why))
-    if untracked is not None:
-        lines.append("  %d untracked or gitignored entr(ies) in the source were skipped" % untracked)
+    lines.append(say("pub_summary"))
+    lines.append(say("pub_n_files", count(lang, len(included), "pub_file_one", "pub_file_many"),
+                     human(sum(sizes.values()))))
+    lines.append(say("pub_n_left", count(lang, len(excluded), "pub_file_one", "pub_file_many")))
+    if untracked:
+        lines.append(say("pub_untracked", count(lang, untracked, "pub_entry_one", "pub_entry_many")))
     if dirty:
-        lines.append("  note: the source has uncommitted changes; the copy uses the files as they are on disk")
+        lines.append(say("pub_dirty"))
     return "\n".join(lines) + "\n"
 
 
@@ -181,90 +184,87 @@ def commit_count(path):
     return int(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip().isdigit() else 0
 
 
+def stop(lang, key, *a):
+    print(words.say(lang, "stop", words.say(lang, key, *a)), file=sys.stderr)
+    return 2
+
+
 def do_push(args):
+    lang = words.pick(args.lang)
     if len(args.paths) != 1:
-        print("--push takes one folder: the public copy you already made and reviewed.", file=sys.stderr)
+        print(words.say(lang, "stop_one_folder"), file=sys.stderr)
         return 2
     if not args.i_reviewed_the_file_list:
-        print("I stopped here to keep you safe: read the file list in the manifest first, then add "
-              "--i-reviewed-the-file-list.", file=sys.stderr)
-        return 2
+        return stop(lang, "stop_review_first")
     url = args.push
     if CRED_URL.match(url):
-        print("I stopped here to keep you safe: the remote URL has a username or password in it. Use a plain URL "
-              "and let git ask for credentials.", file=sys.stderr)
-        return 2
+        return stop(lang, "stop_cred_url")
     output = os.path.abspath(args.paths[0])
     if not scan.is_git_repo(output) or git(output, "rev-parse", "--show-toplevel").stdout.strip() \
             != os.path.realpath(output):
-        print("I stopped here to keep you safe: %s is not a copy made by this script (no git repo at its top)." % output,
-              file=sys.stderr)
-        return 2
+        return stop(lang, "stop_not_copy", words.home(output))
     n = commit_count(output)
     if n != 1:
-        print("I stopped here to keep you safe: the copy should have exactly one commit, it has %d." % n, file=sys.stderr)
-        return 2
+        return stop(lang, "stop_commits", n)
     if git(output, "status", "--porcelain").stdout.strip():
-        print("I stopped here to keep you safe: the copy has changes that aren't committed. Rerun publish.", file=sys.stderr)
-        return 2
+        return stop(lang, "stop_changed")
     if git(output, "remote").stdout.strip():
-        print("I stopped here to keep you safe: the copy already has a remote set. Check `git remote -v` there.",
-              file=sys.stderr)
-        return 2
-    lang = words.pick(args.lang)
+        return stop(lang, "stop_has_remote")
     print(words.say(lang, "push_ok"))
+    shown = words.home(output)
+    if url == "desktop":
+        where = shown
+        if shown.startswith("~/") and "/" not in shown[2:]:
+            where = words.say(lang, "in_home", shown[2:])
+        print(words.say(lang, "push_desktop", where))
+        return 0
     print(words.say(lang, "push_run"))
-    print("  cd %s" % shlex.quote(output))
+    print("  cd %s" % (shown if shown.startswith("~/") and shlex.quote(shown[2:]) == shown[2:]
+                       else shlex.quote(output)))
     print("  git remote add origin %s" % shlex.quote(url))
     print("  git push -u origin main")
     return 0
 
 
 def do_publish(args):
+    lang = words.pick(args.lang)
     if len(args.paths) != 2:
-        print("usage: publish.py SOURCE OUTPUT [--dry-run]", file=sys.stderr)
+        print(words.say(lang, "stop_usage"), file=sys.stderr)
         return 2
     source = os.path.abspath(args.paths[0])
     output = os.path.abspath(args.paths[1])
     if not os.path.isdir(source):
-        print("I couldn't find that folder: %s" % args.paths[0], file=sys.stderr)
+        print(words.say(lang, "stop_no_folder", args.paths[0]), file=sys.stderr)
         return 2
     if inside(output, source):
-        print("I stopped here to keep you safe: the output folder is inside the source. Pick a folder outside it.",
-              file=sys.stderr)
-        return 2
+        return stop(lang, "stop_out_inside")
     if inside(source, output):
-        print("I stopped here to keep you safe: the source is inside the output folder.", file=sys.stderr)
-        return 2
+        return stop(lang, "stop_src_inside")
     if os.path.exists(output) and (not os.path.isdir(output) or os.listdir(output)):
-        print("I stopped here to keep you safe: %s exists and isn't an empty folder." % output, file=sys.stderr)
-        return 2
+        return stop(lang, "stop_not_empty", words.home(output))
     manifest_path = args.manifest or (output.rstrip(os.sep) + ".PUBLISH_MANIFEST.txt")
     if inside(manifest_path, source) or inside(manifest_path, output):
-        print("I stopped here to keep you safe: the manifest must go outside both the source and the copy.", file=sys.stderr)
-        return 2
+        return stop(lang, "stop_manifest")
 
     deny = list(DEFAULT_DENY)
     if args.deny:
-        deny += [(p, "your denylist") for p in read_patterns(args.deny)]
+        deny += [(p, YOURS) for p in read_patterns(args.deny)]
     allow = read_patterns(args.allow) if args.allow else None
 
     files, is_git = candidate_files(source)
-    included, excluded = select(source, files, allow, deny)
+    included, excluded = select(source, files, allow, deny, lang)
     if not included:
-        print("Every file ended up on the leave-out list, so there's nothing to share yet. Nothing was written.", file=sys.stderr)
+        print(words.say(lang, "stop_all_left"), file=sys.stderr)
         return 2
 
     name, email = author_from(args, source)
     if not args.dry_run and not (name and email):
-        print("Whose name goes on it? Pass --author-name and --author-email. A GitHub noreply "
-              "address keeps your real email out of the public history.", file=sys.stderr)
+        print(words.say(lang, "stop_author"), file=sys.stderr)
         return 2
 
     # Scan exactly the files that would be copied. Read-only on the source.
     # gitleaks isn't used here: it can't be pointed at an explicit file list.
     findings = scan.scan_paths(source, included, scan.load_ignore(source))
-    lang = words.pick(args.lang)
     if findings:
         print(words.say(lang, "pause"))
         print(scan.report(findings, history=False, closing=words.say(lang, "pause_close"), lang=lang), end="")
@@ -273,7 +273,7 @@ def do_publish(args):
     sizes = {rel: os.path.getsize(os.path.join(source, rel)) for rel in included}
     untracked = untracked_count(source) if is_git else None
     dirty = bool(is_git and git(source, "status", "--porcelain", "--untracked-files=no").stdout.strip())
-    text = build_manifest(source, output, included, sizes, excluded, untracked, dirty, args.dry_run)
+    text = build_manifest(source, output, included, sizes, excluded, untracked, dirty, args.dry_run, lang)
 
     if args.dry_run:
         print(text, end="")
@@ -288,9 +288,9 @@ def do_publish(args):
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copyfile(os.path.join(source, rel), dst)
             shutil.copymode(os.path.join(source, rel), dst)
-        make_commit(output, included, name, email, args.message)
+        make_commit(output, included, name, email, args.message or words.say(lang, "commit_msg"))
     except (OSError, RuntimeError) as e:
-        print("Something went wrong while making the copy, so I stopped. Nothing was pushed. Details: %s" % e, file=sys.stderr)
+        print(words.say(lang, "stop_broke", e), file=sys.stderr)
         if created:
             shutil.rmtree(output, ignore_errors=True)
         return 2
@@ -299,9 +299,9 @@ def do_publish(args):
         f.write(text)
     print(text, end="")
     print("\n" + words.say(lang, "signed_as", name, email))
-    print(words.say(lang, "list_saved", manifest_path))
+    print(words.say(lang, "list_saved", words.home(manifest_path)))
     print("")
-    print(words.say(lang, "copy_ready", len(included), output))
+    print(words.say(lang, "copy_ready", count(lang, len(included), "pub_file_one", "pub_file_many"), words.home(output)))
     print(words.say(lang, "copy_look"))
     print(words.say(lang, "copy_last"))
     return 0
@@ -315,17 +315,18 @@ def main(argv=None):
     ap.add_argument("--deny", metavar="FILE", help="extra globs to leave out (one per line)")
     ap.add_argument("--author-name")
     ap.add_argument("--author-email")
-    ap.add_argument("--message", default="Initial public release", help="commit message")
+    ap.add_argument("--message", help="commit message (default: a plain first-release line)")
     ap.add_argument("--manifest", metavar="PATH", help="where to write the manifest "
                     "(default: next to OUTPUT, never inside it)")
-    ap.add_argument("--push", metavar="REMOTE_URL", help="print the push commands for a reviewed copy")
+    ap.add_argument("--push", metavar="REMOTE_URL", help="print the push steps for a reviewed copy "
+                    "(a GitHub address, or 'desktop' for GitHub Desktop)")
     ap.add_argument("--i-reviewed-the-file-list", action="store_true")
     ap.add_argument("--lang", help="en or ko (default: UNVEIL_LANG, then the system language)")
     args = ap.parse_args(argv)
     if args.push:
         return do_push(args)
     if args.i_reviewed_the_file_list:
-        print("--i-reviewed-the-file-list only means something with --push.", file=sys.stderr)
+        print(words.say(words.pick(args.lang), "stop_flag_alone"), file=sys.stderr)
         return 2
     return do_publish(args)
 

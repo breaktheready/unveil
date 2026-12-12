@@ -136,6 +136,21 @@ class ShowTest(unittest.TestCase):
         self.assertEqual(card.title_and_line(os.path.join(self.copy, "README.md")),
                          ("Tiny App", "Counts things nicely."))
 
+    def test_tape_reads_a_fenced_run_block(self):
+        self.write("README.md", "# Tiny App\n\nCounts things.\n\n```bash\n$ pip install -r req.txt\n"
+                   "$ python3 src/app.py --demo\n```\n")
+        self.assertEqual(show.guess_commands(self.copy), ["python3 src/app.py --demo"])
+
+    def test_picture_words_follow_the_readme_language(self):
+        self.commit()
+        gif = self.write("v/demo.gif", "GIF89a", root=self.tmp)
+        code, out = run("add", self.copy, "--video", gif, "--i-watched-it", "--lang", "ko")
+        self.assertEqual(code, 0, out)
+        with open(os.path.join(self.copy, "README.md"), encoding="utf-8") as f:
+            readme = f.read()
+        self.assertIn('alt="A short video of Tiny App', readme)
+        self.assertNotIn("짧은 소개", readme)
+
     def test_add_refuses_a_copy_with_changes(self):
         self.commit()
         self.write("extra.txt", "x")

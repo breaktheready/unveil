@@ -37,6 +37,13 @@ class PracticeTest(unittest.TestCase):
         aws = [f for f in findings if f["rule"] == "aws-access-key"]
         self.assertTrue(all(f["where"] != "files" for f in aws), "AWS key should be in history only")
 
+    def test_no_license_and_korean_readme(self):
+        with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            practice.main([self.root, "--lang", "ko"])
+        self.assertFalse(os.path.exists(os.path.join(self.root, "LICENSE")))
+        with open(os.path.join(self.root, "README.md"), encoding="utf-8") as f:
+            self.assertIn("월별 요약", f.read())
+
     def test_refuses_a_folder_with_things_in_it(self):
         os.makedirs(self.root)
         open(os.path.join(self.root, "keep.txt"), "w").close()

@@ -38,6 +38,7 @@ CONTENT_RULES = [
     ("google-api-key", "Google API key", r"\b(AIza[0-9A-Za-z_\-]{35})\b"),
     ("slack-token", "Slack token", r"\b(xox[abposr]-[A-Za-z0-9\-]{10,})"),
     ("stripe-key", "Stripe live key", r"\b((?:sk|rk)_live_[A-Za-z0-9]{20,})"),
+    ("stripe-test-key", "Stripe test key", r"\b((?:sk|rk)_test_[A-Za-z0-9]{20,})"),
     ("telegram-bot-token", "Telegram bot token", r"\b(\d{8,10}:[A-Za-z0-9_\-]{35})\b"),
     ("jwt", "JSON web token", r"\b(eyJ[A-Za-z0-9_\-]{10,}\.eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,})"),
     ("url-credentials", "password inside a web address", r"[a-z][a-z0-9+.\-]*://[^/\s:@]+:([^/\s:@]{4,})@"),
@@ -48,13 +49,18 @@ CONTENT_RULES = [
     ("home-path", "folder path with your username",
      r"(/Users/[^/\s\"'`]+/|/home/[^/\s\"'`]+/|[A-Za-z]:\\\\?Users\\\\?[^\\\s\"'`]+)"),
     ("email", "email address", r"\b([A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,})\b"),
+    # Phone numbers: +country style, Korean mobiles, and (415) 555-0134 / 415-555-0134 style.
+    ("phone-number", "phone number",
+     r"(?<![\w.\-+])(\+\d{1,3}[ .\-]?\(?\d{1,4}\)?[ .\-]\d{3,4}[ .\-]\d{3,4}"
+     r"|01[016789][ .\-]?\d{3,4}[ .\-]?\d{4}|0\d{1,2}-\d{3,4}-\d{4}"
+     r"|\(\d{3}\) ?\d{3}[\-.]\d{4}|\d{3}[\-.]\d{3}[\-.]\d{4})(?![\w.\-])"),
 ]
 COMPILED = [(rid, desc, re.compile(rx)) for rid, desc, rx in CONTENT_RULES]
 
 # Secrets get masked. The rest (IPs, paths, emails) are shown so you can judge them.
 MASKED_RULES = {
     "private-key", "aws-access-key", "github-token", "anthropic-key", "openai-key",
-    "google-api-key", "slack-token", "stripe-key", "telegram-bot-token", "jwt",
+    "google-api-key", "slack-token", "stripe-key", "stripe-test-key", "telegram-bot-token", "jwt",
     "url-credentials", "assigned-secret",
 }
 
@@ -79,7 +85,13 @@ def mask(value):
     return "%s…(%d chars)" % (value[:4], len(value))
 
 
+# Obvious placeholders: 555 numbers and runs of one digit.
+PHONE_ALLOW = re.compile(r"(?:^|\D)555\D?01\d\d|(\d)(?:\D?\1){6,}")
+
+
 def is_allowed(rule_id, value):
+    if rule_id == "phone-number":
+        return bool(PHONE_ALLOW.search(value))
     if rule_id == "email":
         return bool(EMAIL_ALLOW.search(value))
     if rule_id == "home-path":
@@ -319,9 +331,10 @@ def main(argv=None):
     if args.json:
         print(json.dumps({"root": root, "gitleaks": used_gitleaks, "findings": findings}, indent=2, ensure_ascii=False))
     else:
-        print(report(findings, history=not args.no_history, lang=lang, deny=deny), end="")
-        if not args.no_gitleaks:
-            print(words.say(lang, "gitleaks_yes" if used_gitleaks else "gitleaks_no"))
+        print(report(findings, history=not args.no_history and is_git_repo(root), lang=lang,
+                     deny=deny), end="")
+        if used_gitleaks:
+            print(words.say(lang, "gitleaks_yes"))
     return 1 if any(not f["stays_behind"] for f in findings) else 0
 
 
@@ -359,7 +372,10 @@ def report(findings, history=True, closing=None, lang="en", deny=()):
             loc = f["path"] + (":%d" % f["line"] if f["line"] else "")
             old = "  " + say("old_version") if f["where"] != "files" else ""
             name = words.cut(words.what(lang, f["what"]), 32)
-            lines.append("  %s %s %s%s  [%s]" % (words.pad(name, 32), words.pad(loc, 28), f["match"], old, f["rule"]))
+            shown = f["match"]
+            if lang == "ko":
+                shown = re.sub(r"…\((\d+) chars\)$", "…(\\1자)", shown)
+            lines.append("  %s %s %s%s  [%s]" % (words.pad(name, 32), words.pad(loc, 28), shown, old, f["rule"]))
         lines.append("")
 
     if not left:

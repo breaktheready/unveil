@@ -21,6 +21,7 @@ FAKE_GH = "ghp" + "_" + "A1b2C3d4" * 5          # 40 chars after prefix
 FAKE_AWS = "AKIA" + "ABCDEFGHIJKLMNOP"
 FAKE_ANT = "sk-ant-" + "api03-" + "x" * 30
 FAKE_TG = "123456789" + ":" + "AAH" + "b" * 32
+FAKE_STRIPE_TEST = "sk" + "_test_" + "51Hq" + "Z9y" * 8
 
 
 def sh(cwd, *cmd):
@@ -57,6 +58,17 @@ class ScanTest(unittest.TestCase):
 
     def rules(self, findings):
         return {f["rule"] for f in findings}
+
+    def test_folder_without_git_doesnt_mention_past_versions(self):
+        with tempfile.TemporaryDirectory() as plain:
+            with open(os.path.join(plain, "a.txt"), "w") as f:
+                f.write("hello\n")
+            buf = StringIO()
+            with redirect_stdout(buf):
+                code = scan.main([plain, "--no-gitleaks"])
+            self.assertEqual(code, 0)
+            self.assertNotIn("past versions", buf.getvalue())
+            self.assertIn("All clear", buf.getvalue())
 
     def test_kit_folder_is_skipped(self):
         # Unveil downloaded into the project as .unveil/ (its own git repo) is never scanned.
@@ -116,6 +128,28 @@ class ScanTest(unittest.TestCase):
         self.assertTrue(old and all(f["stays_behind"] for f in old))
         code, _ = run(self.root, "--no-history")
         self.assertEqual(code, 0)
+
+    def test_stripe_test_key_and_phone_numbers(self):
+        self.write("src/pay.js", "const stripe = Stripe('%s');\n" % FAKE_STRIPE_TEST)
+        self.write("data/customers.csv", "name,phone\nMina Park," + "010-" + "4821-" + "7730\n"
+                   + "Sam Lee,+1 " + "415-" + "867-" + "5309\n")
+        self.commit()
+        code, findings = run(self.root)
+        self.assertEqual(code, 1)
+        got = self.rules(findings)
+        self.assertIn("stripe-test-key", got)
+        phones = [f["match"] for f in findings if f["rule"] == "phone-number"]
+        self.assertEqual(len(phones), 2, phones)
+        self.assertNotIn(FAKE_STRIPE_TEST, json.dumps(findings))
+
+    def test_phone_lookalikes_are_not_flagged(self):
+        self.write("a.py", "\n".join([
+            "VERSION = '1.2.3'", "DAY = '2026-12-12'", "HOST = 'example.com'",
+            "ID = 20261212123456", "DEMO = '(415) 555-0134'", "KO = '010-0000-0000'",
+        ]) + "\n")
+        self.commit()
+        code, findings = run(self.root)
+        self.assertNotIn("phone-number", self.rules(findings), findings)
 
     def test_placeholders_are_not_flagged(self):
         self.write("README.md", "Mail noreply@example.com, see /Users/you/project\n")

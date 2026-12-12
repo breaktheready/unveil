@@ -53,6 +53,14 @@ class CardTest(unittest.TestCase):
         self.assertIn("Staying on your computer: .env, notes/a.md", out)
         self.assertNotIn("Want help", out)
 
+    def test_reads_the_new_plain_and_korean_file_lists(self):
+        for files, left, short in (("Files that go into the copy:", "Left out:", "In short:"),
+                                   ("사본에 들어가는 파일:", "빠지는 것:", "정리하면:")):
+            path = os.path.join(self.tmp, "m.txt")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("%s\n  1 B  README.md\n\n%s\n  .env  -- x\n\n%s\n  1 file\n" % (files, left, short))
+            self.assertEqual(card.read_manifest(path), (["README.md"], [".env"]))
+
     def test_missing_title_and_license_are_gently_named(self):
         self.write("main.py", "x = 1\n")
         code, out = run(self.copy)

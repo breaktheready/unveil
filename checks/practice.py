@@ -23,9 +23,6 @@ FAKE_HOME = "/Users" + "/mina/Documents/receipts/"
 FILES_V1 = {
     "README.md": "# Receipt Buddy\n\nTurns a folder of receipts into a tidy monthly summary.\n\n"
                  "Drop receipts in `receipts/`, run `python3 src/app.py`, get `summary.md`.\n",
-    "LICENSE": "MIT License\n\nCopyright (c) 2026 Receipt Buddy practice project\n\n"
-               "Permission is hereby granted, free of charge, to any person obtaining a copy\n"
-               "of this software, to deal in it without restriction.\n",
     "src/app.py": "from config import API_KEY\n\nRECEIPTS = [\n"
                   "    (\"Groceries\", 48.20), (\"Coffee\", 4.50), (\"Groceries\", 31.75),\n"
                   "    (\"Books\", 14.00), (\"Coffee\", 4.75), (\"Transit\", 22.00),\n]\n\n\n"
@@ -46,6 +43,11 @@ FILES_V1 = {
 }
 
 
+# No LICENSE on purpose, so the practice run includes choosing one.
+README_KO = ("# Receipt Buddy\n\n영수증 폴더를 깔끔한 월별 요약으로 바꿔 줘요.\n\n"
+             "`receipts/`에 영수증을 넣고 `python3 src/app.py`를 실행하면 `summary.md`가 생겨요.\n")
+
+
 def git(root, *args):
     env = dict(os.environ, GIT_AUTHOR_NAME="Practice", GIT_AUTHOR_EMAIL="practice@example.com",
                GIT_COMMITTER_NAME="Practice", GIT_COMMITTER_EMAIL="practice@example.com")
@@ -60,10 +62,11 @@ def main(argv=None):
     lang = words.pick(args.lang)
     root = os.path.abspath(os.path.expanduser(args.folder))
     if os.path.exists(root) and (not os.path.isdir(root) or os.listdir(root)):
-        print("%s already has things in it. Pick a new folder name." % root, file=sys.stderr)
+        print(words.say(lang, "stop_not_empty", words.home(root)), file=sys.stderr)
         return 2
     os.makedirs(root, exist_ok=True)
-    for rel, text in FILES_V1.items():
+    files = dict(FILES_V1, **({"README.md": README_KO} if lang == "ko" else {}))
+    for rel, text in files.items():
         path = os.path.join(root, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
@@ -75,7 +78,7 @@ def main(argv=None):
     os.remove(os.path.join(root, "aws.txt"))
     git(root, "add", "-A")
     git(root, "commit", "-q", "-m", "Remove backup key")
-    print(words.say(lang, "practice_ready", root))
+    print(words.say(lang, "practice_ready", words.home(root)))
     print(words.say(lang, "practice_what"))
     print(words.say(lang, "practice_fake"))
     return 0

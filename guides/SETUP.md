@@ -115,7 +115,9 @@ One short line, then go on. For example:
   (add `--lang ko` for a Korean speaker) inside `unveil-try`, say in a line what it made (a small made-up app with
   a few problems hidden on purpose, keys all fake), then follow
   [review.md](review.md) on `unveil-practice`. Let them discover the
-  problems with you; don't fix anything before the check.
+  problems with you; don't fix anything before the check. Practice goes
+  through the check, the license and the clean copy, and ends at the card.
+  Nothing from practice goes online.
 - **Their project:** follow [review.md](review.md) on it.
 
 From here on, [START.md](START.md) has the whole journey.

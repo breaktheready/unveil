@@ -1,0 +1,44 @@
+name: "I got stuck / 막힌 곳이 있어요"
+description: "Tell us where Unveil stopped or confused you. / 어디서 멈췄거나 헷갈렸는지 알려 주세요."
+labels: ["stuck"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying Unveil. Every report like this makes the next person's first time easier.
+        Unveil을 써 줘서 고마워요. 이런 이야기 하나하나가 다음 사람의 첫 공개를 쉽게 만들어요.
+
+        ⚠️ Please don't paste keys, passwords or private files here. Unveil's own reports hide key values, so they're fine to paste.
+        ⚠️ 키, 비밀번호, 개인 파일 내용은 붙여 넣지 마세요. Unveil이 보여 주는 결과는 키를 가려 두니 그대로 붙여도 괜찮아요.
+  - type: dropdown
+    id: where
+    attributes:
+      label: "Where did it stop? / 어디서 멈췄나요?"
+      options:
+        - "Getting started (the first sentence, setup) / 시작하기 (첫 문장, 준비)"
+        - "The check / 확인"
+        - "Picking a license / 라이선스 고르기"
+        - "The clean copy and the card / 깨끗한 사본과 카드"
+        - "The short video / 짧은 영상"
+        - "Putting it online / 온라인에 올리기"
+        - "Sharing it / 알리기"
+        - "Something else / 그 밖에"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happened? / 무슨 일이 있었나요?"
+      description: "What you expected, and what you saw instead. Your own words are perfect. / 기대한 것과 실제로 본 것. 편한 말로 써 주세요."
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: "The message on screen, if any / 화면에 나온 말 (있다면)"
+      render: text
+  - type: input
+    id: setup
+    attributes:
+      label: "Your computer and AI tool / 컴퓨터와 AI 도구"
+      placeholder: "e.g. Mac, Claude Code / 예: 맥, Claude Code"

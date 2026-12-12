@@ -17,7 +17,7 @@ in one short line, and let them say no:
 > does? It's optional. I'd make it with made-up values, and you'd watch it
 > before anything goes anywhere.
 
-If they say no, or don't answer, go straight on with publish.md step 7. Don't
+If they say no, or don't answer, go straight on with publish.md step 8. Don't
 bring it up again. If they've already pushed, you can still make the video
 for their posts; just skip the "Put it in the copy" part and tell them they
 can add it to the project later.
@@ -67,10 +67,13 @@ Ask yourself how people use the project, then tell the user which you'd do:
    `vhs <output>-show/demo.tape`. It writes `demo.gif` and `demo.mp4` next to
    the script.
 
-   If VHS isn't installed, ask before installing it ("To make the video I'd
-   install a small recording tool called VHS. OK?"). On a Mac with Homebrew
-   it's `brew install vhs`. If they'd rather not, stop here and offer the
-   screen recording way below.
+   If VHS isn't installed (`vhs --version` fails), don't push an install.
+   On a Mac that already has Homebrew, you may ask once: "To make the video
+   I'd install a small recording tool called VHS. OK?", then
+   `brew install vhs` on their yes. Without Homebrew, or if they'd rather
+   not, skip the recording: offer the screen recording way below, or one
+   screenshot of the result, or no video at all. Never install Homebrew for
+   this. All three are fine answers.
 
 ## Apps with a screen
 
@@ -120,7 +123,7 @@ files into `docs/demo/`, puts the video under the README's first paragraph
 commit, so the push step works as before. It won't touch a copy that's
 already connected to GitHub.
 
-Show the card again (`card.py <output>`), then go on with publish.md step 7.
+Show the card again (`card.py <output>`), then go on with publish.md step 8.
 
 ## For the first posts
 

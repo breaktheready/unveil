@@ -36,7 +36,9 @@ installed library comes under the GPL family.
 ## Choosing
 
 If `look` found a GPL library, say plainly that the project usually has to be
-GPL too, and why, then skip the questions and suggest GPL 3.0. If it found an
+GPL too, and why, then skip the questions. Suggest GPL 3.0 unless `look` says some are
+"GPL version 2 only". If it does, GPL 3.0 may not fit those
+libraries: suggest they look at it with someone who knows before picking. If it found an
 AGPL library, say the project likely has to be AGPL, which the kit can't write
 yet, and suggest they look at it with someone who knows.
 
@@ -63,17 +65,22 @@ Don't list all three unless they ask. One suggestion is easier.
 
 When they've chosen, ask: "Shall I add the LICENSE file with your name on
 it?" For MIT, ask which name to put: their name, or their GitHub name if
-they'd rather not show their real one. Then:
+they'd rather not show their real one. For the practice project, don't ask:
+use `--name Practice`. Then:
 
 ```sh
 python3 <kit>/checks/license.py write <project> --pick mit --name "<name>"
 ```
 
-`--pick` is `mit`, `apache-2.0` or `gpl-3.0`. It won't replace a license
-that's already there unless you add `--replace`, which you only do on their
-clear yes. It doesn't commit. Ask before committing, then commit just that
-file with a plain message like "Add MIT license", so the clean copy picks it
-up.
+`--pick` is `mit`, `apache-2.0` or `gpl-3.0`. `--name` only matters for MIT;
+the other two don't carry a name, so don't ask for one. It won't replace a
+license that's already there unless you add `--replace`, which you only do on
+their clear yes.
+
+It doesn't commit. The clean copy takes files as they are on disk, but only
+files git knows about, so run `git add LICENSE` in the project. That's enough.
+If they'd also like a commit, ask first, and only if `git config user.name`
+has a name; don't set one for them.
 
 ## How it should sound
 

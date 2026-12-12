@@ -87,6 +87,26 @@ def node_libraries(project):
     return out
 
 
+def lock_libraries(project):
+    """package-lock.json (npm 7 and later) lists each library's license, even before installing."""
+    out = []
+    lock = os.path.join(project, "package-lock.json")
+    if not os.path.isfile(lock):
+        return out
+    try:
+        with open(lock, encoding="utf-8") as f:
+            packages = json.load(f).get("packages") or {}
+    except (OSError, ValueError, AttributeError):
+        return out
+    for where, data in packages.items():
+        if not where or not isinstance(data, dict):
+            continue
+        lic = data.get("license")
+        if isinstance(lic, str):
+            out.append((where.split("node_modules/")[-1], lic))
+    return out
+
+
 def python_libraries(project):
     out = []
     for venv in VENV_DIRS:
@@ -111,10 +131,23 @@ def python_libraries(project):
     return out
 
 
+GPL2_ONLY = re.compile(r"(?i)\bGPL-?v?2(?:\.0)?(?![.\d]|-or-later|\+| or later)")
+
+
 def sort_libraries(libs):
-    strong = [(n, l) for n, l in libs if STRONG.search(l) and not WEAK.search(l)]
-    weak = [(n, l) for n, l in libs if WEAK.search(l)]
-    return strong, weak
+    seen, unique = set(), []
+    for n, l in libs:
+        if n not in seen:
+            seen.add(n)
+            unique.append((n, l))
+    strong = [(n, l) for n, l in unique if STRONG.search(l) and not WEAK.search(l)]
+    weak = [(n, l) for n, l in unique if WEAK.search(l)]
+    only2 = [(n, l) for n, l in strong if GPL2_ONLY.search(l) and "AGPL" not in l.upper()]
+    return unique, strong, weak, only2
+
+
+# Files that say a project uses libraries from elsewhere.
+DEP_FILES = ("package.json", "requirements.txt", "pyproject.toml", "Pipfile", "setup.py", "setup.cfg")
 
 
 def do_look(args, lang):
@@ -134,18 +167,24 @@ def do_look(args, lang):
     for where, value in declared(project):
         say("lic_declared", where, value)
 
-    libs = node_libraries(project) + python_libraries(project)
-    strong, weak = sort_libraries(libs)
+    libs, strong, weak, only2 = sort_libraries(
+        node_libraries(project) + lock_libraries(project) + python_libraries(project))
     if not libs:
-        say("lic_no_libs")
+        if any(os.path.exists(os.path.join(project, f)) for f in DEP_FILES):
+            say("lic_no_libs")
     elif not strong and not weak:
         say("lic_libs_free", len(libs))
+    fits = bool(strong) and not only2 and bool(name) and "GPL" in (card.license_name(project) or "")
     if strong:
-        say("lic_strong", len(strong), ", ".join("%s (%s)" % x for x in strong[:5]))
+        say("lic_strong", ", ".join("%s (%s)" % x for x in strong[:5]))
+    if only2:
+        say("lic_gpl2_only", ", ".join("%s (%s)" % x for x in only2[:5]))
+    elif fits:
+        say("lic_fits")
     if weak:
-        say("lic_weak", len(weak), ", ".join("%s (%s)" % x for x in weak[:5]))
+        say("lic_weak", ", ".join("%s (%s)" % x for x in weak[:5]))
     say("lic_not_advice")
-    return 1 if strong or not name else 0
+    return 0 if name and (not strong or fits) else 1
 
 
 def do_write(args, lang):
@@ -169,6 +208,7 @@ def do_write(args, lang):
             return 2
         year = args.year or datetime.date.today().year
         text = text.replace("[year]", str(year)).replace("[name]", args.name.strip())
+    name_unused = args.pick != "mit" and bool(args.name)
     if have and have != "LICENSE":
         os.remove(os.path.join(project, have))
     with open(os.path.join(project, "LICENSE"), "w", encoding="utf-8") as f:
@@ -176,6 +216,8 @@ def do_write(args, lang):
     if lang == "ko":
         label = label.replace(" license", " 라이선스")
     print(words.say(lang, "lic_written", label))
+    if name_unused:
+        print(words.say(lang, "lic_name_unused"))
     print(words.say(lang, "lic_written_next"))
     return 0
 

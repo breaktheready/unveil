@@ -157,7 +157,6 @@ Files like .env, and any you chose to leave out, stay on your computer.
 If any of these was a real key, still turn it off.
 
 Nothing has left your computer. Tell me which of these are fine.
-(Second opinion from gitleaks: not installed, that's fine.)
 ```
 
 Key values are masked, so the report is safe to paste into an AI chat.
@@ -182,7 +181,8 @@ in [`guides/`](guides/), and the places to share are in
 - **Promise it caught everything.** The built-in rules know the common key
   formats. Treat it as a careful second pair of eyes, not the only one.
 - **Phone home.** No tracking, no usage data. The checks run on your machine.
-- **Run on Windows yet.** Only tried on macOS so far.
+- **Run on Windows directly.** On Windows it runs inside WSL, Windows' built-in
+  Linux. It has been tried on macOS and Linux so far.
 
 ## Why it exists
 
@@ -193,7 +193,11 @@ you.
 
 ## Contributing
 
-The most helpful thing right now: a case the check misses, or a guide for a
+Got stuck somewhere, or something felt confusing? That's the most useful
+thing you can tell us. [Tell us where you got stuck](https://github.com/breaktheready/unveil/issues/new?template=stuck.yml),
+in your own words. No code needed.
+
+Also welcome: a case the check misses, or a guide for a
 place to share that you know well. You don't need to write code for the
 second one. See [CONTRIBUTING.md](CONTRIBUTING.md).
 

@@ -81,8 +81,11 @@ def guess_commands(copy):
     with open(readme, encoding="utf-8", errors="replace") as f:
         text = f.read()
     found = []
-    for m in re.finditer(r"`([^`\n]+)`", text):
-        cmd = m.group(1).strip()
+    # Lines inside ``` blocks first (that's where most READMEs put the run command), then `inline code`.
+    fenced = [line.strip().lstrip("$ ").strip() for block in re.findall(r"```[^\n]*\n(.*?)```", text, re.S)
+              for line in block.splitlines()]
+    inline = [m.group(1).strip() for m in re.finditer(r"(?<!`)`([^`\n]+)`(?!`)", text)]
+    for cmd in fenced + inline:
         if cmd.startswith(RUNNERS) and "install" not in cmd and cmd not in found:
             found.append(cmd)
     return found[:1]
@@ -389,8 +392,10 @@ def do_add(args, lang):
             picture = next((r for r in rels if r.lower().endswith(PICTURE_EXT)), None)
             video = next((r for r in rels if not r.lower().endswith(PICTURE_EXT)), None)
             title = card.title_and_line(readme)[0] or os.path.basename(copy)
+            # The picture's description follows the README's own language, not the chat's.
+            alt_lang = "ko" if re.search("[\uac00-\ud7a3]", text[:2000]) else "en"
             with open(readme, "w", encoding="utf-8") as f:
-                f.write(insert_after_first_paragraph(text, snippet(title, picture, video, lang)))
+                f.write(insert_after_first_paragraph(text, snippet(title, picture, video, alt_lang)))
         readme_note = "show_added_readme"
 
     name = git(copy, "log", "-1", "--format=%an").stdout.strip()
