@@ -82,18 +82,18 @@
   <rect x="740" y="820" width="440" height="16" rx="8" fill="#c9b8ff" opacity="0.8"/>
   <rect x="620" y="850" width="680" height="10" rx="5" fill="#c9b8ff" opacity="0.35"/>
 </svg>
-<div id="l1" class="abs big">드디어, 만든 걸 보여 주고 싶은 밤.</div>
-<div id="l2" class="abs big">그런데… 비밀 키까지 같이 나가면 어쩌죠?</div>
+<div id="l1" class="abs big">처음으로, 만든 걸 세상에 보여 주고 싶은 밤.</div>
+<div id="l2" class="abs big">그런데… 해 본 적이 없어요. 뭐부터 해야 하죠?</div>
 
 <!-- Scene 2: a few words with the AI -->
 <div id="chat" class="abs">
-  <div id="b1" class="b u" style="top:0">공개하기 전에 한 번 봐 줄래?</div>
+  <div id="b1" class="b u" style="top:0">처음인데, 공개하는 거 같이 해 줄래?</div>
   <div id="w1" class="who" style="left:6px; top:128px">AI</div>
   <div id="typing" class="abs" style="top:170px"><i style="left:28px"></i><i style="left:53px"></i><i style="left:78px"></i></div>
-  <div id="b2" class="b a" style="top:170px">예전 버전까지 전부 살펴봤어요.</div>
+  <div id="b2" class="b a" style="top:170px">그럼요, 한 걸음씩 가요. 먼저 살펴볼게요.</div>
   <div id="b3" class="b a" style="top:290px"><span class="dot"></span><code>config.py</code>에 OpenAI 키가 있어요.<br>사이트에서 먼저 꺼 두세요.</div>
   <div id="b4" class="b u" style="top:490px">고쳐 줘. 메모 파일은 빼 주고.</div>
-  <div id="b5" class="b a" style="top:610px">다 괜찮아요.<br>아무것도 밖으로 나가지 않았어요.</div>
+  <div id="b5" class="b a" style="top:610px">첫 관문은 통과예요.<br>아무것도 밖으로 나가지 않았어요.</div>
 </div>
 
 <!-- Scene 3: the reveal -->
@@ -139,21 +139,21 @@
   <circle id="suncore" cx="1600" cy="330" r="34" fill="#fff4d6"/>
 </svg>
 <div id="title" class="abs">Unveil</div>
-<div id="sub" class="abs">만든 걸, 안심하고 보여 주세요.</div>
-<div id="en" class="abs">You made something. Let's show it, safely.</div>
+<div id="sub" class="abs">처음이어도 괜찮아요. AI와 한 걸음씩.</div>
+<div id="en" class="abs">Never shared your work before? Your AI walks you through it.</div>
 
 <div id="black" class="abs"></div>
 
 <script>
 
 const EN = {
-  l1: "It's finally ready. You want to show it.",
-  l2: "But what if a secret key slips out with it?",
-  b1: "Can you check this before I share it?",
-  b2: "I looked through everything, old versions too.",
+  l1: "The first time you want to show the world what you made.",
+  l2: "But you've never done this. Where do you even start?",
+  b1: "I've never shared anything. Walk me through it?",
+  b2: "Sure, one step at a time. First, a careful look.",
   b3: '<span class="dot"></span><code>config.py</code> has an OpenAI key.<br>Turn it off on their site first.',
   b4: "Fix it, and leave my notes out.",
-  b5: "All clear.<br>Nothing has left your computer.",
+  b5: "First step, all clear.<br>Nothing has left your computer.",
   cap: "Here's what the world will see.",
   cd: "Turns a folder of receipts into a tidy monthly summary.",
   cm: "4 files · 1 fresh start · MIT license",
@@ -161,7 +161,7 @@ const EN = {
   btn: "Publish",
   yours: "When it feels right, this moment is yours.",
   safe: "Nothing goes out until you're ready.",
-  sub: "You made something. Let's show it, safely.",
+  sub: "Never shared your work before? Your AI walks you through it.",
   en: "",
 };
 if (location.search.includes('lang=en')) {

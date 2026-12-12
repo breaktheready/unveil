@@ -1,6 +1,7 @@
 # Story video (Korean and English)
 
-A 37-second story version of the demo: the nervous moment before sharing, a
+A 37-second story version of the demo: wanting to share for the first time
+and not knowing where to start, a
 few words with the AI, the card being unveiled, and the last step left to you.
 Everything in it is made up: the project, the key and the file names.
 

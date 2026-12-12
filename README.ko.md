@@ -4,7 +4,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/cover.svg" alt="Unveil: 내 책상에서 세상으로, 한 걸음씩 조심스럽게" width="100%">
+  <img src="docs/img/cover.ko.svg" alt="Unveil: 처음이어도 괜찮아요. AI와 한 걸음씩 공개해요" width="100%">
 </p>
 
 <p align="center">
@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/demo/story/story-ko.mp4"><img src="docs/demo/story/story-ko.gif" alt="37초 이야기: 공개하기 전의 걱정, AI와 차분한 확인, 카드, 그리고 내 몫으로 남은 마지막 한 걸음" width="640"></a>
+  <a href="docs/demo/story/story-ko.mp4"><img src="docs/demo/story/story-ko.gif" alt="37초 이야기: 처음 공개하는 막막함, AI와 한 걸음씩, 카드, 그리고 내 몫으로 남은 마지막 한 걸음" width="640"></a>
   <br><sub>37초예요. 누르면 소리 있는 영상이 열려요.</sub>
 </p>
 

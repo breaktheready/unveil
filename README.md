@@ -4,7 +4,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/cover.svg" alt="Unveil: from your desk to the world, one careful step at a time" width="100%">
+  <img src="docs/img/cover.svg" alt="Unveil: never shared your work before? Your AI walks you through it" width="100%">
 </p>
 
 <p align="center">
@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/demo/story/story-en.mp4"><img src="docs/demo/story/story-en.gif" alt="A 37-second story: the worry before sharing, a calm check with your AI, the card, and the last step left to you" width="640"></a>
+  <a href="docs/demo/story/story-en.mp4"><img src="docs/demo/story/story-en.gif" alt="A 37-second story: sharing for the first time, a calm walk-through with your AI, the card, and the last step left to you" width="640"></a>
   <br><sub>37 seconds. Click for the version with sound.</sub>
 </p>
 
