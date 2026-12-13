@@ -135,6 +135,11 @@ small window, about 10 minutes. On Windows without Python or git, it's a
 **Yes** or two while Windows installs them ([more on Windows](docs/windows.md)).
 Your tool may ask before each command; that's it keeping you safe.
 
+Curious what your AI will do before you paste? It follows one short page of
+plain text, [guides/SETUP.md](guides/SETUP.md): it checks for Python and git,
+gets them with your OK if they're missing, and copies Unveil into a `.unveil`
+folder in your project. It doesn't push or post anything.
+
 Then it offers a practice project first: a small made-up app with a few
 problems hidden on purpose. The keys in it are fake. Go all the way to the
 card. Nothing goes online unless you push it yourself.
