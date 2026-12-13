@@ -172,6 +172,21 @@ class ScanTest(unittest.TestCase):
         code, findings = run(self.root, "--no-history")
         self.assertEqual(code, 0, findings)
 
+    def test_lists_written_on_windows(self):
+        # Windows PowerShell 5.1 writes `echo notes.md > leave-out.txt` as UTF-16;
+        # Notepad can add a UTF-8 BOM. Both should read like plain text.
+        self.write("utf16.txt", "notes.md\r\n# a comment\r\n".encode("utf-16"), mode="wb")
+        self.write("bom.txt", "\ufeffnotes.md\n".encode("utf-8"), mode="wb")
+        self.assertEqual(scan.read_patterns(os.path.join(self.root, "utf16.txt")), ["notes.md"])
+        self.assertEqual(scan.read_patterns(os.path.join(self.root, "bom.txt")), ["notes.md"])
+
+    def test_unveilignore_in_utf16(self):
+        self.write("docs/net.md", "Example LAN: 192.168.1.1\n")
+        self.write(".unveilignore", "private-ip:docs/*\r\n".encode("utf-16"), mode="wb")
+        self.commit()
+        code, findings = run(self.root, "--no-history")
+        self.assertEqual(code, 0, findings)
+
     def text(self, *extra):
         buf = StringIO()
         with redirect_stdout(buf):

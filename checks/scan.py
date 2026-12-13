@@ -141,13 +141,26 @@ def matches(rel, pattern):
     return fnmatch.fnmatch(rel, pattern) or fnmatch.fnmatch(parts[-1], pattern)
 
 
+def read_text(path):
+    """A small text file a person wrote, whatever wrote it.
+
+    Windows PowerShell 5.1 saves `echo notes.md > leave-out.txt` as UTF-16,
+    and Notepad can add a UTF-8 BOM. Read both, so a list written by hand
+    works the same everywhere.
+    """
+    with open(path, "rb") as f:
+        data = f.read()
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return data.decode("utf-16")
+    return data.decode("utf-8-sig")
+
+
 def read_patterns(path):
     out = []
-    with open(path, encoding="utf-8") as f:
-        for raw in f:
-            line = raw.strip()
-            if line and not line.startswith("#"):
-                out.append(line)
+    for raw in read_text(path).splitlines():
+        line = raw.strip()
+        if line and not line.startswith("#"):
+            out.append(line)
     return out
 
 
@@ -163,13 +176,12 @@ def load_ignore(root):
     entries = []
     p = os.path.join(root, ".unveilignore")
     if os.path.isfile(p):
-        with open(p, encoding="utf-8") as f:
-            for raw in f:
-                line = raw.strip()
-                if not line or line.startswith("#"):
-                    continue
-                rule, _, glob = line.rpartition(":") if ":" in line and not line.startswith("/") else ("", "", line)
-                entries.append((rule or None, glob))
+        for raw in read_text(p).splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            rule, _, glob = line.rpartition(":") if ":" in line and not line.startswith("/") else ("", "", line)
+            entries.append((rule or None, glob))
     return entries
 
 

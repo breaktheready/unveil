@@ -20,6 +20,7 @@ import webbrowser
 import os
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import scan  # noqa: E402
 import words  # noqa: E402
 from urllib.parse import urlencode
 
@@ -235,8 +236,7 @@ def main(argv=None):
     text = ""
     if args.text_file:
         try:
-            with open(os.path.expanduser(args.text_file), encoding="utf-8") as f:
-                text = f.read().strip()
+            text = scan.read_text(os.path.expanduser(args.text_file)).strip()
         except (OSError, UnicodeDecodeError):
             print(words.say(lang, "share_no_text_file", args.text_file), file=sys.stderr)
             return 2
