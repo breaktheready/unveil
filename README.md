@@ -216,8 +216,22 @@ text; if color codes still show up there, `NO_COLOR=1` works there too. If
 [gitleaks](https://github.com/gitleaks/gitleaks) is installed, the scanner
 uses it too.
 
-The other scripts are `checks/publish.py` (the clean copy),
-`checks/card.py` (the card), `checks/license.py` (picking a license), `checks/show.py` (the optional short video),
+To go on to the card, first fix the key in `src/config.py` the way you
+would in your own project (for example, read it from an environment
+variable). Then, keeping `notes.md` at home and picking MIT:
+
+```sh
+echo notes.md > leave-out.txt
+python3 unveil/checks/license.py write ~/unveil-practice --pick mit --name Mina
+git -C ~/unveil-practice add LICENSE
+python3 unveil/checks/publish.py ~/unveil-practice ~/receipt-buddy --deny leave-out.txt --author-name Mina --author-email mina@users.noreply.github.com
+python3 unveil/checks/card.py ~/receipt-buddy
+```
+
+`publish.py` checks again before it copies, and stops if the key is still
+there. `~/receipt-buddy` is the clean copy; nothing is pushed.
+
+The other scripts are `checks/show.py` (the optional short video),
 `checks/share.py` (the post page) and `checks/where.py` (where you left
 off, for coming back another day). The step-by-step instructions the AI follows are
 in [`guides/`](guides/), and the places to share are in

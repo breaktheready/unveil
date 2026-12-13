@@ -216,8 +216,22 @@ python3 unveil/checks/scan.py ~/unveil-practice --lang ko
 `NO_COLOR=1`을 쓰면 돼요.
 [gitleaks](https://github.com/gitleaks/gitleaks)가 깔려 있으면 같이 써요.
 
-다른 스크립트는 `checks/publish.py`(깨끗한 사본), `checks/card.py`(카드), `checks/license.py`(라이선스 고르기),
-`checks/show.py`(선택형 짧은 영상), `checks/share.py`(글쓰기 화면),
+카드까지 가 보려면, 먼저 `src/config.py`의 키를 내 프로젝트에서 하듯이
+고쳐 주세요(예를 들어 환경 변수에서 읽게). 그다음 `notes.md`는 내 컴퓨터에
+두고, 라이선스는 MIT로 고른다면:
+
+```sh
+echo notes.md > leave-out.txt
+python3 unveil/checks/license.py write ~/unveil-practice --pick mit --name Mina --lang ko
+git -C ~/unveil-practice add LICENSE
+python3 unveil/checks/publish.py ~/unveil-practice ~/receipt-buddy --deny leave-out.txt --author-name Mina --author-email mina@users.noreply.github.com --lang ko
+python3 unveil/checks/card.py ~/receipt-buddy --lang ko
+```
+
+`publish.py`는 사본을 만들기 전에 한 번 더 확인하고, 키가 아직 있으면
+멈춰요. `~/receipt-buddy`가 깨끗한 사본이고, 어디에도 올라가지 않아요.
+
+다른 스크립트는 `checks/show.py`(선택형 짧은 영상), `checks/share.py`(글쓰기 화면),
 `checks/where.py`(다른 날 돌아왔을 때 어디까지 했는지)예요.
 AI가 따라 하는 단계별 안내는 [`guides/`](guides/)에, 알릴 곳 안내는
 [`channels/`](channels/)에 있어요.
