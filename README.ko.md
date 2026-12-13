@@ -137,6 +137,11 @@ Claude Code나 Codex처럼 내 컴퓨터에서 명령을 실행할 수 있는 AI
 **예**를 한두 번 누르면 돼요([윈도우에서 쓰기](docs/windows.ko.md)). AI 도구가 명령을 실행할 때마다 허락을 물을 수
 있는데, 그건 나를 지키는 장치예요.
 
+붙여 넣기 전에 AI가 뭘 할지 먼저 보고 싶다면, AI가 따라 하는 건 짧은 글 한
+장이에요: [guides/SETUP.md](guides/SETUP.md). 파이썬과 git이 있는지 보고,
+없으면 내 허락을 받아 깔고, Unveil을 내 프로젝트 안 `.unveil` 폴더로 받아
+와요. 어디에 올리거나 글을 쓰지는 않아요.
+
 처음이라면 연습 프로젝트부터 해 보길 권해요. 일부러 문제 몇 개를 숨겨 둔
 작은 가짜 앱이고, 안에 든 키도 다 가짜예요. 카드가 나오는 데까지 가 보세요.
 내가 직접 올리지 않는 한 온라인에는 아무것도 나가지 않아요.
@@ -211,8 +216,22 @@ python3 unveil/checks/scan.py ~/unveil-practice --lang ko
 `NO_COLOR=1`을 쓰면 돼요.
 [gitleaks](https://github.com/gitleaks/gitleaks)가 깔려 있으면 같이 써요.
 
-다른 스크립트는 `checks/publish.py`(깨끗한 사본), `checks/card.py`(카드), `checks/license.py`(라이선스 고르기),
-`checks/show.py`(선택형 짧은 영상), `checks/share.py`(글쓰기 화면),
+카드까지 가 보려면, 먼저 `src/config.py`의 키를 내 프로젝트에서 하듯이
+고쳐 주세요(예를 들어 환경 변수에서 읽게). 그다음 `notes.md`는 내 컴퓨터에
+두고, 라이선스는 MIT로 고른다면:
+
+```sh
+echo notes.md > leave-out.txt
+python3 unveil/checks/license.py write ~/unveil-practice --pick mit --name Mina --lang ko
+git -C ~/unveil-practice add LICENSE
+python3 unveil/checks/publish.py ~/unveil-practice ~/receipt-buddy --deny leave-out.txt --author-name Mina --author-email mina@users.noreply.github.com --lang ko
+python3 unveil/checks/card.py ~/receipt-buddy --lang ko
+```
+
+`publish.py`는 사본을 만들기 전에 한 번 더 확인하고, 키가 아직 있으면
+멈춰요. `~/receipt-buddy`가 깨끗한 사본이고, 어디에도 올라가지 않아요.
+
+다른 스크립트는 `checks/show.py`(선택형 짧은 영상), `checks/share.py`(글쓰기 화면),
 `checks/where.py`(다른 날 돌아왔을 때 어디까지 했는지)예요.
 AI가 따라 하는 단계별 안내는 [`guides/`](guides/)에, 알릴 곳 안내는
 [`channels/`](channels/)에 있어요.
