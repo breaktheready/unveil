@@ -61,7 +61,8 @@ everything Unveil needs." and go to step 4.
 
 ## 3. Get what's missing
 
-Say what's missing and why, in one sentence. Then:
+Say what's missing and why, in one sentence, and ask if it's fine to install
+it. After a yes:
 
 - **Mac:** one install gives both git and Python. Run `xcode-select
   --install`, then tell the user:
