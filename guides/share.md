@@ -31,7 +31,8 @@ to the user.
    Reddit, Product Hunt and Disquiet let you add it to the post itself;
    mention that. Show HN and GeekNews are a link and text.
 
-   **Hacker News is different.** Its guidelines ask for no generated or
+   **Hacker News is different.** First ask if they have an account there with
+   some history; a brand-new one may not be able to post a Show HN. Its guidelines ask for no generated or
    AI-edited text, in posts or comments. Don't write the title or the comment
    there. Say so, then help them write it: ask why they made it, what's rough
    and what they'd like to hear, one question at a time, and let them type the

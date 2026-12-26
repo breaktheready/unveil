@@ -22,15 +22,15 @@
   <img alt="Status: early" src="https://img.shields.io/badge/status-early-orange">
 </p>
 
-<p align="center">
-  <a href="docs/demo/story/story-en.mp4"><img src="docs/demo/story/story-en.gif" alt="A 37-second story: sharing for the first time, a calm walk-through with your AI, the card, and the last step left to you" width="640"></a>
-  <br><sub>37 seconds. Click for the version with sound.</sub>
-</p>
-
 **Unveil helps you put a project on GitHub for the first time, by talking with
 the AI coding tool you already use (Claude Code, Codex and others).** It looks
 for keys and personal details, makes a clean copy to share, and helps you tell
 people about it.
+
+<p align="center">
+  <a href="docs/demo/story/story-en.mp4"><img src="docs/demo/story/story-en.gif" alt="A 37-second story: sharing for the first time, a calm walk-through with your AI, the card, and the last step left to you" width="640"></a>
+  <br><sub>37 seconds. Click for the version with sound.</sub>
+</p>
 
 You built something. Maybe over a few weekends, maybe with an AI doing half
 the typing. It works, and you'd like other people to see it.
@@ -66,8 +66,9 @@ After a short setup, it goes something like this (an example conversation):
 > **AI:** I looked through everything, old versions too. Three things to
 > look at before this goes public.
 >
-> 1. ⚠️ There's an OpenAI key in `src/config.py`. Please turn it off on the
->    OpenAI site first. Deleting it here isn't enough once it's been online.
+> 1. ⚠️ There's an OpenAI key in `src/config.py`. I can move it out of the
+>    code. If it was ever online, please also turn it off on the OpenAI site;
+>    deleting it here isn't enough then.
 > 2. An AWS key was deleted a while ago, but it's still in the project's
 >    history. The public copy will start with a clean history, so it won't
 >    come along.
@@ -121,9 +122,9 @@ goes online, made with made-up values. You watch it first. Saying no is fine.
 It needs a small recording tool called VHS; your AI tells you if it's missing.
 
 **3. Share** Suggests where your project would land well (Show HN, Reddit,
-Product Hunt, GeekNews, Disquiet), drafts the first post in that place's
-style, tells you the local rules, and opens the page to post on. You press
-the button yourself.
+Product Hunt, GeekNews, Disquiet), helps you with the first post in that
+place's style, tells you the local rules, and opens the page to post on. You
+press the button yourself.
 
 ## Get started
 
@@ -155,7 +156,7 @@ same walk-through; the skill only saves you the pasting. No Node.js? The
 sentence above does the same thing.
 </details>
 
-Curious what your AI will do before you paste? It follows one short page of
+Curious what your AI will do before you paste? It follows a page of
 plain text, [guides/SETUP.md](guides/SETUP.md): it checks for Python and git,
 gets them with your OK if they're missing, and copies Unveil into a `.unveil`
 folder in your project. It doesn't push or post anything.
@@ -279,8 +280,8 @@ the first time.
 - **Promise it caught everything.** The built-in rules know the common key
   formats. Treat it as a careful second pair of eyes, not the only one.
 - **Phone home.** No tracking, no usage data. The checks run on your machine.
-  Your AI tool still reads your files the way it always does, so the reports
-  mask key values before they reach it.
+  Unveil's reports hide key values, but your AI tool still reads your files
+  the way it always does, so it may see a key when it opens the file.
 - **Record the terminal video on Windows.** The optional short video of a
   command line tool uses a Mac and Linux recorder. On Windows you record the
   screen yourself instead (the Snipping Tool can). Everything else runs on

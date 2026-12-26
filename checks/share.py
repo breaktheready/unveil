@@ -202,7 +202,7 @@ def render(site, link, copied, has_text, lang="en", opened=True, title=""):
     else:
         steps.append(say("share_no_prefill", info["name"]))
     if has_text:
-        where = say("share_on_clipboard" if copied else "share_in_draft")
+        where = say("share_on_clipboard" if copied else "share_in_yours" if site == "hn" else "share_in_draft")
         steps.append(say("share_text", where, info["text_goes_ko"] if ko else info["text_goes"]))
     steps.append(say("share_button", info["button"]))
     paint = words.paint

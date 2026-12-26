@@ -26,7 +26,7 @@ building it.
 - Stay and answer comments for the first few hours. That's most of the value.
 
 **A good first post**
-- Title: `Show HN: <Name> – <what it does, in under 80 characters>`
+- Title: `Show HN: <Name> – <what it does>`, 80 characters at most in all
 - Link: the GitHub repo.
 - A short first comment from you: why you built it, what's rough, what you'd
   like feedback on. Three short paragraphs at most.

@@ -111,8 +111,12 @@ that fails) and pick up where they left off, as [START.md](START.md) says
 under "Coming back".
 
 If it has an `unveil-try` folder with `.unveil` inside, they've tried the
-practice project here. Work in `unveil-try` if they'd like to go on with it.
-Don't download Unveil or make the practice project again.
+practice project here. Ask whether they'd like to go on with practice or
+share a project of their own.
+
+- **Go on with practice:** work in `unveil-try`, and pick up as START.md says
+  under "Coming back". Skip steps 5 and 6; everything is already there.
+- **Their own project:** carry on below, in that project's folder.
 
 Otherwise, look at the folder you were opened in.
 
