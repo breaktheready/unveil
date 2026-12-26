@@ -32,8 +32,10 @@ SITES = {
         "params": lambda t, u, x, sub: {"u": u, "t": t},
         "filled": "title and link",
         "filled_ko": "제목과 링크",
-        "text_goes": "Post it as the first comment, right after you submit.",
-        "text_goes_ko": "제출한 바로 다음, 첫 댓글로 올려 주세요.",
+        "text_goes": "It goes in as the first comment, right after you submit. Hacker News asks for "
+                     "no AI-written text, so make sure the words are yours.",
+        "text_goes_ko": "제출한 바로 다음 첫 댓글로 올려요. Hacker News는 AI가 쓴 글을 받지 않으니, "
+                        "꼭 직접 쓴 말로 올려 주세요.",
         "button": "submit",
     },
     "reddit": {

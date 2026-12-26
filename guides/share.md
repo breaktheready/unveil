@@ -30,6 +30,12 @@ to the user.
    If they made a short video in the show step, it's in `<output>-show/`.
    Reddit, Product Hunt and Disquiet let you add it to the post itself;
    mention that. Show HN and GeekNews are a link and text.
+
+   **Hacker News is different.** Its guidelines ask for no generated or
+   AI-edited text, in posts or comments. Don't write the title or the comment
+   there. Say so, then help them write it: ask why they made it, what's rough
+   and what they'd like to hear, one question at a time, and let them type the
+   words. You can say if a fact is wrong or the title is too long.
 5. Tell them the two or three local rules that matter most, from the channel
    file, in plain words. Remind them to read the place's own rules page, since
    rules change.

@@ -17,10 +17,16 @@ problem in their words.
   join a few conversations first.
 - One community at a time. Posting the same text to many at once gets flagged.
 - Say it's yours: "I made this".
+- If AI helped you build it, look for a rule about that. Some communities
+  remove those posts.
 
-**Places that often welcome side projects:** r/SideProject, r/opensource, and
-the community for your language or tool (for example r/Python). Check each
-one's rules before posting.
+**Places to look at first:** r/SideProject, and the community for your
+language or tool (for example r/Python). Check each one's rules before
+posting.
+
+**Not r/opensource for a first project.** Since October 2026 it doesn't take
+projects made with AI or for AI, and it asks for a year of upkeep, several
+contributors and a Reddit account at least a year old.
 
 **A good first post**
 - Title: the problem and that you made something for it. "I kept losing

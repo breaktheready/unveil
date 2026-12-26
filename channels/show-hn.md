@@ -1,6 +1,7 @@
 # Show HN (Hacker News)
 
-Last checked: 2026-12. Rules page: news.ycombinator.com/showhn.html
+Last checked: 2026-12. Rules pages: news.ycombinator.com/showhn.html and
+news.ycombinator.com/newsguidelines.html
 
 **Who reads it:** developers and technical founders. Curious, direct, quick to
 spot marketing.
@@ -10,6 +11,12 @@ Open source projects, small tools, clever experiments. A personal reason for
 building it.
 
 **Local rules**
+- Write it yourself. The guidelines say "Please don't put generated text in HN
+  posts", and the same goes for comments, AI-edited ones included. A project
+  built with AI is fine if you can explain it; an AI-written post isn't.
+- No quickly made one-offs. Post something you've put real work into.
+- Brand-new accounts may not be able to post a Show HN at the moment. Join in
+  and comment for a while first.
 - The title starts with "Show HN:". Then what it is, plainly. No hype words,
   no exclamation marks.
 - It has to be something people can use or try. Not a landing page, a waiting
