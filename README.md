@@ -27,6 +27,11 @@
   <br><sub>37 seconds. Click for the version with sound.</sub>
 </p>
 
+**Unveil helps you put a project on GitHub for the first time, by talking with
+the AI coding tool you already use (Claude Code, Codex and others).** It looks
+for keys and personal details, makes a clean copy to share, and helps you tell
+people about it.
+
 You built something. Maybe over a few weekends, maybe with an AI doing half
 the typing. It works, and you'd like other people to see it.
 
@@ -37,8 +42,7 @@ things like this, and how do I not look silly?
 None of this is hard once you've done it. The first time, though, it's a
 pile of new words at once, and the easy choice is to not share at all.
 
-Unveil sits with your AI tool and walks you through the whole thing, one
-small step at a time. The safety check comes first, because everything else
+Unveil walks you through the whole thing, one small step at a time. The safety check comes first, because everything else
 waits on it. You talk the way you normally would. It checks, it explains, and
 it asks before anything goes public.
 
@@ -55,7 +59,7 @@ You open the AI tool you already use, in your project, and paste one
 sentence (it's under [Get started](#get-started)):
 
 > Help me get started with Unveil. Read
-> github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
+> https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
 
 After a short setup, it goes something like this (an example conversation):
 
@@ -89,7 +93,8 @@ Nothing has left your computer. When it feels right, the last step is yours.
 ```
 
 You put it online yourself. Then it helps you say hello: one or two places
-that suit your project, and a first post written in that place's style.
+that suit your project, and a first draft in that place's style. (Hacker News
+asks for no AI-written text, so there it asks you questions and you write.)
 It opens that site's "new post" page, with the title and link filled in
 where the site allows it. You sign in, read it once more, and press the
 button yourself.
@@ -126,7 +131,7 @@ Open an AI coding tool that can run commands on your computer, such as
 Claude Code or Codex, and paste this:
 
 > Help me get started with Unveil. Read
-> github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
+> https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
 
 That's all you do. Your AI checks your computer, gets anything that's
 missing, and brings Unveil in. If it needs you, it says so in plain words:
@@ -134,6 +139,21 @@ on a Mac without Apple's developer tools, that's one **Install** button in a
 small window, about 10 minutes. On Windows without Python or git, it's a
 **Yes** or two while Windows installs them ([more on Windows](docs/windows.md)).
 Your tool may ask before each command; that's it keeping you safe.
+
+<details>
+<summary>Would you rather install it as a skill?</summary>
+
+If your AI tool uses skills (Claude Code, Codex, Cursor and others do) and you
+have Node.js, run this once in a terminal:
+
+```sh
+npx skills add breaktheready/unveil -g
+```
+
+Then open your AI tool in your project folder and say "help me share this project". It's the
+same walk-through; the skill only saves you the pasting. No Node.js? The
+sentence above does the same thing.
+</details>
 
 Curious what your AI will do before you paste? It follows one short page of
 plain text, [guides/SETUP.md](guides/SETUP.md): it checks for Python and git,
@@ -237,6 +257,20 @@ off, for coming back another day). The step-by-step instructions the AI follows 
 in [`guides/`](guides/), and the places to share are in
 [`channels/`](channels/).
 </details>
+
+## Doesn't GitHub already check for keys?
+
+Partly, and you should keep that on. When you upload to a public project,
+GitHub [stops many known kinds of keys](https://docs.github.com/en/code-security/concepts/secret-security/push-protection)
+at the door.
+
+Unveil looks earlier, while everything is still on your computer, and it looks
+for things that aren't keys: your name in a folder path, a phone number, a
+customer in the sample data, notes that were only meant for you. Then it helps
+with the parts no scanner does: the license, the page, the first hello.
+
+If you put projects online all the time, you probably don't need it. It's for
+the first time.
 
 ## What it won't do
 

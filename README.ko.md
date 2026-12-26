@@ -54,7 +54,7 @@ Unveil은 이걸 **확인 → 깨끗한 사본 → 알리기** 세 단계로 나
 ([시작하기](#시작하기)에 있는 그 문장이에요).
 
 > Unveil 시작하게 도와줘.
-> github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.
+> https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.
 
 잠깐 준비를 마치면, 대략 이런 대화가 오가요(예시예요).
 
@@ -92,7 +92,8 @@ Unveil은 이걸 **확인 → 깨끗한 사본 → 알리기** 세 단계로 나
 
 GitHub에 올리는 건 내가 직접 해요. 그다음엔 어디에 알릴지 같이 골라요.
 프로젝트에 맞는 곳 한두 군데를 추천하고, 그곳 분위기에 맞춰 첫 글 초안을 써
-줘요. 글쓰기 화면도 열어 주고, 긱뉴스·Hacker News·Reddit은 제목과 링크까지
+줘요. (Hacker News는 AI가 쓴 글을 받지 않아서, 거기서는 AI가 질문하고 글은 내가
+써요.) 글쓰기 화면도 열어 주고, 긱뉴스·Hacker News·Reddit은 제목과 링크까지
 채워 둬요. 로그인하고, 한 번 읽어 보고, 게시 버튼은 내가 눌러요.
 
 git이나 라이선스, 보안 용어를 미리 공부할 필요는 없어요. 순서는 Unveil이
@@ -128,7 +129,7 @@ Claude Code나 Codex처럼 내 컴퓨터에서 명령을 실행할 수 있는 AI
 열고, 이 문장을 그대로 붙여 넣으세요.
 
 > Unveil 시작하게 도와줘.
-> github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.
+> https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.
 
 이게 끝이에요. AI가 컴퓨터 상태를 살펴보고, 빠진 게 있으면 챙기고, Unveil을
 받아 와요. 내가 해야 할 일이 생기면 쉬운 말로 알려 줘요. 예를 들어 맥에 애플
@@ -136,6 +137,21 @@ Claude Code나 Codex처럼 내 컴퓨터에서 명령을 실행할 수 있는 AI
 기다리면 돼요. 윈도우에 파이썬이나 git이 없으면, 윈도우가 설치하는 동안
 **예**를 한두 번 누르면 돼요([윈도우에서 쓰기](docs/windows.ko.md)). AI 도구가 명령을 실행할 때마다 허락을 물을 수
 있는데, 그건 나를 지키는 장치예요.
+
+<details>
+<summary>스킬로 설치하고 싶다면</summary>
+
+쓰는 AI 도구가 스킬을 지원하고(Claude Code, Codex, Cursor 등) Node.js가 깔려
+있다면, 터미널에서 한 번만 실행하세요.
+
+```sh
+npx skills add breaktheready/unveil -g
+```
+
+그다음 내 프로젝트 폴더에서 AI 도구를 열고 "이 프로젝트 공개하는 거 도와줘"라고 말하면
+돼요. 진행은 똑같고, 문장을 붙여 넣는 수고만 줄어요. Node.js가 없다면 위 문장을
+붙여 넣는 걸로 충분해요.
+</details>
 
 붙여 넣기 전에 AI가 뭘 할지 먼저 보고 싶다면, AI가 따라 하는 건 짧은 글 한
 장이에요: [guides/SETUP.md](guides/SETUP.md). 파이썬과 git이 있는지 보고,
@@ -236,6 +252,19 @@ python3 unveil/checks/card.py ~/receipt-buddy --lang ko
 AI가 따라 하는 단계별 안내는 [`guides/`](guides/)에, 알릴 곳 안내는
 [`channels/`](channels/)에 있어요.
 </details>
+
+## GitHub도 키를 검사해 주지 않나요?
+
+일부는 해 줘요. 켜 두시는 게 좋고요. 공개 프로젝트에 올릴 때 GitHub이
+[알려진 키를 문 앞에서 막아 줘요](https://docs.github.com/en/code-security/concepts/secret-security/push-protection).
+
+Unveil은 그보다 먼저, 모든 게 아직 내 컴퓨터에 있을 때 봐요. 그리고 키가 아닌
+것도 찾아요. 폴더 경로에 남은 내 이름, 전화번호, 예시 데이터에 섞인 고객 이름,
+나만 보려고 적어 둔 메모 같은 것들이요. 라이선스 고르기, 소개 글, 첫인사처럼
+검사 도구가 안 해 주는 일도 같이 해요.
+
+공개를 자주 해 본 분이라면 아마 필요 없을 거예요. 이건 처음인 분을 위한
+도구예요.
 
 ## 이건 안 해요
 
