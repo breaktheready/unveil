@@ -22,6 +22,17 @@ FAKE_AWS = "AKIA" + "ABCDEFGHIJKLMNOP"
 FAKE_ANT = "sk-ant-" + "api03-" + "x" * 30
 FAKE_TG = "123456789" + ":" + "AAH" + "b" * 32
 FAKE_STRIPE_TEST = "sk" + "_test_" + "51Hq" + "Z9y" * 8
+FAKE_BY_RULE = {
+    "google-api-key": ["AIza" + "Sy" + "k9Q" * 11, "AQ" + "." + "Ab8RN6" + "k9Q_" * 11],
+    "openrouter-key": ["sk-" + "or-v1-" + "ab12" * 16],
+    "ai-service-key": ["sk-" + "ab12" * 8],
+    "openai-key": ["sk-" + "proj-" + "aB3_" * 12, "sk-" + "aB3d" * 12],
+    "anthropic-key": [FAKE_ANT],
+    "supabase-key": ["sb_" + "secret_" + "aB3d" * 5 + "Zz" + "_" + "1f2e3d4c", "sbp" + "_" + "ab12" * 10],
+    "huggingface-token": ["hf" + "_" + "aBcD" * 8 + "Ef"],
+    "groq-key": ["gsk" + "_" + "aB3d" * 13],
+    "xai-key": ["xai" + "-" + "aB3d" * 20],
+}
 
 
 def sh(cwd, *cmd):
@@ -108,6 +119,22 @@ class ScanTest(unittest.TestCase):
         for rule in ["github-token", "aws-access-key", "anthropic-key", "telegram-bot-token",
                      "assigned-secret", "private-ip", "home-path", "email", "risky-file"]:
             self.assertIn(rule, got)
+
+    def test_each_ai_service_key_gets_its_own_name(self):
+        # A plain call with no "key =" beside it, the way AI tools often write it.
+        # One rule each, so nobody is sent to the wrong site to turn a key off.
+        for rule, values in FAKE_BY_RULE.items():
+            for value in values:
+                got = scan.scan_text('connect("%s")' % value, "app.js", "files", [])
+                self.assertEqual([f["rule"] for f in got], [rule], rule)
+                self.assertIn(rule, scan.MASKED_RULES)
+                self.assertNotIn(value, json.dumps(got))
+
+    def test_public_and_look_alike_values_stay_quiet(self):
+        # Supabase's publishable key is made to be public; the rest only look similar.
+        for text in ["sb_" + "publishable_" + "aB3d" * 7, "hf_hub_download", "FAQ." + "x" * 60,
+                     "xai-sdk-python", "gsk_short", "ask-me-anything-about-this-little-project"]:
+            self.assertEqual(scan.scan_text('x("%s")' % text, "app.js", "files", []), [], text)
 
     def test_secret_values_are_masked(self):
         self.write("a.py", "T = '%s'\n" % FAKE_GH)

@@ -35,8 +35,19 @@ CONTENT_RULES = [
     ("aws-access-key", "AWS access key", r"\b((?:AKIA|ASIA)[0-9A-Z]{16})\b"),
     ("github-token", "GitHub token", r"\b((?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,})\b"),
     ("anthropic-key", "Anthropic API key", r"\b(sk-ant-[A-Za-z0-9_\-]{20,})"),
-    ("openai-key", "OpenAI API key", r"\b(sk-(?:proj-)?[A-Za-z0-9_\-]{20,})"),
-    ("google-api-key", "Google API key", r"\b(AIza[0-9A-Za-z_\-]{35})\b"),
+    ("openrouter-key", "OpenRouter API key", r"\b(sk-or-[A-Za-z0-9_\-]{20,})"),
+    # DeepSeek, Qwen and a few others share this shape (sk- and 32 hex characters),
+    # so say "AI service" rather than send someone to the wrong site to turn it off.
+    ("ai-service-key", "AI service API key", r"\b(sk-[0-9a-f]{32})(?![A-Za-z0-9_\-])"),
+    ("openai-key", "OpenAI API key",
+     r"\b(sk-(?!ant-|or-|[0-9a-f]{32}(?![A-Za-z0-9_\-]))(?:proj-)?[A-Za-z0-9_\-]{20,})"),
+    # Google AI Studio has made keys that start with "AQ." since mid-2026; older ones start with "AIza".
+    ("google-api-key", "Google API key",
+     r"(?<![A-Za-z0-9_\-])(AIza[0-9A-Za-z_\-]{35}|AQ\.[0-9A-Za-z_\-]{40,})(?![A-Za-z0-9_\-])"),
+    ("supabase-key", "Supabase secret key", r"\b(sb_secret_[A-Za-z0-9_\-]{20,}|sbp_[0-9a-f]{40})"),
+    ("huggingface-token", "Hugging Face token", r"\b(hf_[A-Za-z0-9]{30,})\b"),
+    ("groq-key", "Groq API key", r"\b(gsk_[A-Za-z0-9]{40,})\b"),
+    ("xai-key", "xAI API key", r"\b(xai-[A-Za-z0-9]{40,})\b"),
     ("slack-token", "Slack token", r"\b(xox[abposr]-[A-Za-z0-9\-]{10,})"),
     ("stripe-key", "Stripe live key", r"\b((?:sk|rk)_live_[A-Za-z0-9]{20,})"),
     ("stripe-test-key", "Stripe test key", r"\b((?:sk|rk)_test_[A-Za-z0-9]{20,})"),
@@ -60,7 +71,8 @@ COMPILED = [(rid, desc, re.compile(rx)) for rid, desc, rx in CONTENT_RULES]
 
 # Secrets get masked. The rest (IPs, paths, emails) are shown so you can judge them.
 MASKED_RULES = {
-    "private-key", "aws-access-key", "github-token", "anthropic-key", "openai-key",
+    "private-key", "aws-access-key", "github-token", "anthropic-key", "openai-key", "openrouter-key",
+    "ai-service-key", "supabase-key", "huggingface-token", "groq-key", "xai-key",
     "google-api-key", "slack-token", "stripe-key", "stripe-test-key", "telegram-bot-token", "jwt",
     "url-credentials", "assigned-secret",
 }
