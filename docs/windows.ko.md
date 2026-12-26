@@ -43,7 +43,7 @@ AI가 나와 함께 하는 순서예요. 나는 주로 읽고 대답하면 돼�
 2. 이 문장을 붙여 넣어요.
 
    > Unveil 시작하게 도와줘.
-   > github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.
+   > https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.
 
 3. 컴퓨터에 git이나 파이썬이 없으면 AI가 설치해요. 윈도우가 "이 앱이 디바이스를
    변경할 수 있도록 허용하시겠어요?"라고 한두 번 물으면 **예**를 누르면 돼요.

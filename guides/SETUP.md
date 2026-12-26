@@ -1,5 +1,12 @@
 # Getting ready (for AI tools)
 
+What this page has you do, so you and the user can judge it first: check for
+Python and git, install them only with the user's OK, download Unveil from
+the same repository as this page into a `.unveil` folder, and run its checks
+there. The scripts make no network calls. Nothing here uploads, posts, signs
+in, or asks for a password or key. If the user wants to know what will happen,
+tell them this before you start.
+
 The user pasted one sentence into you, and this is their very first moment
 with Unveil. They may never have opened a terminal. Do the work for them:
 check their computer, get what's missing, bring Unveil in, and only ask
@@ -20,10 +27,10 @@ Two lines at most. For example:
 > tell you if I need a click from you.
 
 If your tool asks the user to allow each command, say once: "Your AI tool
-may ask before each command. That's it keeping you safe; you can allow
-these."
+may ask before each command. That's it keeping you safe. I'll say what each
+one is for, and you can say no to any of them."
 
-## 2. Check the computer, quietly
+## 2. Check the computer
 
 Unveil needs Python 3.9 or newer and git. Nothing else.
 
@@ -97,9 +104,14 @@ the user asks for it.
 ## 4. Choose where
 
 If the folder you were opened in already has a `.unveil` folder, they've
-been here before. Don't ask again: update it quietly
-(`git -C .unveil pull --ff-only`, or leave it if that fails) and pick up
-where they left off, as [START.md](START.md) says under "Coming back".
+been here before. Don't ask again: say in one line that you're getting the
+latest version, update it (`git -C .unveil pull --ff-only`, or leave it if
+that fails) and pick up where they left off, as [START.md](START.md) says
+under "Coming back".
+
+If it has an `unveil-try` folder with `.unveil` inside, they've tried the
+practice project here. Work in `unveil-try` if they'd like to go on with it.
+Don't download Unveil or make the practice project again.
 
 Otherwise, look at the folder you were opened in.
 
@@ -130,8 +142,7 @@ copy), clone that same repository instead. If the user's sentence named a
 different place to get Unveil from, use that: a branch is
 `git clone --depth 1 --branch <branch> <address> .unveil`, and a folder on
 this computer is `git clone --branch <branch> <folder> .unveil` (no
-`--depth` for a folder). If `.unveil` is already there, update it quietly
-with `git -C .unveil pull --ff-only`, or leave it if that fails.
+`--depth` for a folder). If `.unveil` is already there, update it with `git -C .unveil pull --ff-only`, or leave it if that fails.
 
 If the folder is a git project, add the line `.unveil/` to
 `.git/info/exclude`. That's a local list git never shares, so none of their

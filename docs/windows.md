@@ -47,7 +47,7 @@ Here's what your AI does with you, in order. You mostly read and answer.
 2. Paste this:
 
    > Help me get started with Unveil. Read
-   > github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
+   > https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
 
 3. If your computer doesn't have git or Python yet, your AI installs them.
    Windows asks "Do you want to allow this app to make changes?" once or
