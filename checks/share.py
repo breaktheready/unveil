@@ -20,6 +20,7 @@ import webbrowser
 import os
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import scan  # noqa: E402
 import words  # noqa: E402
 from urllib.parse import urlencode
 
@@ -31,8 +32,10 @@ SITES = {
         "params": lambda t, u, x, sub: {"u": u, "t": t},
         "filled": "title and link",
         "filled_ko": "제목과 링크",
-        "text_goes": "Post it as the first comment, right after you submit.",
-        "text_goes_ko": "제출한 바로 다음, 첫 댓글로 올려 주세요.",
+        "text_goes": "It goes in as the first comment, right after you submit. Hacker News asks for "
+                     "no AI-written text, so make sure the words are yours.",
+        "text_goes_ko": "제출한 바로 다음 첫 댓글로 올려요. Hacker News는 AI가 쓴 글을 받지 않으니, "
+                        "꼭 직접 쓴 말로 올려 주세요.",
         "button": "submit",
     },
     "reddit": {
@@ -199,7 +202,7 @@ def render(site, link, copied, has_text, lang="en", opened=True, title=""):
     else:
         steps.append(say("share_no_prefill", info["name"]))
     if has_text:
-        where = say("share_on_clipboard" if copied else "share_in_draft")
+        where = say("share_on_clipboard" if copied else "share_in_yours" if site == "hn" else "share_in_draft")
         steps.append(say("share_text", where, info["text_goes_ko"] if ko else info["text_goes"]))
     steps.append(say("share_button", info["button"]))
     paint = words.paint
@@ -235,8 +238,7 @@ def main(argv=None):
     text = ""
     if args.text_file:
         try:
-            with open(os.path.expanduser(args.text_file), encoding="utf-8") as f:
-                text = f.read().strip()
+            text = scan.read_text(os.path.expanduser(args.text_file)).strip()
         except (OSError, UnicodeDecodeError):
             print(words.say(lang, "share_no_text_file", args.text_file), file=sys.stderr)
             return 2

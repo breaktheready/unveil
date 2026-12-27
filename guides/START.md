@@ -62,6 +62,9 @@ itself; pass `--deny <file>` if theirs is somewhere else. Show the list as
 printed, in a code block, say in one line where you'll pick up, and go to
 that guide. It reads only.
 
+For the practice project, the card is the end. If this list then says to put
+the copy online, don't: offer to start with one of their own projects.
+
 ## Trying it first
 
 Not everyone has a project ready. If the user wants to try Unveil first, offer

@@ -22,6 +22,11 @@
   <img alt="Status: early" src="https://img.shields.io/badge/status-early-orange">
 </p>
 
+**Unveil helps you put a project on GitHub for the first time, by talking with
+the AI coding tool you already use (Claude Code, Codex and others).** It looks
+for keys and personal details, makes a clean copy to share, and helps you tell
+people about it.
+
 <p align="center">
   <a href="docs/demo/story/story-en.mp4"><img src="docs/demo/story/story-en.gif" alt="A 37-second story: sharing for the first time, a calm walk-through with your AI, the card, and the last step left to you" width="640"></a>
   <br><sub>37 seconds. Click for the version with sound.</sub>
@@ -37,8 +42,7 @@ things like this, and how do I not look silly?
 None of this is hard once you've done it. The first time, though, it's a
 pile of new words at once, and the easy choice is to not share at all.
 
-Unveil sits with your AI tool and walks you through the whole thing, one
-small step at a time. The safety check comes first, because everything else
+Unveil walks you through the whole thing, one small step at a time. The safety check comes first, because everything else
 waits on it. You talk the way you normally would. It checks, it explains, and
 it asks before anything goes public.
 
@@ -55,15 +59,16 @@ You open the AI tool you already use, in your project, and paste one
 sentence (it's under [Get started](#get-started)):
 
 > Help me get started with Unveil. Read
-> github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
+> https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
 
 After a short setup, it goes something like this (an example conversation):
 
 > **AI:** I looked through everything, old versions too. Three things to
 > look at before this goes public.
 >
-> 1. ⚠️ There's an OpenAI key in `src/config.py`. Please turn it off on the
->    OpenAI site first. Deleting it here isn't enough once it's been online.
+> 1. ⚠️ There's an OpenAI key in `src/config.py`. I can move it out of the
+>    code. If it was ever online, please also turn it off on the OpenAI site;
+>    deleting it here isn't enough then.
 > 2. An AWS key was deleted a while ago, but it's still in the project's
 >    history. The public copy will start with a clean history, so it won't
 >    come along.
@@ -89,7 +94,8 @@ Nothing has left your computer. When it feels right, the last step is yours.
 ```
 
 You put it online yourself. Then it helps you say hello: one or two places
-that suit your project, and a first post written in that place's style.
+that suit your project, and a first draft in that place's style. (Hacker News
+asks for no AI-written text, so there it asks you questions and you write.)
 It opens that site's "new post" page, with the title and link filled in
 where the site allows it. You sign in, read it once more, and press the
 button yourself.
@@ -116,9 +122,9 @@ goes online, made with made-up values. You watch it first. Saying no is fine.
 It needs a small recording tool called VHS; your AI tells you if it's missing.
 
 **3. Share** Suggests where your project would land well (Show HN, Reddit,
-Product Hunt, GeekNews, Disquiet), drafts the first post in that place's
-style, tells you the local rules, and opens the page to post on. You press
-the button yourself.
+Product Hunt, GeekNews, Disquiet), helps you with the first post in that
+place's style, tells you the local rules, and opens the page to post on. You
+press the button yourself.
 
 ## Get started
 
@@ -126,7 +132,7 @@ Open an AI coding tool that can run commands on your computer, such as
 Claude Code or Codex, and paste this:
 
 > Help me get started with Unveil. Read
-> github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
+> https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
 
 That's all you do. Your AI checks your computer, gets anything that's
 missing, and brings Unveil in. If it needs you, it says so in plain words:
@@ -134,6 +140,26 @@ on a Mac without Apple's developer tools, that's one **Install** button in a
 small window, about 10 minutes. On Windows without Python or git, it's a
 **Yes** or two while Windows installs them ([more on Windows](docs/windows.md)).
 Your tool may ask before each command; that's it keeping you safe.
+
+<details>
+<summary>Would you rather install it as a skill?</summary>
+
+If your AI tool uses skills (Claude Code, Codex, Cursor and others do) and you
+have Node.js, run this once in a terminal:
+
+```sh
+npx skills add breaktheready/unveil -g
+```
+
+Then open your AI tool in your project folder and say "help me share this project". It's the
+same walk-through; the skill only saves you the pasting. No Node.js? The
+sentence above does the same thing.
+</details>
+
+Curious what your AI will do before you paste? It follows a page of
+plain text, [guides/SETUP.md](guides/SETUP.md): it checks for Python and git,
+gets them with your OK if they're missing, and copies Unveil into a `.unveil`
+folder in your project. It doesn't push or post anything.
 
 Then it offers a practice project first: a small made-up app with a few
 problems hidden on purpose. The keys in it are fake. Go all the way to the
@@ -211,13 +237,41 @@ text; if color codes still show up there, `NO_COLOR=1` works there too. If
 [gitleaks](https://github.com/gitleaks/gitleaks) is installed, the scanner
 uses it too.
 
-The other scripts are `checks/publish.py` (the clean copy),
-`checks/card.py` (the card), `checks/license.py` (picking a license), `checks/show.py` (the optional short video),
+To go on to the card, first fix the key in `src/config.py` the way you
+would in your own project (for example, read it from an environment
+variable). Then, keeping `notes.md` at home and picking MIT:
+
+```sh
+echo notes.md > leave-out.txt
+python3 unveil/checks/license.py write ~/unveil-practice --pick mit --name Mina
+git -C ~/unveil-practice add LICENSE
+python3 unveil/checks/publish.py ~/unveil-practice ~/receipt-buddy --deny leave-out.txt --author-name Mina --author-email mina@users.noreply.github.com
+python3 unveil/checks/card.py ~/receipt-buddy
+```
+
+`publish.py` checks again before it copies, and stops if the key is still
+there. `~/receipt-buddy` is the clean copy; nothing is pushed.
+
+The other scripts are `checks/show.py` (the optional short video),
 `checks/share.py` (the post page) and `checks/where.py` (where you left
 off, for coming back another day). The step-by-step instructions the AI follows are
 in [`guides/`](guides/), and the places to share are in
 [`channels/`](channels/).
 </details>
+
+## Doesn't GitHub already check for keys?
+
+Partly, and you should keep that on. When you upload to a public project,
+GitHub [stops many known kinds of keys](https://docs.github.com/en/code-security/concepts/secret-security/push-protection)
+at the door.
+
+Unveil looks earlier, while everything is still on your computer, and it looks
+for things that aren't keys: your name in a folder path, a phone number, a
+customer in the sample data, notes that were only meant for you. Then it helps
+with the parts no scanner does: the license, the page, the first hello.
+
+If you put projects online all the time, you probably don't need it. It's for
+the first time.
 
 ## What it won't do
 
@@ -226,8 +280,8 @@ in [`guides/`](guides/), and the places to share are in
 - **Promise it caught everything.** The built-in rules know the common key
   formats. Treat it as a careful second pair of eyes, not the only one.
 - **Phone home.** No tracking, no usage data. The checks run on your machine.
-  Your AI tool still reads your files the way it always does, so the reports
-  mask key values before they reach it.
+  Unveil's reports hide key values, but your AI tool still reads your files
+  the way it always does, so it may see a key when it opens the file.
 - **Record the terminal video on Windows.** The optional short video of a
   command line tool uses a Mac and Linux recorder. On Windows you record the
   screen yourself instead (the Snipping Tool can). Everything else runs on

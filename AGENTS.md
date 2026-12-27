@@ -15,6 +15,8 @@ Read this before changing anything. Keep changes small.
 - `guides/` Step-by-step instructions that an AI tool follows when a user runs
   the kit on *their* project. Treat edits here like code: they change what
   other people's agents do.
+- `skills/unveil/SKILL.md` A short door for AI tools that use skills. It only
+  points to `guides/`; keep the steps there, not here.
 - `channels/` One file per place to post (show-hn.md, reddit.md ...). Plain
   reference text. Must not contain commands to run.
 - `templates/` Files we copy into a user's public repo.

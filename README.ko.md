@@ -22,14 +22,14 @@
   <img alt="Status: early" src="https://img.shields.io/badge/status-early-orange">
 </p>
 
+**만든 건 있는데, 공개는 처음이라 망설여지세요?**
+Unveil은 쓰던 AI 코딩 도구(Claude Code, Codex 등)와 대화하면서, 내 프로젝트를
+GitHub에 처음 공개하는 과정을 끝까지 같이 해 주는 도구예요.
+
 <p align="center">
   <a href="docs/demo/story/story-ko.mp4"><img src="docs/demo/story/story-ko.gif" alt="37초 이야기: 처음 공개하는 막막함, AI와 한 걸음씩, 카드, 그리고 내 몫으로 남은 마지막 한 걸음" width="640"></a>
   <br><sub>37초예요. 누르면 소리 있는 영상이 열려요.</sub>
 </p>
-
-**만든 건 있는데, 공개는 처음이라 망설여지세요?**
-Unveil은 쓰던 AI 코딩 도구(Claude Code, Codex 등)와 대화하면서, 내 프로젝트를
-GitHub에 처음 공개하는 과정을 처음부터 끝까지 같이 해 주는 도구예요.
 
 AI랑 주말 몇 번 붙잡고 만든 게 잘 돌아가요. 이제 남들한테도 보여 주고 싶은데,
 막상 공개하려니 손이 멈춰요.
@@ -54,7 +54,7 @@ Unveil은 이걸 **확인 → 깨끗한 사본 → 알리기** 세 단계로 나
 ([시작하기](#시작하기)에 있는 그 문장이에요).
 
 > Unveil 시작하게 도와줘.
-> github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.
+> https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.
 
 잠깐 준비를 마치면, 대략 이런 대화가 오가요(예시예요).
 
@@ -92,7 +92,8 @@ Unveil은 이걸 **확인 → 깨끗한 사본 → 알리기** 세 단계로 나
 
 GitHub에 올리는 건 내가 직접 해요. 그다음엔 어디에 알릴지 같이 골라요.
 프로젝트에 맞는 곳 한두 군데를 추천하고, 그곳 분위기에 맞춰 첫 글 초안을 써
-줘요. 글쓰기 화면도 열어 주고, 긱뉴스·Hacker News·Reddit은 제목과 링크까지
+줘요. (Hacker News는 AI가 쓴 글을 받지 않아서, 거기서는 AI가 질문하고 글은 내가
+써요.) 글쓰기 화면도 열어 주고, 긱뉴스·Hacker News·Reddit은 제목과 링크까지
 채워 둬요. 로그인하고, 한 번 읽어 보고, 게시 버튼은 내가 눌러요.
 
 git이나 라이선스, 보안 용어를 미리 공부할 필요는 없어요. 순서는 Unveil이
@@ -116,7 +117,7 @@ git이나 라이선스, 보안 용어를 미리 공부할 필요는 없어요. �
 녹화 도구가 필요한데, 없으면 AI가 알려 줘요.
 
 **3. 알리기** Show HN, Reddit, Product Hunt, 긱뉴스, 디스콰이엇 중에 내
-프로젝트와 잘 맞는 곳을 골라 주고, 그곳 분위기에 맞춘 첫 글 초안과 지켜야 할
+프로젝트와 잘 맞는 곳을 골라 주고, 그곳 분위기에 맞는 첫 글을 같이 준비하고 지켜야 할
 규칙을 알려 줘요. 글쓰기 화면까지 열어 주고, 게시는 내가 해요.
 
 속은 단순해요. 파이썬 스크립트 몇 개와 AI가 읽는 안내서가 전부예요. 스크립트는
@@ -128,7 +129,7 @@ Claude Code나 Codex처럼 내 컴퓨터에서 명령을 실행할 수 있는 AI
 열고, 이 문장을 그대로 붙여 넣으세요.
 
 > Unveil 시작하게 도와줘.
-> github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.
+> https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.
 
 이게 끝이에요. AI가 컴퓨터 상태를 살펴보고, 빠진 게 있으면 챙기고, Unveil을
 받아 와요. 내가 해야 할 일이 생기면 쉬운 말로 알려 줘요. 예를 들어 맥에 애플
@@ -137,6 +138,26 @@ Claude Code나 Codex처럼 내 컴퓨터에서 명령을 실행할 수 있는 AI
 **예**를 한두 번 누르면 돼요([윈도우에서 쓰기](docs/windows.ko.md)). AI 도구가 명령을 실행할 때마다 허락을 물을 수
 있는데, 그건 나를 지키는 장치예요.
 
+<details>
+<summary>스킬로 설치하고 싶다면</summary>
+
+쓰는 AI 도구가 스킬을 지원하고(Claude Code, Codex, Cursor 등) Node.js가 깔려
+있다면, 터미널에서 한 번만 실행하세요.
+
+```sh
+npx skills add breaktheready/unveil -g
+```
+
+그다음 내 프로젝트 폴더에서 AI 도구를 열고 "이 프로젝트 공개하는 거 도와줘"라고 말하면
+돼요. 진행은 똑같고, 문장을 붙여 넣는 수고만 줄어요. Node.js가 없다면 위 문장을
+붙여 넣는 걸로 충분해요.
+</details>
+
+붙여 넣기 전에 AI가 뭘 할지 먼저 보고 싶다면, AI가 따라 하는 건 글 한
+장이에요: [guides/SETUP.md](guides/SETUP.md). 파이썬과 git이 있는지 보고,
+없으면 내 허락을 받아 깔고, Unveil을 내 프로젝트 안 `.unveil` 폴더로 받아
+와요. 어디에 올리거나 글을 쓰지는 않아요.
+
 처음이라면 연습 프로젝트부터 해 보길 권해요. 일부러 문제 몇 개를 숨겨 둔
 작은 가짜 앱이고, 안에 든 키도 다 가짜예요. 카드가 나오는 데까지 가 보세요.
 내가 직접 올리지 않는 한 온라인에는 아무것도 나가지 않아요.
@@ -144,7 +165,7 @@ Claude Code나 Codex처럼 내 컴퓨터에서 명령을 실행할 수 있는 AI
 <details>
 <summary>윈도우에서 보기 (2분)</summary>
 
-Unveil 스크립트를 깃허브 클라우드의 윈도우 컴퓨터에서 연습 프로젝트의 가짜 키로
+Unveil 스크립트를 GitHub 클라우드의 윈도우 컴퓨터에서 연습 프로젝트의 가짜 키로
 돌린 화면이에요. 자막은 한국어와 영어예요. AI와 함께 쓸 때는 같은 단계를 AI
 대화창에서 보게 돼요.
 
@@ -211,26 +232,53 @@ python3 unveil/checks/scan.py ~/unveil-practice --lang ko
 `NO_COLOR=1`을 쓰면 돼요.
 [gitleaks](https://github.com/gitleaks/gitleaks)가 깔려 있으면 같이 써요.
 
-다른 스크립트는 `checks/publish.py`(깨끗한 사본), `checks/card.py`(카드), `checks/license.py`(라이선스 고르기),
-`checks/show.py`(선택형 짧은 영상), `checks/share.py`(글쓰기 화면),
+카드까지 가 보려면, 먼저 `src/config.py`의 키를 내 프로젝트에서 하듯이
+고쳐 주세요(예를 들어 환경 변수에서 읽게). 그다음 `notes.md`는 내 컴퓨터에
+두고, 라이선스는 MIT로 고른다면:
+
+```sh
+echo notes.md > leave-out.txt
+python3 unveil/checks/license.py write ~/unveil-practice --pick mit --name Mina --lang ko
+git -C ~/unveil-practice add LICENSE
+python3 unveil/checks/publish.py ~/unveil-practice ~/receipt-buddy --deny leave-out.txt --author-name Mina --author-email mina@users.noreply.github.com --lang ko
+python3 unveil/checks/card.py ~/receipt-buddy --lang ko
+```
+
+`publish.py`는 사본을 만들기 전에 한 번 더 확인하고, 키가 아직 있으면
+멈춰요. `~/receipt-buddy`가 깨끗한 사본이고, 어디에도 올라가지 않아요.
+
+다른 스크립트는 `checks/show.py`(선택형 짧은 영상), `checks/share.py`(글쓰기 화면),
 `checks/where.py`(다른 날 돌아왔을 때 어디까지 했는지)예요.
 AI가 따라 하는 단계별 안내는 [`guides/`](guides/)에, 알릴 곳 안내는
 [`channels/`](channels/)에 있어요.
 </details>
 
+## GitHub도 키를 검사해 주지 않나요?
+
+일부는 해 줘요. 켜 두시는 게 좋고요. 공개 프로젝트에 올릴 때 GitHub이
+[알려진 키를 문 앞에서 막아 줘요](https://docs.github.com/en/code-security/concepts/secret-security/push-protection).
+
+Unveil은 그보다 먼저, 모든 게 아직 내 컴퓨터에 있을 때 봐요. 그리고 키가 아닌
+것도 찾아요. 폴더 경로에 남은 내 이름, 전화번호, 예시 데이터에 섞인 고객 이름,
+나만 보려고 적어 둔 메모 같은 것들이요. 라이선스 고르기, 소개 글, 첫인사처럼
+검사 도구가 안 해 주는 일도 같이 해요.
+
+공개를 자주 해 본 분이라면 아마 필요 없을 거예요. 이건 처음인 분을 위한
+도구예요.
+
 ## 이건 안 해요
 
 - **대신 글 올리기.** 지금도, 앞으로도 안 해요. 대신 쓴 글은 커뮤니티가 금방
-  알아채고, 걸리는 건 내 이름이니까요.
-- **다 잡았다고 장담하기.** 기본 규칙은 흔한 키 형식만 알아요. 꼼꼼한 두 번째
-  눈으로 써 주세요. 이것 하나만 믿지는 마시고요.
+  알아채고, 그 글에는 내 이름이 걸려 있으니까요.
+- **다 잡았다고 장담하기.** 기본 규칙은 흔한 키 형식만 알아요. 한 번 더
+  꼼꼼히 봐 주는 도구로 생각하고, 이것 하나만 믿지는 마세요.
 - **몰래 정보 보내기.** 추적도, 사용 기록 수집도 없어요. 확인은 전부 내 컴퓨터
-  안에서 해요. 다만 쓰던 AI 도구는 평소처럼 파일을 읽기 때문에, 결과에서 키
-  값은 가려서 보여 줘요.
+  안에서 해요. Unveil이 보여 주는 결과에서는 키 값을 가려요. 다만 쓰던 AI
+  도구는 평소처럼 파일을 읽으니, 파일을 열 때 키를 볼 수도 있어요.
 - **윈도우에서 터미널 영상 찍기.** 명령어로 쓰는 프로그램의 짧은 영상은 맥과
   리눅스용 녹화 도구로 만들어요. 윈도우에서는 화면을 직접 녹화하면 돼요
   (캡처 도구로 할 수 있어요). 나머지는 윈도우의 PowerShell이나 Git Bash에서
-  돌아가요. WSL에서도 될 텐데, 아직 해 본 사람은 없어요. 고치자는 제안이 올라올 때마다 깃허브 클라우드의 윈도우
+  돌아가요. WSL에서도 될 텐데, 아직 해 본 사람은 없어요. 고치자는 제안이 올라올 때마다 GitHub 클라우드의 윈도우
   서버에서 처음부터 끝까지 돌려 보지만, 집에 있는 PC로 직접 해 본 사람은 아직
   없어요. 이상한 점이 있으면 꼭 알려 주세요.
 

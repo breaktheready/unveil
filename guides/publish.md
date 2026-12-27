@@ -61,7 +61,9 @@ themselves.
      then **Settings**, then **Emails**. Under "Keep my email addresses
      private" there's an address that ends in `@users.noreply.github.com`.
      Ask them to tick that box and paste the address to you. The name can be
-     their GitHub name.
+     their GitHub name. The box matters later too: without it, pressing
+     **Merge** or editing a file on github.com can write their real email into
+     the public history.
    - **No GitHub account yet:** they'll need one to put the project online.
      Suggest they make one now at github.com (free), then find the address as
      above. Wait for them; don't make the account for them.
