@@ -1,5 +1,5 @@
 # The one-command demo, as a still picture and a short GIF, in Korean.
-# Every key on screen is fake. See docs/demo/disquiet.ko.md.
+# Every key on screen is fake.
 #
 # Make it (from the repo root; needs vhs, https://github.com/charmbracelet/vhs):
 #   vhs docs/demo/quick.tape

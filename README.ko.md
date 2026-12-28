@@ -83,7 +83,54 @@ python3 unveil/checks/demo.py --lang ko
   내 컴퓨터에 남는 것: .env, notes.md
 ```
 
-[처음부터 끝까지 전체 화면 보기](docs/demo/disquiet.ko.md#화면-1-정리-전과-후)
+<details>
+<summary>처음부터 끝까지 전체 화면 보기</summary>
+
+<!-- real output: demo -->
+```text
+Unveil 맛보기
+Receipt Buddy라는 작은 가짜 앱을 GitHub에 올리려는 참이에요. 안에 든 키는 다 가짜예요.
+임시 폴더에 만들었고, 벌써 깨끗이 치웠어요.
+
+ 지금 그대로  이대로 올리면 이것들도 같이 나가요. 찾은 것: 6개
+
+  ! OpenAI API 키                    .env:1                       sk-p…(44자)
+  ! OpenAI API 키                    src/config.py:2              sk-p…(44자)
+  ! AWS 접근 키                      aws.txt                      AKIA…(20자)  (예전 버전에만 있어요)
+  ! 환경 설정 파일                   .env                         .env
+  ? 내부 네트워크 주소               notes.md:3                   192.168.0.12
+  ? 사용자 이름이 보이는 폴더 경로   notes.md:4                   /Users/mina/
+
+ 정리  여기서는 대신 골랐어요. 내 프로젝트에서는 하나씩 직접 정해요.
+
+  ✓ src/config.py의 키는 이제 환경 변수에서 읽어요
+  ✓ notes.md는 내 컴퓨터에만 남아요
+  ✓ MIT 라이선스를 넣어서 다른 사람도 쓸 수 있어요
+  ✓ 새 기록으로 시작한 깨끗한 사본이라, 예전에 지운 키는 따라가지 않아요
+
+ 정리한 뒤  깨끗한 사본을 기록까지 다시 확인했어요. 찾은 것: 0개
+
+공개하면 이렇게 보여요.
+
+  ──────────────────────────────────────
+  Receipt Buddy
+  영수증 폴더를 깔끔한 월별 요약으로 바꿔 줘요.
+
+  파일 4개 · 새 기록으로 시작 · MIT 라이선스
+  ──────────────────────────────────────
+  내 컴퓨터에 남는 것: .env, notes.md
+
+아무것도 컴퓨터 밖으로 나가지 않았어요. 공개는 마음이 정해졌을 때 직접 하시면 돼요.
+
+이제 내 프로젝트 차례예요
+
+  내 프로젝트에서 AI 코딩 도구를 열고, 이 문장을 붙여 넣으세요:
+  Unveil 시작하게 도와줘. https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.
+
+  직접 보고 싶다면 맨 끝에 내 폴더를 적으면 돼요. 읽기만 해요:
+  python3 unveil/checks/scan.py my-project --lang ko
+```
+</details>
 
 <details>
 <summary>터미널에서 돌아가는 모습 보기</summary>
