@@ -27,8 +27,8 @@ class FilmTest(unittest.TestCase):
     def frame(self, t, lang):
         return letters(film.draw(t, lang, LINE, *self.seen[lang]))
 
-    def test_it_is_between_20_and_30_seconds(self):
-        self.assertTrue(20 <= film.SECONDS <= 30)
+    def test_it_is_between_24_and_27_seconds(self):
+        self.assertTrue(24 <= film.SECONDS <= 27)
 
     def test_six_real_findings_then_zero(self):
         for lang in words.LANGS:

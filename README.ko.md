@@ -9,7 +9,7 @@
 
 **만든 건 보여 주고, API 키와 내 이름은 지켜요.**
 
-<a href="docs/demo/film-ko.mp4"><img src="docs/demo/film-ko.gif" alt="30초 영상. 공개 버튼 앞에서 손이 멈춰요. Unveil이 연습용 앱에서 여섯 가지를 찾고, 하나씩 정리한 뒤 다시 확인하면 0이에요. 마지막에는 붙여 넣을 시작 문장이 나와요." width="100%"></a>
+<a href="docs/demo/film-ko.svg"><img src="docs/demo/film-ko.svg" alt="26초 영상. 공개 버튼 앞에서 손이 멈춰요. Unveil이 연습용 앱에서 여섯 가지를 찾고, 하나씩 정리한 뒤 다시 확인하면 0이에요. 마지막에는 붙여 넣을 시작 문장이 나와요." width="100%"></a>
 
 **이런 분을 위해 만들었어요.** AI 코딩 도구로 뭔가 만들었는데, 공개는 한 번도 안 해
 본 분이요. GitHub에 올리기 전에 같이 살펴보고, 공개해도 되는 깨끗한 사본을 만들어 줘요.
@@ -135,7 +135,7 @@ Receipt Buddy라는 작은 가짜 앱을 GitHub에 올리려는 참이에요. �
 <details>
 <summary>터미널에서 돌아가는 모습 보기</summary>
 
-<a href="docs/demo/quick-ko.mp4"><img src="docs/demo/quick-ko.gif" alt="터미널 화면: 정리 전 여섯 가지, 정리, 정리한 뒤 0개, 카드, 붙여 넣을 문장" width="100%"></a>
+<a href="docs/demo/quick-ko.svg"><img src="docs/demo/quick-ko.svg" alt="터미널 화면: 정리 전 여섯 가지, 정리, 정리한 뒤 0개, 카드, 붙여 넣을 문장" width="100%"></a>
 </details>
 
 ## 처음이면 왜 막막할까요
