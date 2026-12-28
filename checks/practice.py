@@ -51,7 +51,9 @@ README_KO = ("# Receipt Buddy\n\n영수증 폴더를 깔끔한 월별 요약으�
 def git(root, *args):
     env = dict(os.environ, GIT_AUTHOR_NAME="Practice", GIT_AUTHOR_EMAIL="practice@example.com",
                GIT_COMMITTER_NAME="Practice", GIT_COMMITTER_EMAIL="practice@example.com")
-    subprocess.run(["git", *args], cwd=root, check=True, capture_output=True, env=env)
+    # Someone's own git settings (signed commits, hooks) shouldn't stop a practice run.
+    quiet = ["-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"]
+    subprocess.run(["git", *quiet, *args], cwd=root, check=True, capture_output=True, env=env)
 
 
 def main(argv=None):
@@ -73,7 +75,8 @@ def main(argv=None):
             f.write(text)
     git(root, "init", "-q", "--template=")
     git(root, "symbolic-ref", "HEAD", "refs/heads/main")
-    git(root, "add", "-A")
+    # --force: many people have git ignore .env everywhere, and here it's one of the planted problems.
+    git(root, "add", "-A", "--force")
     git(root, "commit", "-q", "-m", "First version")
     os.remove(os.path.join(root, "aws.txt"))
     git(root, "add", "-A")
@@ -81,6 +84,9 @@ def main(argv=None):
     print(words.paint(words.say(lang, "practice_ready", words.home(root)), "bold", "green"))
     print(words.say(lang, "practice_what"))
     print(words.say(lang, "practice_fake"))
+    print("")
+    asked = ["--lang", lang] if args.lang else []
+    print(words.say(lang, "practice_next", words.run_line("scan.py", words.home(root), *asked)))
     return 0
 
 

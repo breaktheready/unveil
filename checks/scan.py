@@ -48,7 +48,14 @@ CONTENT_RULES = [
     ("huggingface-token", "Hugging Face token", r"\b(hf_[A-Za-z0-9]{30,})\b"),
     ("groq-key", "Groq API key", r"\b(gsk_[A-Za-z0-9]{40,})\b"),
     ("xai-key", "xAI API key", r"\b(xai-[A-Za-z0-9]{40,})\b"),
+    ("npm-token", "npm token", r"\b(npm_[A-Za-z0-9]{36})\b"),
+    ("gitlab-token", "GitLab token", r"\b(glpat-[A-Za-z0-9_\-]{20,})"),
+    ("sendgrid-key", "SendGrid API key", r"\b(SG\.[A-Za-z0-9_\-]{22}\.[A-Za-z0-9_\-]{43})"),
     ("slack-token", "Slack token", r"\b(xox[abposr]-[A-Za-z0-9\-]{10,})"),
+    # Anyone who has one of these addresses can post to the channel, so its last part is a secret.
+    ("webhook-url", "Discord or Slack webhook address",
+     r"(?:\bdiscord(?:app)?\.com/api/(?:v\d+/)?webhooks/\d+/|\bhooks\.slack\.com/(?:services|workflows|triggers)/)"
+     r"([A-Za-z0-9_\-/]{20,})"),
     ("stripe-key", "Stripe live key", r"\b((?:sk|rk)_live_[A-Za-z0-9]{20,})"),
     ("stripe-test-key", "Stripe test key", r"\b((?:sk|rk)_test_[A-Za-z0-9]{20,})"),
     ("telegram-bot-token", "Telegram bot token", r"\b(\d{8,10}:[A-Za-z0-9_\-]{35})\b"),
@@ -73,6 +80,7 @@ COMPILED = [(rid, desc, re.compile(rx)) for rid, desc, rx in CONTENT_RULES]
 MASKED_RULES = {
     "private-key", "aws-access-key", "github-token", "anthropic-key", "openai-key", "openrouter-key",
     "ai-service-key", "supabase-key", "huggingface-token", "groq-key", "xai-key",
+    "npm-token", "gitlab-token", "sendgrid-key", "webhook-url",
     "google-api-key", "slack-token", "stripe-key", "stripe-test-key", "telegram-bot-token", "jwt",
     "url-credentials", "assigned-secret",
 }
@@ -305,8 +313,10 @@ def scan_history(root, ignore, current):
     """Lines that were ever added in any commit. Only reports what the current files don't already show."""
     if not is_git_repo(root):
         return []
+    # Ask for the a/ and b/ prefixes: with diff.noprefix in someone's git settings
+    # they'd be missing, and every old key would be skipped without a word.
     log = git(root, "log", "--all", "-p", "-U0", "--no-color", "--no-ext-diff",
-              "--format=commit %H", "--diff-filter=AM")
+              "--src-prefix=a/", "--dst-prefix=b/", "--format=commit %H", "--diff-filter=AM")
     if log.returncode != 0:
         return []
     seen = {(f["rule"], f["path"], f["match"]) for f in current}
@@ -362,7 +372,7 @@ def run_gitleaks(root):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Scan a project for things you shouldn't publish.")
-    ap.add_argument("path")
+    ap.add_argument("path", nargs="?", help="the project folder")
     ap.add_argument("--json", action="store_true", help="print machine-readable JSON")
     ap.add_argument("--no-history", action="store_true", help="skip git history")
     ap.add_argument("--no-gitleaks", action="store_true", help="don't use gitleaks even if installed")
@@ -370,12 +380,18 @@ def main(argv=None):
     ap.add_argument("--lang", help="en or ko (default: UNVEIL_LANG, then the system language)")
     args = ap.parse_args(argv)
     lang = words.pick(args.lang)
-    deny = read_patterns(args.deny) if args.deny else []
-
+    asked = ["--lang", lang] if args.lang else []
+    if not args.path:
+        print(words.say(lang, "scan_no_path", words.run_line("scan.py", "my-project", *asked)), file=sys.stderr)
+        return 2
     root = os.path.abspath(os.path.expanduser(args.path))
     if not os.path.isdir(root):
         print(words.say(lang, "no_folder", args.path), file=sys.stderr)
         return 2
+    if args.deny and not os.path.isfile(args.deny):
+        print(words.say(lang, "no_deny_file", args.deny), file=sys.stderr)
+        return 2
+    deny = read_patterns(args.deny) if args.deny else []
 
     ignore = load_ignore(root)
     findings = scan_files(root, ignore)
@@ -395,6 +411,10 @@ def main(argv=None):
                      deny=deny), end="")
         if used_gitleaks:
             print(words.say(lang, "gitleaks_yes"))
+        if all(f["stays_behind"] for f in findings):
+            denied = ["--deny", words.home(os.path.abspath(args.deny))] if args.deny else []
+            print("\n" + words.say(lang, "next_clear",
+                                   words.run_line("where.py", words.home(root), *(denied + asked))))
     return 1 if any(not f["stays_behind"] for f in findings) else 0
 
 
@@ -406,17 +426,65 @@ def is_urgent(f):
     return f["rule"] in URGENT_RULES or f["rule"].startswith("gitleaks:")
 
 
-def report(findings, history=True, closing=None, lang="en", deny=()):
-    """Plain-words report for people. Rule ids stay at the end of each line for the AI."""
-    say = lambda key, *a: words.say(lang, key, *a)  # noqa: E731
-    looked = say("looked_history" if history else "looked_files")
-    # One problem, one line: a key can match two rules on the same spot.
+def distinct(findings):
+    """One problem, one line: a key can match two rules on the same spot."""
     seen, unique = set(), []
     for f in findings:
         spot = (f["path"], f["line"], f["match"], f["where"])
         if spot not in seen:
             seen.add(spot)
             unique.append(f)
+    return unique
+
+
+def place(f):
+    return (f["path"] or "") + (":%d" % f["line"] if f["line"] else "")
+
+
+def row(f, lang="en"):
+    """One finding in columns: what it is, where, and the (masked) value."""
+    name = words.cut(words.what(lang, f["what"]), 32)
+    shown = f["match"]
+    if lang == "ko":
+        shown = re.sub(r"…\((\d+) chars\)$", "…(\\1자)", shown)
+    old = "  " + words.say(lang, "old_version") if f["where"] != "files" else ""
+    return "%s %s %s%s" % (words.pad(name, 32), words.pad(place(f), 28), shown, old)
+
+
+# The mark and color of each group: fix it, look at it, nothing to do.
+URGENT_MARK, CHECK_MARK, BEHIND_MARK = ("!", "red"), ("?",), ("✓", "green")
+
+
+def summary(urgent, check, behind, lang):
+    """The counts at a glance, between two lines like the card's."""
+    rule = "  " + words.paint("─" * 38, "dim")
+    lines = [rule]
+    for items, mark, key in ((urgent, URGENT_MARK, "sum_urgent"), (check, CHECK_MARK, "sum_check"),
+                             (behind, BEHIND_MARK, "sum_behind")):
+        if items:
+            lines.append("  %s %s  %s" % (words.badge(*mark), words.paint("%2d" % len(items), "bold"),
+                                          words.say(lang, key)))
+    return lines + [rule]
+
+
+def next_steps(urgent, check, lang):
+    """What a person working alone does now. An AI tool follows guides/review.md instead."""
+    steps = []
+    if urgent:
+        places = list(dict.fromkeys(place(f) for f in urgent))
+        steps.append(words.say(lang, "next_fix", ", ".join(places[:3]) + (" …" if len(places) > 3 else "")))
+    if check:
+        steps.append(words.say(lang, "next_look", "%s:%s" % (check[0]["rule"], check[0]["path"])))
+    steps.append(words.say(lang, "next_again"))
+    return ([words.paint(words.say(lang, "next_head"), "bold")]
+            + ["  %d. %s" % (n, s) for n, s in enumerate(steps, 1)] + ["", words.say(lang, "next_ai"), ""])
+
+
+def report(findings, history=True, closing=None, lang="en", deny=()):
+    """Plain-words report for people. Rule ids stay at the end of each line for the AI."""
+    say = lambda key, *a: words.say(lang, key, *a)  # noqa: E731
+    looked = say("looked_history" if history else "looked_files")
+    unique = distinct(findings)
     behind = [f for f in unique if f.get("stays_behind", stays_behind(f, deny))]
     left = [f for f in unique if f not in behind]
     urgent = [f for f in left if is_urgent(f)]
@@ -426,20 +494,13 @@ def report(findings, history=True, closing=None, lang="en", deny=()):
 
     paint = words.paint
 
-    def block(title, items, tone):
+    def block(title, items, mark, tone):
         if not items:
             return
-        lines.append(paint(title, "bold", *tone))
+        lines.append(words.badge(*mark) + " " + paint(title, "bold", *tone))
         for f in items:
-            loc = f["path"] + (":%d" % f["line"] if f["line"] else "")
-            old = "  " + say("old_version") if f["where"] != "files" else ""
-            name = words.cut(words.what(lang, f["what"]), 32)
-            shown = f["match"]
-            if lang == "ko":
-                shown = re.sub(r"…\((\d+) chars\)$", "…(\\1자)", shown)
-            quiet = tone == ("dim",)
-            row = "  %s %s %s%s" % (words.pad(name, 32), words.pad(loc, 28), shown, old)
-            lines.append((paint(row, "dim") if quiet else row) + "  " + paint("[%s]" % f["rule"], "dim"))
+            text = "  " + row(f, lang)
+            lines.append((paint(text, "dim") if tone == ("dim",) else text) + "  " + paint("[%s]" % f["rule"], "dim"))
         lines.append("")
 
     if not left:
@@ -452,21 +513,26 @@ def report(findings, history=True, closing=None, lang="en", deny=()):
             head += say("count_behind", len(behind))
         lines.append(paint(head, "bold"))
         lines.append("")
-        block(say("urgent"), urgent, ("underline",))
-        block(say("check"), check, ())
-    block(say("behind"), behind, ("dim",))
-    if behind:
-        if any(f["where"] != "files" for f in behind):
-            lines.append(say("behind_old"))
-        if any(f["where"] == "files" for f in behind):
-            lines.append(say("behind_files"))
-        if any(is_urgent(f) for f in behind):
-            lines.append(say("behind_real"))
-        lines.append("")
+        lines.extend(summary(urgent, check, behind, lang) + [""])
+        block(say("urgent"), urgent, URGENT_MARK, ("underline",))
+        block(say("check"), check, CHECK_MARK, ())
+    block(say("behind"), behind, BEHIND_MARK, ("dim",))
+    notes = []
+    if any(f["where"] != "files" for f in behind):
+        notes.append(say("behind_old"))
+    if any(f["where"] == "files" for f in behind):
+        notes.append(say("behind_files"))
+    if any(is_urgent(f) for f in unique):
+        notes.append(say("behind_real"))
+    if notes:
+        lines.extend(notes + [""])
     if not left:
         lines.append(paint(say("nothing_left"), "green"))
+    elif closing:
+        lines.append(closing)
     else:
-        lines.append(closing or say("which_fine"))
+        lines.extend(next_steps(urgent, check, lang))
+        lines.append(paint(say("which_fine"), "green"))
     return "\n".join(lines) + "\n"
 
 

@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "checks"))
@@ -32,6 +32,11 @@ FAKE_BY_RULE = {
     "huggingface-token": ["hf" + "_" + "aBcD" * 8 + "Ef"],
     "groq-key": ["gsk" + "_" + "aB3d" * 13],
     "xai-key": ["xai" + "-" + "aB3d" * 20],
+    "npm-token": ["npm" + "_" + "aB3d" * 9],
+    "gitlab-token": ["glpat" + "-" + "aB3d" * 5],
+    "sendgrid-key": ["SG" + "." + "aB3d" * 5 + "Zz" + "." + "aB3d" * 10 + "Xyz"],
+    "webhook-url": ["https://discord" + ".com/api/webhooks/" + "123456789012345678/" + "aB3d" * 17,
+                    "https://hooks.slack" + ".com/services/" + "T0AB12CD3/B0AB12CD3/" + "aB3d" * 6],
 }
 
 
@@ -130,10 +135,17 @@ class ScanTest(unittest.TestCase):
                 self.assertIn(rule, scan.MASKED_RULES)
                 self.assertNotIn(value, json.dumps(got))
 
+    def test_a_webhook_address_hides_the_part_that_works_like_a_key(self):
+        for value in FAKE_BY_RULE["webhook-url"]:
+            shown = scan.scan_text(value, "bot.py", "files", [])[0]["match"]
+            self.assertNotIn(value[-24:], shown)
+            self.assertIn("chars)", shown)
+
     def test_public_and_look_alike_values_stay_quiet(self):
         # Supabase's publishable key is made to be public; the rest only look similar.
         for text in ["sb_" + "publishable_" + "aB3d" * 7, "hf_hub_download", "FAQ." + "x" * 60,
-                     "xai-sdk-python", "gsk_short", "ask-me-anything-about-this-little-project"]:
+                     "npm_config_registry", "glpat-short", "https://hooks.slack.com/services/",
+                     "https://discord.com/api/webhooks/", "xai-sdk-python", "gsk_short", "ask-me-anything-about-this-little-project"]:
             self.assertEqual(scan.scan_text('x("%s")' % text, "app.js", "files", []), [], text)
 
     def test_secret_values_are_masked(self):
@@ -238,6 +250,46 @@ class ScanTest(unittest.TestCase):
         code, out = self.text()
         first = out.splitlines()[0]
         self.assertIn("stay behind on their own", first)
+
+    def test_summary_and_next_steps(self):
+        self.write("a.py", "T = '%s'\n" % FAKE_GH)
+        self.write("notes.md", "Home server 192.168.0.12\n")
+        self.commit()
+        code, out = self.text()
+        self.assertEqual(code, 1)
+        self.assertIn(" !   1  to fix before sharing", out)
+        self.assertIn(" ?   1  worth a quick look", out)
+        self.assertIn("Take the key or password out of a.py:1.", out)
+        self.assertIn("private-ip:notes.md", out)
+        # Nothing stays behind here, but a key that was ever online still has to be turned off.
+        self.assertIn("turn it off on the site that made it", out)
+        self.assertNotIn(FAKE_GH, out)
+
+    def test_the_line_it_suggests_for_unveilignore_works(self):
+        self.write("notes.md", "Home server 192.168.0.12\n")
+        self.commit()
+        self.assertIn("private-ip:notes.md", self.text()[1])
+        self.write(".unveilignore", "private-ip:notes.md\n")
+        code, out = self.text()
+        self.assertEqual(code, 0, out)
+        self.assertIn("where.py", out)
+
+    def test_no_folder_or_missing_list_gets_plain_words(self):
+        for argv, want in (([], "Which folder should I look at?"),
+                           ([self.root, "--deny", os.path.join(self.root, "nope.txt")], "leave-out list")):
+            err = StringIO()
+            with redirect_stderr(err):
+                self.assertEqual(scan.main(argv), 2)
+            self.assertIn(want, err.getvalue())
+
+    def test_old_keys_are_found_with_diff_noprefix_set(self):
+        sh(self.root, "git", "config", "diff.noprefix", "true")
+        self.write("a.py", "T = '%s'\n" % FAKE_GH)
+        self.commit("add")
+        self.write("a.py", "T = None\n")
+        self.commit("remove")
+        _, findings = run(self.root)
+        self.assertIn("github-token", self.rules(findings))
 
     def test_korean_report(self):
         self.write("a.py", "T = '%s'\n" % FAKE_GH)

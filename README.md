@@ -7,7 +7,45 @@
   <img src="docs/img/cover.svg" alt="Unveil: never shared your work before? Your AI walks you through it" width="100%">
 </p>
 
+**Share what you made, without sharing your keys or your name by accident.**
+
+<a href="docs/demo/film-en.mp4"><img src="docs/demo/film-en.gif" alt="A 30-second film. Someone hesitates at the Publish button. Unveil finds six things in a made-up app, they get sorted out one by one, and the next check says zero. It ends with the sentence to paste." width="100%"></a>
+
+**It's for you if** you built something with an AI coding tool and have never
+made a project public. Unveil looks it over with you before it goes on GitHub,
+then makes a clean copy that's fit to share.
+
+**Start:** open Claude Code, Codex or a similar AI coding tool in your project, and paste this:
+
+```text
+Help me get started with Unveil. Read https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
+```
+
+**From 6 to 0.** Our made-up practice app would have gone out with six things
+in it. The clean copy has none. Three of the changes:
+
+| Shared as it is: 6 found | With Unveil: 0 found |
+| --- | --- |
+| ⚠️ An OpenAI key sits in `src/config.py` | The key moves out of the code |
+| ⚠️ A deleted AWS key is still in the old versions | The copy starts with a fresh history |
+| `notes.md` shows a home server and a username | It stays on your computer |
+
+- **Runs on your computer.** The checks read your files right where they are.
+- **No network.** The checks never go online, and there's no tracking.
+- **Keys stay hidden.** Reports show `sk-p…(44 chars)`, never the whole key.
+  (Your AI tool still reads your files [the way it always does](#what-it-wont-do).)
+
+**Only want a look?** This runs the example above for real, in about a minute, and touches none of your files:
+
+```sh
+git clone --depth 1 https://github.com/breaktheready/unveil.git
+python3 unveil/checks/demo.py
+```
+
+<sub>It needs git and Python. On Windows, type `py` instead of `python3`.</sub>
+
 <p align="center">
+  <a href="#see-it-in-30-seconds">See it in 30 seconds</a> ·
   <a href="#how-it-feels">How it feels</a> ·
   <a href="#get-started">Get started</a> ·
   <a href="#what-it-wont-do">What it won't do</a> ·
@@ -22,10 +60,69 @@
   <img alt="Status: early" src="https://img.shields.io/badge/status-early-orange">
 </p>
 
-**Unveil helps you put a project on GitHub for the first time, by talking with
-the AI coding tool you already use (Claude Code, Codex and others).** It looks
-for keys and personal details, makes a clean copy to share, and helps you tell
-people about it.
+## See it in 30 seconds
+
+1. **Before.** A small made-up app is about to go online. Unveil finds six
+   things in it, two of them easy to miss: a key in the code, and one that was
+   deleted long ago.
+2. **Fix.** The key leaves the code. Private notes stay home. A license goes in.
+3. **After.** The clean copy is checked again. Nothing found.
+4. **Yours.** You get the sentence to paste for your own project.
+
+This is what `demo.py` prints. In a terminal it's in color.
+
+<!-- real output: demo -->
+```text
+Unveil, a quick look
+Receipt Buddy is a small made-up app, about to go on GitHub. Its keys are fake.
+It was made in a temporary folder that is already cleared away.
+
+ BEFORE  Shared as it is, all of this would go out too. Findings: 6
+
+  ! OpenAI API key                   .env:1                       sk-p…(44 chars)
+  ! OpenAI API key                   src/config.py:2              sk-p…(44 chars)
+  ! AWS access key                   aws.txt                      AKIA…(20 chars)  (only in an old version)
+  ! environment file                 .env                         .env
+  ? private network address          notes.md:3                   192.168.0.12
+  ? folder path with your username   notes.md:4                   /Users/mina/
+
+ FIX  Picked for you here. In your own project, you decide each one.
+
+  ✓ The key in src/config.py is now read from an environment variable
+  ✓ notes.md stays on your computer
+  ✓ An MIT license tells others they may use it
+  ✓ A clean copy with a fresh history leaves the old deleted key behind
+
+ AFTER  The clean copy, checked again, history too. Findings: 0
+
+Here's what the world will see.
+
+  ──────────────────────────────────────
+  Receipt Buddy
+  Turns a folder of receipts into a tidy monthly summary.
+
+  4 files · fresh history · MIT license
+  ──────────────────────────────────────
+  Staying on your computer: .env, notes.md
+
+Nothing has left your computer. When it feels right, the last step is yours.
+
+Now yours
+
+  Open your AI coding tool in your project and paste this:
+  Help me get started with Unveil. Read https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
+
+  Or look by yourself, with your own folder at the end. It only reads:
+  python3 unveil/checks/scan.py my-project
+```
+
+<details>
+<summary>Watch it in a terminal</summary>
+
+<a href="docs/demo/quick-en.mp4"><img src="docs/demo/quick-en.gif" alt="A terminal: six findings before, the fixes, nothing found after, the card, and the sentence to paste" width="100%"></a>
+</details>
+
+## Why the first time is hard
 
 <p align="center">
   <a href="docs/demo/story/story-en.mp4"><img src="docs/demo/story/story-en.gif" alt="A 37-second story: sharing for the first time, a calm walk-through with your AI, the card, and the last step left to you" width="640"></a>
@@ -42,26 +139,19 @@ things like this, and how do I not look silly?
 None of this is hard once you've done it. The first time, though, it's a
 pile of new words at once, and the easy choice is to not share at all.
 
-Unveil walks you through the whole thing, one small step at a time. The safety check comes first, because everything else
-waits on it. You talk the way you normally would. It checks, it explains, and
-it asks before anything goes public.
+Unveil walks you through the whole thing with the AI coding tool you already
+use, one small step at a time. The safety check comes first, because
+everything else waits on it. You talk the way you normally would. It checks,
+it explains, and it asks before anything goes public.
 
 Under the hood it's small: a few Python scripts (standard library only, no
 network calls) that scan your files and git history and make a clean copy,
 plus plain-text guides your AI tool follows. It never pushes or posts.
 
-To begin, you paste one short message into your AI tool, and it sets up
-the rest with you: [Get started](#get-started).
-
 ## How it feels
 
-You open the AI tool you already use, in your project, and paste one
-sentence (it's under [Get started](#get-started)):
-
-> Help me get started with Unveil. Read
-> https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
-
-After a short setup, it goes something like this (an example conversation):
+You paste the sentence from the top of this page into the AI tool you already
+use. After a short setup, it goes something like this (an example conversation):
 
 > **AI:** I looked through everything, old versions too. Three things to
 > look at before this goes public.
@@ -77,21 +167,8 @@ After a short setup, it goes something like this (an example conversation):
 > Nothing has been uploaded. Tell me which of these are fine and I'll go on.
 
 You answer in your own words. When everything is settled, it makes a clean
-copy and shows you what the world will see. This is real output:
-
-```text
-Here's what the world will see.
-
-  ──────────────────────────────────────
-  Receipt Buddy
-  Turns a folder of receipts into a tidy monthly summary.
-
-  4 files · fresh history · MIT license
-  ──────────────────────────────────────
-  Staying on your computer: .env, notes.md
-
-Nothing has left your computer. When it feels right, the last step is yours.
-```
+copy and shows you what the world will see: the small card near the end of the
+[output above](#see-it-in-30-seconds), with your project's name on it.
 
 You put it online yourself. Then it helps you say hello: one or two places
 that suit your project, and a first draft in that place's style. (Hacker News
@@ -131,8 +208,9 @@ press the button yourself.
 Open an AI coding tool that can run commands on your computer, such as
 Claude Code or Codex, and paste this:
 
-> Help me get started with Unveil. Read
-> https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
+```text
+Help me get started with Unveil. Read https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
+```
 
 That's all you do. Your AI checks your computer, gets anything that's
 missing, and brings Unveil in. If it needs you, it says so in plain words:
@@ -174,6 +252,8 @@ you see the same steps in its chat.
 
 <a href="docs/demo/windows/windows-howto.mp4"><img src="docs/demo/windows/windows-howto.gif" alt="A Windows console with captions: checking the computer, the practice project, a masked key found and fixed, a license, the clean copy, the card and the post text" width="100%"></a>
 
+<sub>Recorded with an earlier version. The steps are the same; the check's screen looks a little different now.</sub>
+
 More in [Unveil on Windows](docs/windows.md).
 </details>
 
@@ -192,8 +272,10 @@ The whole journey in a terminal, about a minute, with the practice project:
 
 <img src="docs/demo/demo.gif" alt="A terminal: the check finds a key, then All clear, the clean copy, the card, where you left off, and the share page" width="100%">
 
+<sub>Recorded with an earlier version. The check now also shows a summary and what to do next, as below.</sub>
+
 ```sh
-git clone https://github.com/breaktheready/unveil.git
+git clone --depth 1 https://github.com/breaktheready/unveil.git
 python3 unveil/checks/practice.py ~/unveil-practice
 python3 unveil/checks/scan.py ~/unveil-practice
 ```
@@ -201,17 +283,24 @@ python3 unveil/checks/scan.py ~/unveil-practice
 On Windows, type `py` instead of `python3`. The rest is the same in
 PowerShell.
 
+<!-- real output: scan -->
 ```text
 I looked through your files and their past versions. 3 things to look at with you. 3 more stay behind on their own.
 
-Please handle these first
+  ──────────────────────────────────────
+   !   1  to fix before sharing
+   ?   2  worth a quick look
+   ✓   3  staying behind on their own
+  ──────────────────────────────────────
+
+ !  Please handle these first
   OpenAI API key                   src/config.py:2              sk-p…(44 chars)  [openai-key]
 
-Worth a quick look, often harmless
+ ?  Worth a quick look, often harmless
   private network address          notes.md:3                   192.168.0.12  [private-ip]
   folder path with your username   notes.md:4                   /Users/mina/  [home-path]
 
-Staying behind on their own, nothing to do
+ ✓  Staying behind on their own, nothing to do
   environment file                 .env                         .env  [risky-file]
   OpenAI API key                   .env:1                       sk-p…(44 chars)  [openai-key]
   AWS access key                   aws.txt                      AKIA…(20 chars)  (only in an old version)  [aws-access-key]
@@ -219,6 +308,17 @@ Staying behind on their own, nothing to do
 Things only in an old version won't come along: the clean copy starts fresh.
 Files like .env, and any you chose to leave out, stay on your computer.
 If one of these keys was ever pushed anywhere, turn it off on the site that made it. If it never left your computer, you're fine.
+
+What to do next
+  1. Take the key or password out of src/config.py:2.
+     The program can read it from an environment variable instead.
+  2. Look at the ones marked ?. Fine to share? Add a line like private-ip:notes.md
+     to a file named .unveilignore in the project. Not fine? List the file in leave-out.txt,
+     next to the project, and add --deny leave-out.txt from now on.
+  3. Check again. When it says "All clear", you're ready for the clean copy.
+
+Rather not do this by hand? Paste this whole report into your AI coding tool and say
+"help me with these, one at a time". The key values in it are hidden.
 
 Nothing has left your computer. Tell me which of these are fine.
 ```
@@ -252,7 +352,8 @@ python3 unveil/checks/card.py ~/receipt-buddy
 `publish.py` checks again before it copies, and stops if the key is still
 there. `~/receipt-buddy` is the clean copy; nothing is pushed.
 
-The other scripts are `checks/show.py` (the optional short video),
+The other scripts are `checks/demo.py` (the quick look at the top),
+`checks/show.py` (the optional short video),
 `checks/share.py` (the post page) and `checks/where.py` (where you left
 off, for coming back another day). The step-by-step instructions the AI follows are
 in [`guides/`](guides/), and the places to share are in

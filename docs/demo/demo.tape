@@ -11,7 +11,7 @@ Output docs/demo/demo.mp4
 Set Shell "bash"
 Set FontSize 16
 Set Width 1600
-Set Height 760
+Set Height 1080
 Set Padding 32
 Set Theme "Catppuccin Mocha"
 Set WindowBar Colorful

@@ -67,6 +67,11 @@ the copy online, don't: offer to start with one of their own projects.
 
 ## Trying it first
 
+If they only want to see what Unveil does, run `python3 <kit>/checks/demo.py`
+(`--lang ko` for Korean) and show the output as printed, in a code block. It
+shows before and after on a made-up project in a temporary folder, and touches
+none of their files. Then ask if they'd like to go on with their own project.
+
 Not everyone has a project ready. If the user wants to try Unveil first, offer
 a practice project: `python3 <kit>/checks/practice.py unveil-practice`
 (add `--lang ko` for Korean)

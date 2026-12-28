@@ -67,5 +67,7 @@ Write like a person explaining to a friend. Assume the friend doesn't code.
 - Say what doesn't work yet.
 - READMEs follow `templates/README.md`: language links at the very top,
   cover image, the feeling it solves, how it feels to use, get started,
-  what it doesn't do. Real tool output must be real; example conversations
-  must be marked as examples and match what the kit actually does.
+  what it doesn't do. Our own README also has before/after and the start
+  sentence on the first screen. Real tool output must be real (blocks marked
+  `<!-- real output: ... -->` are compared by `tests/test_demo.py`); example
+  conversations must be marked as examples and match what the kit actually does.

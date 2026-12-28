@@ -19,6 +19,7 @@
 실행하고, 나는 AI 대화창에서 보게 돼요. 자막은 한국어와 영어로 달려 있어요.
 한국어 글꼴에서는 `\`가 `₩`로 보이는데, 같은 글자예요.
 글씨가 작으면 [영상 파일](demo/windows/windows-howto.mp4)이 더 선명해요.
+예전 화면으로 찍은 영상이라, 순서는 같지만 확인 결과 화면이 지금과 조금 달라요.
 
 AI가 나와 함께 하는 순서예요. 나는 주로 읽고 대답하면 돼요.
 
@@ -42,8 +43,9 @@ AI가 나와 함께 하는 순서예요. 나는 주로 읽고 대답하면 돼�
    터미널을 쓸지 물으면 PowerShell이면 돼요.
 2. 이 문장을 붙여 넣어요.
 
-   > Unveil 시작하게 도와줘.
-   > https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.
+   ```text
+   Unveil 시작하게 도와줘. https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.
+   ```
 
 3. 컴퓨터에 git이나 파이썬이 없으면 AI가 설치해요. 윈도우가 "이 앱이 디바이스를
    변경할 수 있도록 허용하시겠어요?"라고 한두 번 물으면 **예**를 누르면 돼요.
@@ -69,7 +71,13 @@ AI가 나와 함께 하는 순서예요. 나는 주로 읽고 대답하면 돼�
 PowerShell에서:
 
 ```powershell
-git clone https://github.com/breaktheready/unveil.git
+git clone --depth 1 https://github.com/breaktheready/unveil.git
+py unveil/checks/demo.py --lang ko
+```
+
+가짜 프로젝트로 정리 전과 후를 한 화면에 보여 줘요. 한 단계씩 해 보고 싶다면:
+
+```powershell
 py unveil/checks/practice.py ~/unveil-practice --lang ko
 py unveil/checks/scan.py ~/unveil-practice --lang ko
 ```
