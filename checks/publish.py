@@ -355,6 +355,9 @@ def do_publish(args):
         keep_aside = has_own_files(output)
 
     deny = list(DEFAULT_DENY)
+    if args.deny and not os.path.isfile(args.deny):
+        print(words.say(lang, "no_deny_file", args.deny), file=sys.stderr)
+        return 2
     if args.deny:
         deny += [(p, YOURS) for p in read_patterns(args.deny)]
     allow = read_patterns(args.allow) if args.allow else None

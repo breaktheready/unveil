@@ -20,7 +20,9 @@ computer in GitHub's cloud, with the practice project's fake keys. In real use
 your AI runs the same steps and you see them in its chat. Captions are in
 Korean and English. In the Korean font Windows uses here, `\` shows as `₩`;
 it's the same character. The [video file](demo/windows/windows-howto.mp4)
-is sharper if the picture is hard to read.
+is sharper if the picture is hard to read. It was recorded with an earlier
+version: the steps are the same, but the check's screen looks a little
+different now.
 
 Here's what your AI does with you, in order. You mostly read and answer.
 
@@ -46,8 +48,9 @@ Here's what your AI does with you, in order. You mostly read and answer.
    If it asks which terminal to use, PowerShell is fine.
 2. Paste this:
 
-   > Help me get started with Unveil. Read
-   > https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
+   ```text
+   Help me get started with Unveil. Read https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
+   ```
 
 3. If your computer doesn't have git or Python yet, your AI installs them.
    Windows asks "Do you want to allow this app to make changes?" once or
@@ -73,7 +76,13 @@ online unless you put it there yourself.
 In PowerShell:
 
 ```powershell
-git clone https://github.com/breaktheready/unveil.git
+git clone --depth 1 https://github.com/breaktheready/unveil.git
+py unveil/checks/demo.py
+```
+
+That shows before and after on a made-up project. To go through it step by step:
+
+```powershell
 py unveil/checks/practice.py ~/unveil-practice
 py unveil/checks/scan.py ~/unveil-practice
 ```

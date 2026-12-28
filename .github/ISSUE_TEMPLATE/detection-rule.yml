@@ -1,0 +1,46 @@
+name: "The check missed something / 확인에서 놓친 게 있어요"
+description: "Suggest a key or private detail Unveil should find, or one it flags by mistake. / Unveil이 찾아야 할 키나 개인 정보, 또는 잘못 잡은 것을 알려 주세요."
+labels: ["detection-rule"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for looking closely. One suggestion here can keep someone else's key from getting out. No code needed.
+        꼼꼼히 봐 줘서 고마워요. 제안 하나가 다른 사람의 키를 지켜 줄 수 있어요. 코드는 몰라도 돼요.
+
+        ⚠️ Please don't paste a real key, password or phone number here, not even an old one or part of one. Describe its shape instead. If a real key has already been online, turn it off on the site that made it.
+        ⚠️ 진짜 키, 비밀번호, 전화번호는 붙여 넣지 마세요. 예전 것도, 일부만 잘라 낸 것도 안 돼요. 어떻게 생겼는지만 말로 알려 주세요. 진짜 키가 이미 온라인에 올라갔다면, 키를 만든 사이트에서 꺼 두세요.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: "What happened? / 어떤 일인가요?"
+      options:
+        - "It missed something / 놓친 게 있어요"
+        - "It flagged something harmless / 괜찮은 걸 잡았어요"
+    validations:
+      required: true
+  - type: input
+    id: what
+    attributes:
+      label: "What is it? / 무엇인가요?"
+      placeholder: "e.g. Acme API key / 예: Acme API 키"
+    validations:
+      required: true
+  - type: textarea
+    id: shape
+    attributes:
+      label: "What does it look like? / 어떻게 생겼나요?"
+      description: "Describe it, don't paste it. How it starts, how long it is, which characters it uses. / 붙여 넣지 말고 말로 알려 주세요. 어떻게 시작하는지, 몇 글자쯤인지, 어떤 글자가 들어가는지요."
+      placeholder: "e.g. starts with acme_, then 32 letters and numbers / 예: acme_로 시작하고 뒤에 영문과 숫자 32자"
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: "A page that describes it, if you know one / 설명이 있는 페이지 (안다면)"
+      description: "The service's own docs are best. / 그 서비스의 공식 문서면 가장 좋아요."
+  - type: textarea
+    id: more
+    attributes:
+      label: "Anything else? / 더 알려 주고 싶은 것"
+      description: "Where it usually shows up, or whether you'd like to add the rule yourself. / 주로 어디에 들어 있는지, 규칙을 직접 추가해 보고 싶은지 알려 주세요."

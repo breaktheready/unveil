@@ -123,6 +123,12 @@ Set-Location "$Work\unveil-try"
 $null = Run "git" @("clone", "-q", "--branch", $Branch, $Kit, ".unveil")
 Check (Test-Path ".unveil\checks\scan.py") "Unveil is in .unveil"
 
+# ---------------------------------------------------------------- the quick look
+Title "A quick look first (demo.py)" "먼저 맛보기" "Before and after on one screen, with a made-up app and fake keys."
+$look = Kit @(".unveil\checks\demo.py", "--lang", $Lang)
+Check ($code -eq 0) "the quick look ends with a clean copy"
+Check ($look -match "Receipt Buddy" -and $look -notmatch "PRACTICEonly") "it shows the card, and no key value"
+
 # ---------------------------------------------------------------- practice
 Title "Make the practice project (fake keys only)" "연습 프로젝트 만들기" "A tiny made-up app with a few problems hidden on purpose. The keys are fake."
 $made = Kit @(".unveil\checks\practice.py", "unveil-practice", "--lang", $Lang)

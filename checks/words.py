@@ -6,6 +6,7 @@ anything else is English.
 For other languages the AI translates the English output, as the guides say.
 """
 import os
+import shlex
 import shutil
 import sys
 import unicodedata
@@ -72,7 +73,8 @@ def utf8_output():
 # runs the scripts, output goes to a pipe, not a terminal, so it stays plain
 # text with no escape codes for the AI to paste into a chat.
 COLOR = False
-STYLES = {"bold": "1", "dim": "2", "green": "32", "yellow": "33", "cyan": "36", "underline": "4"}
+STYLES = {"bold": "1", "dim": "2", "red": "31", "green": "32", "yellow": "33", "cyan": "36", "underline": "4",
+          "reverse": "7"}
 
 
 def wants_color(stream=None):
@@ -116,6 +118,44 @@ def paint(text, *styles):
         return text
     codes = ";".join(STYLES[s] for s in styles)
     return "\033[%sm%s\033[0m" % (codes, text)
+
+
+def badge(text, *styles):
+    """A short label in a filled box, like " ! ". Without color it's just the label with spaces."""
+    return paint(" %s " % text, "bold", "reverse", *styles)
+
+
+def launcher():
+    """The word that starts Python on this kind of computer."""
+    if sys.platform != "win32":
+        return "python3"
+    return "py" if shutil.which("py") else "python"
+
+
+def kit_script(name):
+    """Where one of these scripts is, written the way a person would type it from here."""
+    full = os.path.join(os.path.dirname(os.path.abspath(__file__)), name)
+    try:
+        rel = os.path.relpath(full)
+    except ValueError:  # Windows: Unveil is on another drive
+        return full
+    # PowerShell doesn't expand ~ in a script's path, so Windows keeps the ../ form.
+    return home(full) if rel.startswith("..") and sys.platform != "win32" else rel
+
+
+def typed(path):
+    """A path ready to paste into a terminal, with quotes only when it needs them."""
+    path = path.replace(os.sep, "/")
+    if sys.platform == "win32":
+        return '"%s"' % path if " " in path else path
+    if path.startswith("~/"):
+        return "~/" + shlex.quote(path[2:])
+    return shlex.quote(path)
+
+
+def run_line(script, *args):
+    """A whole command to paste, so nobody has to work out the next one."""
+    return " ".join([launcher(), typed(kit_script(script))] + [typed(a) for a in args])
 
 
 def need_git(argv=None):
@@ -236,6 +276,22 @@ WORDS = {
         "behind_real": "If one of these keys was ever pushed anywhere, turn it off on the site that made it. If it never left your computer, you're fine.",
         "nothing_left": "Nothing has left your computer.",
         "which_fine": "Nothing has left your computer. Tell me which of these are fine.",
+        "sum_urgent": "to fix before sharing",
+        "sum_check": "worth a quick look",
+        "sum_behind": "staying behind on their own",
+        "next_head": "What to do next",
+        "next_fix": "Take the key or password out of %s.\n"
+                    "     The program can read it from an environment variable instead.",
+        "next_look": "Look at the ones marked ?. Fine to share? Add a line like %s\n"
+                     "     to a file named .unveilignore in the project. Not fine? List the file in leave-out.txt,\n"
+                     "     next to the project, and add --deny leave-out.txt from now on.",
+        "next_again": "Check again. When it says \"All clear\", you're ready for the clean copy.",
+        "next_ai": "Rather not do this by hand? Paste this whole report into your AI coding tool and say\n"
+                   "\"help me with these, one at a time\". The key values in it are hidden.",
+        "next_clear": "Next: a license, then the clean copy. This shows where you are:\n  %s",
+        "scan_no_path": "Which folder should I look at? Put it at the end, like this:\n\n  %s\n\n"
+                        "In most terminals you can drag the folder onto the window and its path fills in.\n"
+                        "I only read it. Nothing is changed and nothing leaves your computer.",
         "gitleaks_yes": "(Second opinion from gitleaks: yes.)",
         "gitleaks_no": "(Second opinion from gitleaks: not installed, that's fine.)",
         "no_folder": "I couldn't find that folder: %s",
@@ -348,6 +404,28 @@ WORDS = {
         "practice_ready": "Your practice project is ready at %s",
         "practice_what": "It's a made-up app called Receipt Buddy, with a few problems hidden on purpose.",
         "practice_fake": "The keys in it are fake, so nothing real is at risk. Have fun finding them.",
+        "practice_next": "Now see what's hiding in it:\n  %s",
+        # demo.py
+        "demo_head": "Unveil, a quick look",
+        "demo_intro": "Receipt Buddy is a small made-up app, about to go on GitHub. Its keys are fake.\n"
+                      "It was made in a temporary folder that is already cleared away.",
+        "demo_before": "BEFORE",
+        "demo_before_line": "Shared as it is, all of this would go out too. Findings: %d",
+        "demo_fix": "FIX",
+        "demo_fix_line": "Picked for you here. In your own project, you decide each one.",
+        "demo_fix_key": "The key in %s is now read from an environment variable",
+        "demo_fix_notes": "%s stays on your computer",
+        "demo_fix_license": "An MIT license tells others they may use it",
+        "demo_fix_copy": "A clean copy with a fresh history leaves the old deleted key behind",
+        "demo_after": "AFTER",
+        "demo_after_line": "The clean copy, checked again, history too. Findings: %d",
+        "demo_yours": "Now yours",
+        "demo_yours_ai": "Open your AI coding tool in your project and paste this:",
+        "demo_prompt": "Help me get started with Unveil. Read "
+                       "https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.",
+        "demo_yours_self": "Or look by yourself, with your own folder at the end. It only reads:",
+        "demo_folder": "my-project",
+        "demo_broke": "The demo stopped partway. Your own files weren't touched, and nothing has left your computer. Details: %s",
         # show.py
         "show_no_folder": "I couldn't find that folder: %s",
         "show_no_file": "I couldn't open %s.",
@@ -448,6 +526,22 @@ WORDS = {
         "behind_real": "이 키를 어디에도 올린 적이 없다면 괜찮아요. 올린 적이 있다면, 키를 만든 사이트에서 꺼 두세요.",
         "nothing_left": "아무것도 컴퓨터 밖으로 나가지 않았어요.",
         "which_fine": "아무것도 컴퓨터 밖으로 나가지 않았어요. 어떤 게 괜찮은지 알려 주세요.",
+        "sum_urgent": "공개 전에 고칠 것",
+        "sum_check": "한 번 볼 만한 것",
+        "sum_behind": "저절로 빠지는 것",
+        "next_head": "이제 이렇게 하면 돼요",
+        "next_fix": "키나 비밀번호를 파일에서 빼 주세요: %s\n"
+                    "     프로그램이 환경 변수에서 읽게 바꾸면 돼요.",
+        "next_look": "? 표시가 붙은 걸 봐 주세요. 공개돼도 괜찮으면 프로젝트 안의 .unveilignore 파일에\n"
+                     "     %s 처럼 한 줄 적어요. 안 괜찮으면 프로젝트 옆에 leave-out.txt를 만들어\n"
+                     "     파일 이름을 적고, 다음부터 --deny leave-out.txt를 붙여요.",
+        "next_again": "다시 확인해요. \"다 괜찮아요\"가 나오면 깨끗한 사본을 만들 차례예요.",
+        "next_ai": "직접 하기 번거로우면, 이 결과를 통째로 AI 코딩 도구에 붙여 넣고\n"
+                   "\"하나씩 같이 정리해 줘\"라고 말해 보세요. 키 값은 가려져 있어요.",
+        "next_clear": "다음은 라이선스, 그다음은 깨끗한 사본이에요. 어디까지 왔는지는 이렇게 봐요:\n  %s",
+        "scan_no_path": "어느 폴더를 볼까요? 이렇게 맨 끝에 폴더를 적어 주세요:\n\n  %s\n\n"
+                        "대부분의 터미널에서는 폴더를 창으로 끌어다 놓으면 경로가 저절로 채워져요.\n"
+                        "읽기만 해요. 바꾸는 것도, 컴퓨터 밖으로 나가는 것도 없어요.",
         "gitleaks_yes": "(gitleaks로 한 번 더 확인했어요.)",
         "gitleaks_no": "(gitleaks는 설치돼 있지 않아요. 괜찮아요.)",
         "no_folder": "그 폴더를 찾지 못했어요: %s",
@@ -555,6 +649,27 @@ WORDS = {
         "practice_ready": "연습 프로젝트를 만들었어요: %s",
         "practice_what": "Receipt Buddy라는 가짜 앱이에요. 문제 몇 개를 일부러 숨겨 뒀어요.",
         "practice_fake": "안에 든 키는 모두 가짜라 위험한 건 없어요. 즐겁게 찾아보세요.",
+        "practice_next": "뭐가 숨어 있는지 볼까요?\n  %s",
+        "demo_head": "Unveil 맛보기",
+        "demo_intro": "Receipt Buddy라는 작은 가짜 앱을 GitHub에 올리려는 참이에요. 안에 든 키는 다 가짜예요.\n"
+                      "임시 폴더에 만들었고, 벌써 깨끗이 치웠어요.",
+        "demo_before": "지금 그대로",
+        "demo_before_line": "이대로 올리면 이것들도 같이 나가요. 찾은 것: %d개",
+        "demo_fix": "정리",
+        "demo_fix_line": "여기서는 대신 골랐어요. 내 프로젝트에서는 하나씩 직접 정해요.",
+        "demo_fix_key": "%s의 키는 이제 환경 변수에서 읽어요",
+        "demo_fix_notes": "%s는 내 컴퓨터에만 남아요",
+        "demo_fix_license": "MIT 라이선스를 넣어서 다른 사람도 쓸 수 있어요",
+        "demo_fix_copy": "새 기록으로 시작한 깨끗한 사본이라, 예전에 지운 키는 따라가지 않아요",
+        "demo_after": "정리한 뒤",
+        "demo_after_line": "깨끗한 사본을 기록까지 다시 확인했어요. 찾은 것: %d개",
+        "demo_yours": "이제 내 프로젝트 차례예요",
+        "demo_yours_ai": "내 프로젝트에서 AI 코딩 도구를 열고, 이 문장을 붙여 넣으세요:",
+        "demo_prompt": "Unveil 시작하게 도와줘. "
+                       "https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.",
+        "demo_yours_self": "직접 보고 싶다면 맨 끝에 내 폴더를 적으면 돼요. 읽기만 해요:",
+        "demo_folder": "my-project",
+        "demo_broke": "맛보기가 중간에 멈췄어요. 내 파일은 건드리지 않았고, 컴퓨터 밖으로 나간 것도 없어요. 자세한 내용: %s",
         "show_no_folder": "그 폴더를 찾지 못했어요: %s",
         "show_no_file": "%s 파일을 열지 못했어요.",
         "show_out_inside": "안전하게 멈췄어요. 영상 파일이 깨끗한 사본 안에 생기게 돼요. 사본 옆 폴더를 골라 주세요.",
@@ -650,7 +765,11 @@ KO_WHAT = {
     "Hugging Face token": "Hugging Face 토큰",
     "Groq API key": "Groq API 키",
     "xAI API key": "xAI API 키",
+    "npm token": "npm 토큰",
+    "GitLab token": "GitLab 토큰",
+    "SendGrid API key": "SendGrid API 키",
     "Slack token": "Slack 토큰",
+    "Discord or Slack webhook address": "디스코드·Slack 웹훅 주소",
     "Stripe live key": "Stripe 실결제 키",
     "Stripe test key": "Stripe 테스트 키",
     "phone number": "전화번호",

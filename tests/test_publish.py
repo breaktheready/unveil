@@ -149,6 +149,12 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertEqual(set(sh(out2, "git", "ls-files").split()), {"README.md"})
 
+    def test_missing_leave_out_list_gets_plain_words(self):
+        code, out = self.publish("--deny", os.path.join(self.tmp.name, "nope.txt"))
+        self.assertEqual(code, 2)
+        self.assertIn("leave-out list", out)
+        self.assertFalse(os.path.exists(self.out))
+
     def test_planted_secret_blocks_publish(self):
         self.write("config.py", "TOKEN = '%s'\n" % FAKE_GH)
         self.commit("oops")

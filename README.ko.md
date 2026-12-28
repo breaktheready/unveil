@@ -7,7 +7,44 @@
   <img src="docs/img/cover.ko.svg" alt="Unveil: 처음이어도 괜찮아요. AI와 한 걸음씩 공개해요" width="100%">
 </p>
 
+**만든 건 보여 주고, API 키와 내 이름은 지켜요.**
+
+<a href="docs/demo/film-ko.mp4"><img src="docs/demo/film-ko.gif" alt="30초 영상. 공개 버튼 앞에서 손이 멈춰요. Unveil이 연습용 앱에서 여섯 가지를 찾고, 하나씩 정리한 뒤 다시 확인하면 0이에요. 마지막에는 붙여 넣을 시작 문장이 나와요." width="100%"></a>
+
+**이런 분을 위해 만들었어요.** AI 코딩 도구로 뭔가 만들었는데, 공개는 한 번도 안 해
+본 분이요. GitHub에 올리기 전에 같이 살펴보고, 공개해도 되는 깨끗한 사본을 만들어 줘요.
+
+**시작하기:** 내 프로젝트에서 Claude Code나 Codex 같은 AI 코딩 도구를 열고, 이 문장을 붙여 넣으세요.
+
+```text
+Unveil 시작하게 도와줘. https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.
+```
+
+**6개에서 0개로.** 연습용 가짜 앱을 그대로 올렸다면 여섯 가지가 같이 나갔을 거예요.
+깨끗한 사본에서는 하나도 안 나와요. 그중 세 군데만 보면 이래요.
+
+| 지금 그대로 올리면: 6개 | Unveil과 함께라면: 0개 |
+| --- | --- |
+| ⚠️ `src/config.py`에 OpenAI 키가 그대로 있어요 | 키를 코드 밖으로 옮겨요 |
+| ⚠️ 예전에 지운 AWS 키가 기록에 남아 있어요 | 사본은 기록을 새로 시작해요 |
+| `notes.md`에 집 서버 주소와 사용자 이름이 보여요 | 내 컴퓨터에만 남겨요 |
+
+- **내 컴퓨터에서 돌아가요.** 파일을 어디로 보내지 않고, 있는 자리에서 살펴봐요.
+- **인터넷에 접속하지 않아요.** 확인하는 동안 밖으로 나가는 게 없고, 추적도 없어요.
+- **키는 가려서 보여 줘요.** 결과에는 `sk-p…(44자)`처럼 앞부분만 나와요.
+  (쓰던 AI 도구는 [평소처럼 파일을 읽어요](#이건-안-해요).)
+
+**구경부터 하고 싶다면:** 위의 예시를 진짜로 돌려 봐요. 1분쯤 걸리고, 내 파일은 건드리지 않아요.
+
+```sh
+git clone --depth 1 https://github.com/breaktheready/unveil.git
+python3 unveil/checks/demo.py --lang ko
+```
+
+<sub>git과 파이썬이 필요해요. 윈도우에서는 `python3` 대신 `py`라고 쓰면 돼요.</sub>
+
 <p align="center">
+  <a href="#30초-만에-보기">30초 만에 보기</a> ·
   <a href="#이렇게-진행돼요">이렇게 진행돼요</a> ·
   <a href="#시작하기">시작하기</a> ·
   <a href="#이건-안-해요">이건 안 해요</a> ·
@@ -22,9 +59,39 @@
   <img alt="Status: early" src="https://img.shields.io/badge/status-early-orange">
 </p>
 
-**만든 건 있는데, 공개는 처음이라 망설여지세요?**
-Unveil은 쓰던 AI 코딩 도구(Claude Code, Codex 등)와 대화하면서, 내 프로젝트를
-GitHub에 처음 공개하는 과정을 끝까지 같이 해 주는 도구예요.
+## 30초 만에 보기
+
+1. **지금 그대로.** 작은 가짜 앱을 올리려는 참이에요. Unveil이 여섯 가지를 찾아요.
+   코드 속 키도 있고, 예전에 지워서 잊고 있던 키도 있어요.
+2. **정리.** 키는 코드 밖으로 옮기고, 혼자 볼 메모는 빼고, 라이선스를 넣어요.
+3. **정리한 뒤.** 깨끗한 사본을 다시 확인해요. 이제 나오는 게 없어요.
+4. **내 차례.** 내 프로젝트에서 붙여 넣을 문장을 알려 줘요.
+
+`demo.py`를 돌리면 끝부분에 이런 화면이 나와요. 터미널에서는 색도 들어가요.
+
+```text
+ 정리한 뒤  깨끗한 사본을 기록까지 다시 확인했어요. 찾은 것: 0개
+
+공개하면 이렇게 보여요.
+
+  ──────────────────────────────────────
+  Receipt Buddy
+  영수증 폴더를 깔끔한 월별 요약으로 바꿔 줘요.
+
+  파일 4개 · 새 기록으로 시작 · MIT 라이선스
+  ──────────────────────────────────────
+  내 컴퓨터에 남는 것: .env, notes.md
+```
+
+[처음부터 끝까지 전체 화면 보기](docs/demo/disquiet.ko.md#화면-1-정리-전과-후)
+
+<details>
+<summary>터미널에서 돌아가는 모습 보기</summary>
+
+<a href="docs/demo/quick-ko.mp4"><img src="docs/demo/quick-ko.gif" alt="터미널 화면: 정리 전 여섯 가지, 정리, 정리한 뒤 0개, 카드, 붙여 넣을 문장" width="100%"></a>
+</details>
+
+## 처음이면 왜 막막할까요
 
 <p align="center">
   <a href="docs/demo/story/story-ko.mp4"><img src="docs/demo/story/story-ko.gif" alt="37초 이야기: 처음 공개하는 막막함, AI와 한 걸음씩, 카드, 그리고 내 몫으로 남은 마지막 한 걸음" width="640"></a>
@@ -46,17 +113,10 @@ Unveil은 이걸 **확인 → 깨끗한 사본 → 알리기** 세 단계로 나
 하나씩 짚어 주게 해요. 어려운 용어 대신 평소 말로 묻고, 결정은 내가 해요.
 공개 버튼도, 게시 버튼도 마지막엔 내가 눌러요.
 
-시작은 AI에게 문장 하나 붙여 넣는 것뿐이에요. [시작하기](#시작하기)
-
 ## 이렇게 진행돼요
 
-평소 쓰는 AI 도구를 내 프로젝트 폴더에서 열고, 문장 하나를 붙여 넣으면 돼요
-([시작하기](#시작하기)에 있는 그 문장이에요).
-
-> Unveil 시작하게 도와줘.
-> https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.
-
-잠깐 준비를 마치면, 대략 이런 대화가 오가요(예시예요).
+평소 쓰는 AI 도구에 맨 위의 문장을 붙여 넣어요. 잠깐 준비를 마치면, 대략 이런
+대화가 오가요(예시예요).
 
 > **AI:** 예전 기록까지 전부 훑어봤어요. 공개 전에 같이 볼 게 세 가지 있어요.
 >
@@ -74,21 +134,8 @@ Unveil은 이걸 **확인 → 깨끗한 사본 → 알리기** 세 단계로 나
 우리말로 말을 걸면 화면에 나오는 글도 우리말이에요.
 
 편하게 대답하면 돼요. 정리가 끝나면 공개할 파일만 담은 사본을 따로 만들고,
-공개했을 때 어떻게 보일지 한 장으로 보여 줘요. 아래는 실제 화면이에요.
-
-```text
-공개하면 이렇게 보여요.
-
-  ──────────────────────────────────────
-  Receipt Buddy
-  영수증 폴더를 깔끔한 월별 요약으로 바꿔 줘요.
-
-  파일 4개 · 새 기록으로 시작 · MIT 라이선스
-  ──────────────────────────────────────
-  내 컴퓨터에 남는 것: .env, notes.md
-
-아무것도 컴퓨터 밖으로 나가지 않았어요. 공개는 마음이 정해졌을 때 직접 하시면 돼요.
-```
+공개했을 때 어떻게 보일지 [위에서 본 카드](#30초-만에-보기) 한 장으로 보여 줘요.
+거기에 내 프로젝트 이름이 들어가요.
 
 GitHub에 올리는 건 내가 직접 해요. 그다음엔 어디에 알릴지 같이 골라요.
 프로젝트에 맞는 곳 한두 군데를 추천하고, 그곳 분위기에 맞춰 첫 글 초안을 써
@@ -128,8 +175,9 @@ git이나 라이선스, 보안 용어를 미리 공부할 필요는 없어요. �
 Claude Code나 Codex처럼 내 컴퓨터에서 명령을 실행할 수 있는 AI 코딩 도구를
 열고, 이 문장을 그대로 붙여 넣으세요.
 
-> Unveil 시작하게 도와줘.
-> https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.
+```text
+Unveil 시작하게 도와줘. https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.
+```
 
 이게 끝이에요. AI가 컴퓨터 상태를 살펴보고, 빠진 게 있으면 챙기고, Unveil을
 받아 와요. 내가 해야 할 일이 생기면 쉬운 말로 알려 줘요. 예를 들어 맥에 애플
@@ -171,6 +219,8 @@ Unveil 스크립트를 GitHub 클라우드의 윈도우 컴퓨터에서 연습 �
 
 <a href="docs/demo/windows/windows-howto.mp4"><img src="docs/demo/windows/windows-howto.gif" alt="자막이 달린 윈도우 콘솔 화면: 컴퓨터 확인, 연습 프로젝트, 가려진 키를 찾고 고치기, 라이선스, 깨끗한 사본, 카드, 알릴 글" width="100%"></a>
 
+<sub>예전 화면으로 찍은 영상이에요. 순서는 같고, 확인 결과 화면이 지금과 조금 달라요.</sub>
+
 더 자세한 건 [윈도우에서 쓰기](docs/windows.ko.md)에 있어요.
 </details>
 
@@ -190,8 +240,10 @@ Unveil 스크립트를 GitHub 클라우드의 윈도우 컴퓨터에서 연습 �
 
 <img src="docs/demo/demo.gif" alt="터미널 화면: 확인에서 키를 찾고, 다 괜찮아요, 깨끗한 사본, 카드, 어디까지 했는지, 글쓰기 화면까지" width="100%">
 
+<sub>예전 화면으로 찍은 영상이에요. 지금은 확인 결과에 요약과 다음에 할 일도 아래처럼 나와요.</sub>
+
 ```sh
-git clone https://github.com/breaktheready/unveil.git
+git clone --depth 1 https://github.com/breaktheready/unveil.git
 python3 unveil/checks/practice.py ~/unveil-practice --lang ko
 python3 unveil/checks/scan.py ~/unveil-practice --lang ko
 ```
@@ -199,17 +251,24 @@ python3 unveil/checks/scan.py ~/unveil-practice --lang ko
 윈도우에서는 `python3` 대신 `py`라고 쓰면 돼요. 나머지는 PowerShell에서도
 똑같아요.
 
+<!-- real output: scan -->
 ```text
 파일과 예전 버전까지 살펴봤어요. 함께 볼 것이 3개 있어요. 그 밖에 3개는 저절로 빠져요.
 
-이것부터 함께 정리해요
+  ──────────────────────────────────────
+   !   1  공개 전에 고칠 것
+   ?   2  한 번 볼 만한 것
+   ✓   3  저절로 빠지는 것
+  ──────────────────────────────────────
+
+ !  이것부터 함께 정리해요
   OpenAI API 키                    src/config.py:2              sk-p…(44자)  [openai-key]
 
-한 번 볼 만한 것, 대개는 괜찮아요
+ ?  한 번 볼 만한 것, 대개는 괜찮아요
   내부 네트워크 주소               notes.md:3                   192.168.0.12  [private-ip]
   사용자 이름이 보이는 폴더 경로   notes.md:4                   /Users/mina/  [home-path]
 
-저절로 빠지는 것, 따로 할 일은 없어요
+ ✓  저절로 빠지는 것, 따로 할 일은 없어요
   환경 설정 파일                   .env                         .env  [risky-file]
   OpenAI API 키                    .env:1                       sk-p…(44자)  [openai-key]
   AWS 접근 키                      aws.txt                      AKIA…(20자)  (예전 버전에만 있어요)  [aws-access-key]
@@ -217,6 +276,17 @@ python3 unveil/checks/scan.py ~/unveil-practice --lang ko
 예전 버전에만 있는 건 따라가지 않아요. 깨끗한 사본은 새 기록으로 시작해요.
 .env 같은 파일과 빼기로 한 파일은 내 컴퓨터에만 남아요.
 이 키를 어디에도 올린 적이 없다면 괜찮아요. 올린 적이 있다면, 키를 만든 사이트에서 꺼 두세요.
+
+이제 이렇게 하면 돼요
+  1. 키나 비밀번호를 파일에서 빼 주세요: src/config.py:2
+     프로그램이 환경 변수에서 읽게 바꾸면 돼요.
+  2. ? 표시가 붙은 걸 봐 주세요. 공개돼도 괜찮으면 프로젝트 안의 .unveilignore 파일에
+     private-ip:notes.md 처럼 한 줄 적어요. 안 괜찮으면 프로젝트 옆에 leave-out.txt를 만들어
+     파일 이름을 적고, 다음부터 --deny leave-out.txt를 붙여요.
+  3. 다시 확인해요. "다 괜찮아요"가 나오면 깨끗한 사본을 만들 차례예요.
+
+직접 하기 번거로우면, 이 결과를 통째로 AI 코딩 도구에 붙여 넣고
+"하나씩 같이 정리해 줘"라고 말해 보세요. 키 값은 가려져 있어요.
 
 아무것도 컴퓨터 밖으로 나가지 않았어요. 어떤 게 괜찮은지 알려 주세요.
 ```
@@ -247,7 +317,7 @@ python3 unveil/checks/card.py ~/receipt-buddy --lang ko
 `publish.py`는 사본을 만들기 전에 한 번 더 확인하고, 키가 아직 있으면
 멈춰요. `~/receipt-buddy`가 깨끗한 사본이고, 어디에도 올라가지 않아요.
 
-다른 스크립트는 `checks/show.py`(선택형 짧은 영상), `checks/share.py`(글쓰기 화면),
+다른 스크립트는 `checks/demo.py`(맨 위의 맛보기), `checks/show.py`(선택형 짧은 영상), `checks/share.py`(글쓰기 화면),
 `checks/where.py`(다른 날 돌아왔을 때 어디까지 했는지)예요.
 AI가 따라 하는 단계별 안내는 [`guides/`](guides/)에, 알릴 곳 안내는
 [`channels/`](channels/)에 있어요.
