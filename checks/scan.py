@@ -187,7 +187,7 @@ def read_patterns(path):
 def stays_behind(f, deny=()):
     """True if the clean copy leaves this finding behind without anyone doing anything."""
     path = f.get("path") or ""
-    return (f["where"] != "files" or bool(risky_name(path)) or "node_modules" in path.split("/")
+    return ((f["where"] != "files" and not f.get("unopened")) or bool(risky_name(path)) or "node_modules" in path.split("/")
             or any(matches(path, p) for p in deny))
 
 
@@ -277,6 +277,19 @@ def list_files(root):
     return sorted(files)
 
 
+def too_big(root, rel):
+    """True if the file is there now but over the size this script opens."""
+    full = os.path.join(root, rel or "")
+    return os.path.isfile(full) and os.path.getsize(full) > MAX_FILE_BYTES
+
+
+def skipped_files(root, rels, ignore, deny=()):
+    """Files that would go out but were too big to open. The report names them, so nobody takes
+    "All clear" as a word about them. A "big-file:path" line in .unveilignore settles one."""
+    return [rel for rel in rels if too_big(root, rel) and not ignored(ignore, "big-file", rel)
+            and not stays_behind({"path": rel, "where": "files"}, deny)]
+
+
 def scan_files(root, ignore):
     return scan_paths(root, list_files(root), ignore)
 
@@ -294,7 +307,7 @@ def scan_paths(root, rels, ignore):
         if kind and not ignored(ignore, "risky-file", rel):
             found.append({"rule": "risky-file", "what": kind, "path": rel, "line": None,
                           "where": "files", "match": os.path.basename(rel)})
-        if os.path.getsize(full) > MAX_FILE_BYTES:
+        if too_big(root, rel):
             continue
         with open(full, "rb") as f:
             data = f.read()
@@ -331,6 +344,8 @@ def scan_history(root, ignore, current):
                 seen.add(key)
                 f["line"] = None
                 f["where"] = "history (commit %s)" % commit[:10]
+                if too_big(root, path):
+                    f["unopened"] = True  # it may still be in today's file, which nobody opened
                 found.append(f)
 
     for line in log.stdout.splitlines():
@@ -367,6 +382,8 @@ def run_gitleaks(root):
         out.append({"rule": "gitleaks:" + str(it.get("RuleID")), "what": it.get("Description") or "secret",
                     "path": it.get("File"), "line": it.get("StartLine"),
                     "where": "history (commit %s)" % commit if commit else "files", "match": "(redacted)"})
+        if commit and too_big(root, it.get("File")):
+            out[-1]["unopened"] = True
     return out, True
 
 
@@ -404,11 +421,13 @@ def main(argv=None):
 
     for f in findings:
         f["stays_behind"] = stays_behind(f, deny)
+    skipped = skipped_files(root, list_files(root), ignore, deny)
     if args.json:
-        print(json.dumps({"root": root, "gitleaks": used_gitleaks, "findings": findings}, indent=2, ensure_ascii=False))
+        print(json.dumps({"root": root, "gitleaks": used_gitleaks, "findings": findings,
+                          "skipped": skipped}, indent=2, ensure_ascii=False))
     else:
         print(report(findings, history=not args.no_history and is_git_repo(root), lang=lang,
-                     deny=deny), end="")
+                     deny=deny, skipped=skipped), end="")
         if used_gitleaks:
             print(words.say(lang, "gitleaks_yes"))
         if all(f["stays_behind"] for f in findings):
@@ -447,12 +466,13 @@ def row(f, lang="en"):
     shown = f["match"]
     if lang == "ko":
         shown = re.sub(r"…\((\d+) chars\)$", "…(\\1자)", shown)
-    old = "  " + words.say(lang, "old_version") if f["where"] != "files" else ""
+    old = "  " + words.say(lang, "old_unopened" if f.get("unopened") else "old_version") if f["where"] != "files" else ""
     return "%s %s %s%s" % (words.pad(name, 32), words.pad(place(f), 28), shown, old)
 
 
 # The mark and color of each group: fix it, look at it, nothing to do.
 URGENT_MARK, CHECK_MARK, BEHIND_MARK = ("!", "red"), ("?",), ("✓", "green")
+SHOWN_SKIPPED = 20  # names on screen; --json has them all
 
 
 def summary(urgent, check, behind, lang):
@@ -480,10 +500,26 @@ def next_steps(urgent, check, lang):
             + ["  %d. %s" % (n, s) for n, s in enumerate(steps, 1)] + ["", words.say(lang, "next_ai"), ""])
 
 
-def report(findings, history=True, closing=None, lang="en", deny=()):
+def skipped_note(skipped, lang):
+    """The files too big to open, by name, and what to do about them."""
+    if not skipped:
+        return []
+    say = lambda key, *a: words.say(lang, key, *a)  # noqa: E731
+    mb = MAX_FILE_BYTES // (1024 * 1024)
+    head = say("big_one", mb) if len(skipped) == 1 else say("big_many", len(skipped), mb)
+    lines = [words.badge(*CHECK_MARK) + " " + words.paint(head, "bold")]
+    lines += ["  " + rel for rel in skipped[:SHOWN_SKIPPED]]
+    if len(skipped) > SHOWN_SKIPPED:
+        lines.append("  " + say("big_more", len(skipped) - SHOWN_SKIPPED))
+    return lines + ["", say("big_what"), say("big_fine", "big-file:" + skipped[0]), ""]
+
+
+def report(findings, history=True, closing=None, lang="en", deny=(), skipped=()):
     """Plain-words report for people. Rule ids stay at the end of each line for the AI."""
     say = lambda key, *a: words.say(lang, key, *a)  # noqa: E731
     looked = say("looked_history" if history else "looked_files")
+    if skipped:
+        looked = say("looked_but_big", looked)
     unique = distinct(findings)
     behind = [f for f in unique if f.get("stays_behind", stays_behind(f, deny))]
     left = [f for f in unique if f not in behind]
@@ -516,6 +552,7 @@ def report(findings, history=True, closing=None, lang="en", deny=()):
         lines.extend(summary(urgent, check, behind, lang) + [""])
         block(say("urgent"), urgent, URGENT_MARK, ("underline",))
         block(say("check"), check, CHECK_MARK, ())
+    lines.extend(skipped_note(skipped, lang))
     block(say("behind"), behind, BEHIND_MARK, ("dim",))
     notes = []
     if any(f["where"] != "files" for f in behind):

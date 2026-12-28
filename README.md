@@ -270,9 +270,7 @@ it online.
 
 The whole journey in a terminal, about a minute, with the practice project:
 
-<img src="docs/demo/demo.gif" alt="A terminal: the check finds a key, then All clear, the clean copy, the card, where you left off, and the share page" width="100%">
-
-<sub>Recorded with an earlier version. The check now also shows a summary and what to do next, as below.</sub>
+<img src="docs/demo/demo.svg" alt="A terminal: the check finds a key, then All clear, the clean copy, the card, where you left off, and the share page" width="100%">
 
 ```sh
 git clone --depth 1 https://github.com/breaktheready/unveil.git
@@ -328,7 +326,8 @@ Other findings, like an address or a folder path, are shown in full so you
 can find them.
 Exit code is `0` when nothing needs you and `1` when something does.
 Things that stay behind on their own, like `.env` or keys only in an old
-version, don't count. `--deny FILE` marks files you chose to leave out. `--lang ko` shows the
+version, don't count. Files over 2 MB aren't opened; the report names them so
+you can look yourself, and they don't change the exit code. `--deny FILE` marks files you chose to leave out. `--lang ko` shows the
 screens in Korean (they also follow the system language). `--json`
 gives machine-readable output, `--no-history` skips old commits. In a
 terminal, headings and the lines that matter are in color; `NO_COLOR=1`

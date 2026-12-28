@@ -175,6 +175,15 @@ class PublishTest(unittest.TestCase):
         log = sh(self.out, "git", "log", "-p", "--all")
         self.assertNotIn(FAKE_GH, log)
 
+    def test_files_too_big_to_check_are_named(self):
+        self.write("clip.mp4", "\0" * (scan.MAX_FILE_BYTES + 1))
+        self.commit("video")
+        for extra in (("--dry-run",), ()):
+            code, out = self.publish(*extra)
+            self.assertEqual(code, 0, out)
+            self.assertIn("Too big for me to open", out)
+            self.assertIn("big-file:clip.mp4", out)
+
     def test_dry_run_writes_nothing(self):
         before = snapshot(self.src)
         listing = set(os.listdir(self.tmp.name))

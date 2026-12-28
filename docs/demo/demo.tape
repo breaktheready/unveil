@@ -3,7 +3,10 @@
 #
 # Make it (from the repo root; needs vhs, https://github.com/charmbracelet/vhs):
 #   vhs docs/demo/demo.tape
+# Or without vhs, with ffmpeg:
+#   python3 docs/demo/tape.py
 # It writes docs/demo/demo.gif and docs/demo/demo.mp4 and works in /tmp/unveil-demo.
+# The READMEs show demo.svg, the same GIF inside an SVG. Only tape.py writes that one.
 
 Output docs/demo/demo.gif
 Output docs/demo/demo.mp4
