@@ -1,8 +1,10 @@
 # The one-command demo, as a still picture and a short GIF, in Korean.
-# Every key on screen is fake. See docs/demo/disquiet.ko.md.
+# Every key on screen is fake.
 #
 # Make it (from the repo root; needs vhs, https://github.com/charmbracelet/vhs):
 #   vhs docs/demo/quick.tape
+# It writes quick-ko.png and quick-ko.gif. The Korean README shows quick-ko.svg,
+# which docs/demo/record.py makes, so this doesn't change the README.
 
 Output docs/demo/quick-ko.gif
 

@@ -13,11 +13,12 @@
 동안 남아요. 저장소에 저절로 들어오지는 않아서, 받아서 바꿔 넣어야 해요. 맛보기
 장면은 대본에 이미 넣어 뒀어요.
 
-풀 리퀘스트를 열면 저절로 돌아요. 직접 돌리려면 브랜치를 먼저 올린 뒤에:
+풀 리퀘스트를 열면 저절로 돌아요. 직접 돌리려면 이렇게 해요. 다른 브랜치로
+찍고 싶으면 먼저 올린 뒤에 `main` 자리에 그 이름을 넣어요.
 
 ```sh
-gh workflow run windows-journey.yml --ref claude/launch-wow
-gh run list --workflow windows-journey.yml --branch claude/launch-wow --limit 1
+gh workflow run windows-journey.yml --ref main
+gh run list --workflow windows-journey.yml --branch main --limit 1
 ```
 
 끝나면 목록에 나온 번호를 넣어서 받아요.
@@ -52,7 +53,7 @@ mkdir C:\unveil-video; cd C:\unveil-video
 git clone --depth 1 https://github.com/breaktheready/unveil.git
 ```
 
-### 짧은 것: 링크드인용, 30초쯤
+### 짧은 것: 30초쯤
 
 | 장면 | 입력 | 보여야 하는 것 | 머무는 시간 |
 | --- | --- | --- | --- |
@@ -74,7 +75,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File unveil\.github\windows-journ
 나오는 순서: 컴퓨터 확인, Unveil 가져오기, 맛보기, 연습 프로젝트, 확인, 고치기,
 라이선스, 사본 미리 보기, 깨끗한 사본, 앱 실행, 카드, GitHub Desktop 안내, 알릴 글.
 마지막에 초록색 "끝."이 나와야 해요. 이 대본은 클립보드에 연습용 글을 넣어요.
-맛보기는 새 대본이 `main`에 합쳐진 뒤에 나와요.
 
 캡처 도구는 mp4만 만들어요. GIF는 ffmpeg가 있는 곳에서:
 

@@ -4,7 +4,8 @@
     python3 docs/demo/record.py              # Korean and English
     python3 docs/demo/record.py --lang ko
 
-Writes quick-<lang>.mp4, quick-<lang>.gif, quick-<lang>-before.png and
+Writes quick-<lang>.mp4, quick-<lang>.gif, quick-<lang>.svg (the same GIF inside
+an SVG, the one the READMEs show), quick-<lang>-before.png and
 quick-<lang>-after.png next to this file.
 
 It runs checks/demo.py, then draws its output, every line, in order, in four
@@ -14,9 +15,11 @@ the font Noto Sans Mono CJK KR. This isn't part of the kit; nobody who uses
 Unveil has to run it.
 """
 import argparse
+import base64
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -186,6 +189,19 @@ def ffmpeg(cwd, *args):
     subprocess.run(["ffmpeg", "-v", "error", "-y"] + list(args), cwd=cwd, check=True)
 
 
+def wrap(gif):
+    """Put a GIF inside an SVG of the same size, so it can be pushed as text. Returns the SVG's path."""
+    with open(gif, "rb") as f:
+        data = f.read()
+    size = 'width="%d" height="%d"' % struct.unpack("<HH", data[6:10])
+    path = os.path.splitext(gif)[0] + ".svg"
+    with open(path, "w", encoding="ascii", newline="\n") as f:
+        f.write('<svg xmlns="http://www.w3.org/2000/svg" %s viewBox="0 0 %d %d"><image %s '
+                'href="data:image/gif;base64,%s"/></svg>\n'
+                % ((size,) + struct.unpack("<HH", data[6:10]) + (size, base64.b64encode(data).decode("ascii"))))
+    return path
+
+
 def record(lang, out):
     command, output = capture(lang)
     text, seconds, ends = subtitles(output, lang, command)
@@ -202,7 +218,8 @@ def record(lang, out):
         for name, end in (("before", ends[0]), ("after", ends[2])):
             ffmpeg(folder, "-ss", "%.2f" % (end - 0.5), "-i", base + ".mp4", "-frames:v", "1", "-update", "1",
                    "%s-%s.png" % (base, name))
-    return [base + end for end in (".mp4", ".gif", "-before.png", "-after.png")]
+    wrap(base + ".gif")
+    return [base + end for end in (".mp4", ".gif", ".svg", "-before.png", "-after.png")]
 
 
 def main(argv=None):

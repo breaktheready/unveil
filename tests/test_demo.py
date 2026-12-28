@@ -82,16 +82,15 @@ class DemoTest(unittest.TestCase):
 
     def test_output_in_the_docs_is_what_the_scripts_print(self):
         self.maxDiff = None
-        for lang, demo_page, scan_page in (("en", "README.md", "README.md"),
-                                           ("ko", "docs/demo/disquiet.ko.md", "README.ko.md")):
+        for lang, page in (("en", "README.md"), ("ko", "README.ko.md")):
             _, out, _ = run(demo.main, "--lang", lang)
             if lang == "en":  # the README's command has no --lang
                 out = out.replace(" --lang en", "")
-            self.assertEqual(self.shown(demo_page, "demo"), out)
+            self.assertEqual(self.shown(page, "demo"), out)
             project = os.path.join(self.tmp, "practice-" + lang)
             run(practice.main, project, "--lang", lang)
             _, out, _ = run(scan.main, project, "--lang", lang, "--no-gitleaks")
-            self.assertEqual(self.shown(scan_page, "scan"), out)
+            self.assertEqual(self.shown(page, "scan"), out)
 
     def test_the_sentence_to_paste_is_the_same_everywhere(self):
         for lang, pages in (("en", ("README.md", "docs/windows.md")), ("ko", ("README.ko.md", "docs/windows.ko.md"))):

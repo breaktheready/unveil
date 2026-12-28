@@ -9,7 +9,7 @@
 
 **Share what you made, without sharing your keys or your name by accident.**
 
-<a href="docs/demo/film-en.mp4"><img src="docs/demo/film-en.gif" alt="A 30-second film. Someone hesitates at the Publish button. Unveil finds six things in a made-up app, they get sorted out one by one, and the next check says zero. It ends with the sentence to paste." width="100%"></a>
+<a href="docs/demo/film-en.svg"><img src="docs/demo/film-en.svg" alt="A 26-second film. Someone hesitates at the Publish button. Unveil finds six things in a made-up app, they get sorted out one by one, and the next check says zero. It ends with the sentence to paste." width="100%"></a>
 
 **It's for you if** you built something with an AI coding tool and have never
 made a project public. Unveil looks it over with you before it goes on GitHub,
@@ -119,7 +119,7 @@ Now yours
 <details>
 <summary>Watch it in a terminal</summary>
 
-<a href="docs/demo/quick-en.mp4"><img src="docs/demo/quick-en.gif" alt="A terminal: six findings before, the fixes, nothing found after, the card, and the sentence to paste" width="100%"></a>
+<a href="docs/demo/quick-en.svg"><img src="docs/demo/quick-en.svg" alt="A terminal: six findings before, the fixes, nothing found after, the card, and the sentence to paste" width="100%"></a>
 </details>
 
 ## Why the first time is hard
