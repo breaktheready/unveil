@@ -3,8 +3,8 @@
 #
 # Make it (from the repo root; needs vhs, https://github.com/charmbracelet/vhs):
 #   vhs docs/demo/quick.tape
-# It writes quick-ko.png and replaces quick-ko.gif, the one the Korean README shows.
-# To get the README's version back: python3 docs/demo/record.py --lang ko
+# It writes quick-ko.png and quick-ko.gif. The Korean README shows quick-ko.svg,
+# which docs/demo/record.py makes, so this doesn't change the README.
 
 Output docs/demo/quick-ko.gif
 

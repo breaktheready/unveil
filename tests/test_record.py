@@ -1,7 +1,10 @@
 """The launch video shows what demo.py prints: all of it, in order, with keys hidden."""
+import base64
 import os
 import re
+import struct
 import sys
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from io import StringIO
@@ -47,6 +50,25 @@ def drawn_lines(text):
 
 
 class RecordTest(unittest.TestCase):
+    def test_a_wrapped_gif_is_the_same_gif_at_the_same_size(self):
+        gif = b"GIF89a" + struct.pack("<HH", 960, 540) + bytes(range(256))
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "film-en.gif")
+            with open(path, "wb") as f:
+                f.write(gif)
+            with open(record.wrap(path), encoding="ascii") as f:
+                svg = f.read()
+        self.assertIn('width="960" height="540" viewBox="0 0 960 540"', svg)
+        self.assertEqual(base64.b64decode(re.search(r'base64,([^"]+)"', svg).group(1)), gif)
+
+    def test_the_readmes_show_pictures_that_are_here(self):
+        for page in ("README.md", "README.ko.md"):
+            with open(os.path.join(ROOT, page), encoding="utf-8") as f:
+                shown = re.findall(r'(?:src|href)="(docs/[^"#]+)"', f.read())
+            self.assertTrue(shown)
+            for path in shown:
+                self.assertTrue(os.path.isfile(os.path.join(ROOT, path)), "%s points at %s" % (page, path))
+
     def test_pieces_keep_their_style(self):
         self.assertEqual(record.runs("a \033[1;31mb\033[0m c"),
                          [("a ", frozenset()), ("b", frozenset({"1", "31"})), (" c", frozenset())])

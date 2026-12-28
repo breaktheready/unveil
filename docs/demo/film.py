@@ -5,7 +5,8 @@
     python3 docs/demo/film.py --lang ko
 
 Writes film-<lang>.mp4 (1920x1080, with a small synthesized score) and
-film-<lang>.gif (960x540, silent as GIFs are) next to this file. The music is
+film-<lang>.gif (960x540, silent as GIFs are) next to this file, and
+film-<lang>.svg, the same GIF inside an SVG, which the READMEs show. The music is
 made here from sine waves and noise, so there is no recording and no licence to clear.
 
 The six findings aren't typed in: checks/demo.py runs on its made-up app and
@@ -473,7 +474,8 @@ def make(lang, out, font):
         record.ffmpeg(folder, "-f", "lavfi", "-i", canvas % "960x540", "-vf",
                       "fps=%g,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=none:"
                       "diff_mode=rectangle" % GIF_FPS, "-loop", "0", base + ".gif")
-    return [base + end for end in (".mp4", ".gif")]
+    record.wrap(base + ".gif")
+    return [base + end for end in (".mp4", ".gif", ".svg")]
 
 
 def main(argv=None):
