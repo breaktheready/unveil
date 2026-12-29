@@ -49,7 +49,7 @@ Here's what your AI does with you, in order. You mostly read and answer.
 2. Paste this:
 
    ```text
-   Help me get started with Unveil. Read https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
+   Install this repository and check my project before I make it public: https://github.com/breaktheready/unveil
    ```
 
 3. If your computer doesn't have git or Python yet, your AI installs them.

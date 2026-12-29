@@ -1,4 +1,4 @@
-"""The launch film shows the demo's real findings, and the README's own start sentence."""
+"""The launch film shows the demo's real findings, and a short form of the start sentence."""
 import os
 import sys
 import unittest
@@ -41,13 +41,17 @@ class FilmTest(unittest.TestCase):
                     self.assertIn(piece, check)
             self.assertIn("0", self.frame(film.GO - 0.5, lang))
 
-    def test_the_last_frame_is_the_readme_sentence(self):
+    def test_the_last_frame_is_the_short_start_sentence(self):
+        # The film says it short, with no colon; the README and the demo say
+        # the same thing in full. Both point at the same address.
+        short = {"en": "Check before I publish github.com/breaktheready/unveil",
+                 "ko": "공개 전에 살펴봐 줘 github.com/breaktheready/unveil"}
         for lang in words.LANGS:
             with open(os.path.join(ROOT, READMES[lang]), encoding="utf-8") as f:
                 readme = f.read()
-            sentence = " ".join(film.TEXT[lang]["prompt"])
-            self.assertIn("```text\n%s\n```" % sentence, readme)
-            self.assertEqual(sentence, words.say(lang, "demo_prompt"))
+            self.assertIn("```text\n%s\n```" % words.say(lang, "demo_prompt"), readme)
+            self.assertEqual(" ".join(film.TEXT[lang]["prompt"]), short[lang])
+            self.assertIn("github.com/breaktheready/unveil", words.say(lang, "demo_prompt"))
             last = self.frame(film.SECONDS - 1 / film.FPS, lang)
             for part in film.TEXT[lang]["prompt"]:
                 self.assertIn(part, last)
