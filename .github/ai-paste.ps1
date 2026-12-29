@@ -16,7 +16,7 @@ $Out = (New-Item -ItemType Directory $Out -Force).FullName
 
 # The exact sentence from the README. A branch other than main gets one more
 # line, so the AI reads the version being tried.
-$first = "Help me get started with Unveil. Read https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it."
+$first = "Install this repository and check my project before I make it public: https://github.com/breaktheready/unveil"
 if ($Ref -ne "main") {
     $first += "`n`n(For this test, use the $Ref branch of github.com/breaktheready/unveil instead of main, both for the guides and when you bring Unveil in.)"
 }

@@ -18,8 +18,10 @@ then makes a clean copy that's fit to share.
 **Start:** open Claude Code, Codex or a similar AI coding tool in your project, and paste this:
 
 ```text
-Help me get started with Unveil. Read https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
+Install this repository and check my project before I make it public: https://github.com/breaktheready/unveil
 ```
+
+AI: read [guides/SETUP.md](guides/SETUP.md) first and follow it exactly.
 
 **From 6 to 0.** Our made-up practice app would have gone out with six things
 in it. The clean copy has none. Three of the changes:
@@ -110,7 +112,7 @@ Nothing has left your computer. When it feels right, the last step is yours.
 Now yours
 
   Open your AI coding tool in your project and paste this:
-  Help me get started with Unveil. Read https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
+  Install this repository and check my project before I make it public: https://github.com/breaktheready/unveil
 
   Or look by yourself, with your own folder at the end. It only reads:
   python3 unveil/checks/scan.py my-project
@@ -209,7 +211,7 @@ Open an AI coding tool that can run commands on your computer, such as
 Claude Code or Codex, and paste this:
 
 ```text
-Help me get started with Unveil. Read https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.
+Install this repository and check my project before I make it public: https://github.com/breaktheready/unveil
 ```
 
 That's all you do. Your AI checks your computer, gets anything that's

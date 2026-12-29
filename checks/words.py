@@ -428,8 +428,8 @@ WORDS = {
         "demo_after_line": "The clean copy, checked again, history too. Findings: %d",
         "demo_yours": "Now yours",
         "demo_yours_ai": "Open your AI coding tool in your project and paste this:",
-        "demo_prompt": "Help me get started with Unveil. Read "
-                       "https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md and follow it.",
+        "demo_prompt": "Install this repository and check my project before I make it public: "
+                       "https://github.com/breaktheready/unveil",
         "demo_yours_self": "Or look by yourself, with your own folder at the end. It only reads:",
         "demo_folder": "my-project",
         "demo_broke": "The demo stopped partway. Your own files weren't touched, and nothing has left your computer. Details: %s",
@@ -679,8 +679,8 @@ WORDS = {
         "demo_after_line": "깨끗한 사본을 기록까지 다시 확인했어요. 찾은 것: %d개",
         "demo_yours": "이제 내 프로젝트 차례예요",
         "demo_yours_ai": "내 프로젝트에서 AI 코딩 도구를 열고, 이 문장을 붙여 넣으세요:",
-        "demo_prompt": "Unveil 시작하게 도와줘. "
-                       "https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.",
+        "demo_prompt": "이 저장소를 설치해서 내 프로젝트를 공개 전에 살펴봐 줘: "
+                       "https://github.com/breaktheready/unveil",
         "demo_yours_self": "직접 보고 싶다면 맨 끝에 내 폴더를 적으면 돼요. 읽기만 해요:",
         "demo_folder": "my-project",
         "demo_broke": "맛보기가 중간에 멈췄어요. 내 파일은 건드리지 않았고, 컴퓨터 밖으로 나간 것도 없어요. 자세한 내용: %s",

@@ -44,7 +44,7 @@ AI가 나와 함께 하는 순서예요. 나는 주로 읽고 대답하면 돼�
 2. 이 문장을 붙여 넣어요.
 
    ```text
-   Unveil 시작하게 도와줘. https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.
+   이 저장소를 설치해서 내 프로젝트를 공개 전에 살펴봐 줘: https://github.com/breaktheready/unveil
    ```
 
 3. 컴퓨터에 git이나 파이썬이 없으면 AI가 설치해요. 윈도우가 "이 앱이 디바이스를

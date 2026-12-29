@@ -17,8 +17,10 @@
 **시작하기:** 내 프로젝트에서 Claude Code나 Codex 같은 AI 코딩 도구를 열고, 이 문장을 붙여 넣으세요.
 
 ```text
-Unveil 시작하게 도와줘. https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.
+이 저장소를 설치해서 내 프로젝트를 공개 전에 살펴봐 줘: https://github.com/breaktheready/unveil
 ```
+
+AI는 [guides/SETUP.md](guides/SETUP.md)를 먼저 읽고 그대로 진행하세요.
 
 **6개에서 0개로.** 연습용 가짜 앱을 그대로 올렸다면 여섯 가지가 같이 나갔을 거예요.
 깨끗한 사본에서는 하나도 안 나와요. 그중 세 군데만 보면 이래요.
@@ -125,7 +127,7 @@ Receipt Buddy라는 작은 가짜 앱을 GitHub에 올리려는 참이에요. �
 이제 내 프로젝트 차례예요
 
   내 프로젝트에서 AI 코딩 도구를 열고, 이 문장을 붙여 넣으세요:
-  Unveil 시작하게 도와줘. https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.
+  이 저장소를 설치해서 내 프로젝트를 공개 전에 살펴봐 줘: https://github.com/breaktheready/unveil
 
   직접 보고 싶다면 맨 끝에 내 폴더를 적으면 돼요. 읽기만 해요:
   python3 unveil/checks/scan.py my-project --lang ko
@@ -223,7 +225,7 @@ Claude Code나 Codex처럼 내 컴퓨터에서 명령을 실행할 수 있는 AI
 열고, 이 문장을 그대로 붙여 넣으세요.
 
 ```text
-Unveil 시작하게 도와줘. https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md 를 읽고 그대로 진행해 줘.
+이 저장소를 설치해서 내 프로젝트를 공개 전에 살펴봐 줘: https://github.com/breaktheready/unveil
 ```
 
 이게 끝이에요. AI가 컴퓨터 상태를 살펴보고, 빠진 게 있으면 챙기고, Unveil을

@@ -28,11 +28,12 @@ class SkillTest(unittest.TestCase):
             self.assertTrue(os.path.isfile(os.path.join(ROOT, g)), g)
 
     def test_every_start_sentence_has_the_full_address(self):
-        full = "https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md"
+        full = "https://github.com/breaktheready/unveil"
         for page in ("README.md", "README.ko.md", "docs/windows.md", "docs/windows.ko.md"):
             text = read(*page.split("/"))
             self.assertIn(full, text, page)
-            self.assertEqual(text.count("github.com/breaktheready/unveil/blob/main/guides/SETUP.md"),
+            # No bare address a person might copy without the https://
+            self.assertEqual(text.count("github.com/breaktheready/unveil"),
                              text.count(full), page)
 
 

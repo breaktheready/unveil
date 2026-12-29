@@ -76,9 +76,8 @@ TEXT = {
         "go": "Now share it, with a lighter heart.",
         "start": "Start with one sentence.",
         "paste": "Paste this into your AI coding tool.",
-        "prompt": ("Help me get started with Unveil. Read",
-                   "https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md",
-                   "and follow it."),
+        "prompt": ("Check before I publish",
+                   "github.com/breaktheready/unveil"),
     },
     "ko": {
         "made": ("드디어 만들었어요.", "이제 보여 주고 싶어요."),
@@ -95,9 +94,8 @@ TEXT = {
         "go": "이제, 마음 편히 공개해요.",
         "start": "시작은 한 문장이면 돼요.",
         "paste": "쓰던 AI 코딩 도구에 그대로 붙여 넣으세요.",
-        "prompt": ("Unveil 시작하게 도와줘.",
-                   "https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md",
-                   "를 읽고 그대로 진행해 줘."),
+        "prompt": ("공개 전에 살펴봐 줘",
+                   "github.com/breaktheready/unveil"),
     },
 }
 
@@ -297,11 +295,13 @@ def draw(t, lang, line_height, rows, left):
     else:
         said(f, t, START, SECONDS + 1, mid, 150, 88, INK, say["start"])
         said(f, t, START + 0.1, SECONDS + 1, mid, 256, 44, GREY, say["paste"], weight=500)
-        card(f, 130, 340, 1340, 300, shown(t, START + 0.1, SECONDS + 1))
-        for n, (part, em) in enumerate(zip(say["prompt"], (46, 35, 46))):
-            said(f, t, START + at(0.5 + 0.5 * n), SECONDS + 1, 184, 410 + 80 * n, em, INK, part, side=4)
-        said(f, t, START + at(2), SECONDS + 1, mid, 738, 64, INK, "Unveil", weight=800)
-        said(f, t, START + at(2), SECONDS + 1, mid, 806, 36, GREY, "github.com/breaktheready/unveil", weight=500)
+        # One short sentence, centred in a narrower card with room around it:
+        # the words big, the address quiet underneath. Nothing else competes.
+        card(f, 260, 350, 1080, 270, shown(t, START + 0.1, SECONDS + 1))
+        said(f, t, START + at(0.5), SECONDS + 1, mid, 462, 66, INK, say["prompt"][0])
+        said(f, t, START + at(1), SECONDS + 1, mid, 548, 40, GREY, say["prompt"][1], weight=500)
+        # The address is already in the card; the name alone closes it.
+        said(f, t, START + at(2), SECONDS + 1, mid, 752, 64, INK, "Unveil", weight=800)
     return f.items
 
 
