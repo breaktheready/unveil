@@ -219,8 +219,7 @@ small window, about 10 minutes. On Windows without Python or git, it's a
 **Yes** or two while Windows installs them ([more on Windows](docs/windows.md)).
 Your tool may ask before each command; that's it keeping you safe.
 
-<details>
-<summary>Would you rather install it as a skill?</summary>
+### Or install it as a skill, once
 
 If your AI tool uses skills (Claude Code, Codex, Cursor and others do) and you
 have Node.js, run this once in a terminal:
@@ -229,10 +228,19 @@ have Node.js, run this once in a terminal:
 npx skills add breaktheready/unveil -g
 ```
 
-Then open your AI tool in your project folder and say "help me share this project". It's the
-same walk-through; the skill only saves you the pasting. No Node.js? The
-sentence above does the same thing.
-</details>
+That's the install done. From then on, just talk to your AI the way you
+normally would. Open it in your project folder and say one of these:
+
+- "Help me share this project."
+- "Is it safe to put this on GitHub?"
+- "Check this before I make it public."
+
+Your AI will explain how it works, then guide you one small step at a time:
+check, clean copy, share. You only answer its questions. Nothing goes
+online until you say so, and the last button is always yours.
+
+No Node.js, or your tool doesn't use skills? The sentence above does the
+same thing, with nothing to install.
 
 Curious what your AI will do before you paste? It follows a page of
 plain text, [guides/SETUP.md](guides/SETUP.md): it checks for Python and git,

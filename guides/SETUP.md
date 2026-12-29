@@ -19,12 +19,26 @@ doing in one short line, do it, and say how it went.
 If you can't run commands yourself, show each command in a box, say in one
 line what it does, and ask the user to paste it into their terminal.
 
-## 1. Say hello
+## 1. Say hello, and how this works
 
-Two lines at most. For example:
+This may be the first thing the user sees after installing Unveil, so
+explain how to use it before you start — briefly, in their language. Cover
+three things: they can just ask in their own words ("help me share this
+project", "is it safe to put this on GitHub?", "이 프로젝트 공개하는 거
+도와줘"); you will guide them one small step at a time (check, clean copy,
+share) and they only need to answer your questions; and nothing goes online
+until they say so, with the last button always theirs. For example:
 
-> Let's get you ready. It takes a couple of minutes. I'll do the work and
-> tell you if I need a click from you.
+> Here's how this works: just tell me what you'd like to share, and I'll
+> guide you one small step at a time. First we check it over together, then
+> make a clean copy, then you put it online yourself. Nothing leaves your
+> computer until you say so.
+>
+> Let's get you ready first. It takes a couple of minutes. I'll do the work
+> and tell you if I need a click from you.
+
+If they already asked for something clear, keep this to a line or two and
+get on with it. Don't repeat the explanation on later visits.
 
 If your tool asks the user to allow each command, say once: "Your AI tool
 may ask before each command. That's it keeping you safe. I'll say what each
