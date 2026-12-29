@@ -20,6 +20,8 @@
 이 저장소를 설치해서 내 프로젝트를 공개 전에 살펴봐 줘: https://github.com/breaktheready/unveil
 ```
 
+AI는 [guides/SETUP.md](guides/SETUP.md)를 먼저 읽고 그대로 진행하세요.
+
 **6개에서 0개로.** 연습용 가짜 앱을 그대로 올렸다면 여섯 가지가 같이 나갔을 거예요.
 깨끗한 사본에서는 하나도 안 나와요. 그중 세 군데만 보면 이래요.
 

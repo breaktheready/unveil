@@ -21,6 +21,8 @@ then makes a clean copy that's fit to share.
 Install this repository and check my project before I make it public: https://github.com/breaktheready/unveil
 ```
 
+AI: read [guides/SETUP.md](guides/SETUP.md) first and follow it exactly.
+
 **From 6 to 0.** Our made-up practice app would have gone out with six things
 in it. The clean copy has none. Three of the changes:
 
