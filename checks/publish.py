@@ -375,10 +375,13 @@ def do_publish(args):
 
     # Scan exactly the files that would be copied. Read-only on the source.
     # gitleaks isn't used here: it can't be pointed at an explicit file list.
-    findings = scan.scan_paths(source, included, scan.load_ignore(source))
+    ignore = scan.load_ignore(source)
+    findings = scan.scan_paths(source, included, ignore)
+    skipped = scan.skipped_files(source, included, ignore)
     if findings:
         print(words.paint(words.say(lang, "pause"), "bold"))
-        print(scan.report(findings, history=False, closing=words.say(lang, "pause_close"), lang=lang), end="")
+        print(scan.report(findings, history=False, closing=words.say(lang, "pause_close"), lang=lang,
+                          skipped=skipped), end="")
         return 1
 
     sizes = {rel: os.path.getsize(os.path.join(source, rel)) for rel in included}
@@ -388,7 +391,7 @@ def do_publish(args):
 
     if args.dry_run:
         print(dressed(text, lang), end="")
-        print("\n" + words.paint(words.say(lang, "dry_run"), "green"))
+        print("\n" + "\n".join(scan.skipped_note(skipped, lang) + [words.paint(words.say(lang, "dry_run"), "green")]))
         return 0
 
     # A fresh copy is built next to the old one first. The old one moves only once
@@ -435,6 +438,8 @@ def do_publish(args):
     print("\n" + paint(words.say(lang, "signed_as", name, email), "dim"))
     print(paint(words.say(lang, "list_saved", words.home(manifest_path)), "dim"))
     print("")
+    for line in scan.skipped_note(skipped, lang):
+        print(line)
     if replacing:
         print(words.say(lang, "copy_kept_aside", words.home(old)) if keep_aside
               else words.say(lang, "copy_replaced"))

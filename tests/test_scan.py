@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "checks"))
 import scan  # noqa: E402
@@ -290,6 +291,57 @@ class ScanTest(unittest.TestCase):
         self.commit("remove")
         _, findings = run(self.root)
         self.assertIn("github-token", self.rules(findings))
+
+    def test_files_too_big_to_open_are_named(self):
+        self.write("clip.mp4", "\0" * (scan.MAX_FILE_BYTES + 1))
+        self.write("just-fits.txt", "\0" * scan.MAX_FILE_BYTES)
+        self.commit()
+        code, out = self.text()
+        self.assertEqual(code, 0)
+        self.assertIn("All clear", out)
+        self.assertIn("all but the big ones named below", out.splitlines()[0])
+        self.assertIn("\n  clip.mp4\n", out)
+        self.assertNotIn("just-fits.txt", out)
+        self.assertIn("너무 커서", self.text("--lang", "ko")[1])
+        buf = StringIO()
+        with redirect_stdout(buf):
+            scan.main([self.root, "--json", "--no-gitleaks"])
+        self.assertEqual(json.loads(buf.getvalue())["skipped"], ["clip.mp4"])
+        # The line it suggests settles it.
+        self.assertIn("big-file:clip.mp4", out)
+        self.write(".unveilignore", "big-file:clip.mp4\n")
+        self.assertNotIn("clip.mp4", self.text()[1])
+
+    def test_big_files_that_stay_home_are_not_named(self):
+        self.write("data.sqlite", "\0" * (scan.MAX_FILE_BYTES + 1))
+        self.write("movie.mov", "\0" * (scan.MAX_FILE_BYTES + 1))
+        self.commit()
+        with tempfile.TemporaryDirectory() as tmp:
+            deny = os.path.join(tmp, "leave-out.txt")
+            with open(deny, "w") as f:
+                f.write("movie.mov\n")
+            _, out = self.text("--deny", deny)
+        self.assertNotIn("Too big", out)
+        self.assertNotIn("big ones", out)
+
+    def test_a_long_list_of_big_files_is_cut_with_a_count(self):
+        names = ["f%02d.bin" % n for n in range(scan.SHOWN_SKIPPED + 3)]
+        out = scan.report([], skipped=names)
+        self.assertIn(names[scan.SHOWN_SKIPPED - 1], out)
+        self.assertNotIn(names[scan.SHOWN_SKIPPED], out)
+        self.assertIn("and 3 more", out)
+
+    def test_an_old_key_in_a_file_too_big_to_open_is_not_waved_through(self):
+        # History shows the key, but nobody opened today's file. It could still be in there.
+        with mock.patch.object(scan, "MAX_FILE_BYTES", 200):
+            self.write("data.json", "x\n" * 200 + "T = '%s'\n" % FAKE_GH)
+            self.commit()
+            code, out = self.text()
+        self.assertEqual(code, 1)
+        self.assertNotIn("All clear.", out)
+        self.assertNotIn("only in an old version", out)
+        self.assertIn("today's file is too big for me to open", out)
+        self.assertNotIn(FAKE_GH, out)
 
     def test_korean_report(self):
         self.write("a.py", "T = '%s'\n" % FAKE_GH)
