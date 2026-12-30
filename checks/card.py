@@ -2,8 +2,14 @@
 """Show the preview card for a clean copy: what the world will see.
 
     python3 card.py <copy> [--manifest PATH] [--json]
+    python3 card.py <copy> --badge [--save PROJECT]
 
 Reads only the copy and its manifest. Writes nothing, makes no network calls.
+
+--badge checks the copy once more, old versions too. Only when nothing at all is
+left does it give the README line for an "Unveiled" badge. With --save it also
+puts the badge's small picture in PROJECT, at docs/unveiled.svg.
+Exit codes with --badge: 0 = here's your badge, 1 = not yet, 2 = usage error.
 """
 import argparse
 import json
@@ -13,6 +19,8 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import publish  # noqa: E402
+import scan  # noqa: E402
 import words  # noqa: E402
 
 LICENSES = [
@@ -203,10 +211,88 @@ def render(card, lang="en"):
     return "\n".join(lines) + "\n"
 
 
+HOME_PAGE = "https://github.com/breaktheready/unveil"
+BADGE_FILE = "docs/unveiled.svg"
+BADGE_PICTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "templates", "unveiled.svg")
+SHIELDS_PICTURE = "https://img.shields.io/badge/Unveiled-%E2%9C%93-brightgreen"
+
+
+def badge_line(picture):
+    """The README line: the badge, leading to Unveil when someone clicks it."""
+    return "[![Unveiled \u2713](%s)](%s)" % (picture, HOME_PAGE)
+
+
+def look_again(copy, manifest):
+    """(files, findings, files too big to open) for exactly what the copy shares.
+
+    Stricter than scan.py: files like .env and things only in old versions count
+    here, because the badge speaks for everything people can see. What the person
+    already called fine in the project's .unveilignore stays fine; that list
+    isn't in the copy itself.
+    """
+    source = publish.manifest_source(manifest)
+    ignore = scan.load_ignore(copy) + (scan.load_ignore(source) if source else [])
+    files = [os.fsdecode(f).replace(os.sep, "/") for f in shared_files(copy)]
+    findings = scan.scan_paths(copy, files, ignore)
+    findings += scan.scan_history(copy, ignore, findings)
+    skipped = [f for f in files if scan.too_big(copy, f) and not scan.ignored(ignore, "big-file", f)]
+    return files, scan.distinct(findings), skipped
+
+
+def badge(copy, manifest, save, lang, asked):
+    say = lambda key, *a: words.say(lang, key, *a)  # noqa: E731
+    files, findings, skipped = look_again(copy, manifest)
+    if findings or skipped or not files:
+        print(say("badge_not_yet", len(findings)) if findings else say("badge_big" if skipped else "badge_nothing"))
+        print("")
+        for f in findings:
+            print("  " + scan.row(f, lang))
+        if findings:
+            print("")
+        for line in scan.skipped_note(skipped, lang):
+            print(line)
+        return 1
+    source = publish.manifest_source(manifest)
+    # Once the copy is online it is the project; before that, the copy gets made again from the original.
+    fresh = bool(source) and os.path.isdir(source) and not publish.git(copy, "remote").stdout.strip()
+    if save:
+        path = os.path.join(save, *BADGE_FILE.split("/"))
+        with open(BADGE_PICTURE, encoding="utf-8") as f:
+            picture = f.read()
+        if os.path.lexists(path):
+            same = False
+            if os.path.isfile(path):
+                with open(path, encoding="utf-8", errors="replace") as f:
+                    same = f.read() == picture
+            if not same:
+                print(say("badge_taken", words.home(path)), file=sys.stderr)
+                return 2
+        else:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
+                f.write(picture)
+    print(words.paint(say("badge_ready"), "bold", "green"))
+    if save:
+        print("\n%s\n\n  %s\n" % (say("badge_paste"), badge_line(BADGE_FILE)))
+        print(say("badge_saved", words.home(path)))
+        print(say("badge_add", words.typed(words.home(save)), BADGE_FILE))
+    else:
+        print("\n" + say("badge_save_how", words.run_line("card.py", words.home(copy), "--badge", "--save",
+                                                          words.home(source if fresh else copy), *asked)))
+        print("\n%s\n\n  %s\n" % (say("badge_plain"), badge_line(SHIELDS_PICTURE)))
+    if fresh:
+        print(say("badge_then"))
+    print("\n" + words.paint(say("badge_means"), "dim"))
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Show what the world will see, from a clean copy.")
     ap.add_argument("copy", help="the clean copy made by publish.py")
     ap.add_argument("--manifest", metavar="PATH", help="default: <copy>.PUBLISH_MANIFEST.txt next to it")
+    ap.add_argument("--badge", action="store_true", help="give the README line for an Unveiled badge, if the "
+                    "copy checks out with 0 findings")
+    ap.add_argument("--save", metavar="PROJECT", help="with --badge: put the badge's picture in this project")
     ap.add_argument("--json", action="store_true", help="print machine-readable JSON")
     ap.add_argument("--lang", help="en or ko (default: UNVEIL_LANG, then the system language)")
     args = ap.parse_args(argv)
@@ -215,8 +301,18 @@ def main(argv=None):
         print(words.say(words.pick(args.lang), "no_folder", args.copy), file=sys.stderr)
         return 2
     manifest = args.manifest or os.path.normpath(copy) + ".PUBLISH_MANIFEST.txt"
+    lang = words.pick(args.lang)
+    if args.badge:
+        save = os.path.abspath(os.path.expanduser(args.save)) if args.save else None
+        if save and not os.path.isdir(save):
+            print(words.say(lang, "no_folder", args.save), file=sys.stderr)
+            return 2
+        return badge(copy, manifest, save, lang, ["--lang", lang] if args.lang else [])
     card = build(copy, manifest)
-    print(json.dumps(card, indent=2, ensure_ascii=False) if args.json else render(card, words.pick(args.lang)), end="" if not args.json else "\n")
+    if args.json:
+        print(json.dumps(card, indent=2, ensure_ascii=False))
+    else:
+        print(render(card, lang), end="")
     return 0
 
 

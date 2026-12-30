@@ -1,6 +1,6 @@
 ---
 name: unveil
-description: Walks someone through putting a project online for the first time. Checks for keys, passwords and personal details, helps pick a license, makes a clean copy with a fresh history, and helps them write the first post. Use when the user wants to share, publish, open-source or make a project public, asks if it is safe to put on GitHub, or mentions Unveil. Also for "이 프로젝트 공개하고 싶어" or "깃허브에 올려도 괜찮을까".
+description: Walks someone through putting a project online for the first time. Checks for keys, passwords and personal details, helps pick a license, makes a clean copy with a fresh history, and helps them write the first post. Use when the user wants to share, publish, open-source or make a project public, asks if it is safe to put on GitHub, wants a check before every git push, or mentions Unveil. Also for "이 프로젝트 공개하고 싶어" or "깃허브에 올려도 괜찮을까".
 license: MIT
 ---
 

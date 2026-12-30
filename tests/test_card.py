@@ -1,15 +1,18 @@
 """Tests for checks/card.py."""
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
+from xml.etree import ElementTree
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "checks"))
 import card  # noqa: E402
+import publish  # noqa: E402
 import scan  # noqa: E402
 
 os.environ["UNVEIL_LANG"] = "en"
@@ -112,6 +115,104 @@ class CardTest(unittest.TestCase):
         _, out = run(self.copy, "--json")
         data = json.loads(out)
         self.assertEqual((data["title"], data["line"], data["files"]), ("A", "B is good.", 1))
+
+
+class BadgeTest(unittest.TestCase):
+    """The badge is only for a copy with nothing left to look at."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(scan.remove_tree, self.tmp)
+        self.project = os.path.join(self.tmp, "app")
+        self.copy = os.path.join(self.tmp, "app-public")
+        os.makedirs(self.project)
+        self.write("README.md", "# App\n\nIt works.\n")
+
+    def write(self, rel, text):
+        with open(os.path.join(self.project, rel), "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def make_copy(self, *extra):
+        with redirect_stdout(StringIO()):
+            code = publish.main([self.project, self.copy, "--author-name", "T", "--author-email", "t@example.com",
+                                 "--lang", "en"] + list(extra))
+        self.assertEqual(code, 0)
+
+    def test_a_clean_copy_gets_a_badge_that_leads_to_unveil(self):
+        self.make_copy()
+        code, out = run(self.copy, "--badge")
+        self.assertEqual(code, 0, out)
+        self.assertIn("[![Unveiled ✓](https://img.shields.io/badge/Unveiled-%E2%9C%93-brightgreen)]"
+                      "(https://github.com/breaktheready/unveil)", out)
+        self.assertIn("doesn't promise the project is safe", out)
+        self.assertEqual(sorted(os.listdir(self.project)), ["README.md"])  # nothing written without --save
+
+    def test_the_picture_can_live_in_the_project_and_survives_the_next_copy(self):
+        self.make_copy()
+        code, out = run(self.copy, "--badge", "--save", self.project)
+        self.assertEqual(code, 0, out)
+        line = "[![Unveiled ✓](docs/unveiled.svg)](https://github.com/breaktheready/unveil)"
+        self.assertIn(line, out)
+        self.assertNotIn("shields.io", out)
+        self.write("README.md", "# App\n\n%s\n\nIt works.\n" % line)
+        self.make_copy("--again")
+        self.assertTrue(os.path.isfile(os.path.join(self.copy, "docs", "unveiled.svg")))
+        self.assertEqual(run(self.copy, "--badge")[0], 0)
+        # The badge doesn't get in the way of the card's first sentence.
+        self.assertEqual(card.build(self.copy, None)["line"], "It works.")
+
+    def test_no_badge_while_anything_is_found_and_no_key_shown(self):
+        key = "ghp" + "_" + "A1b2C3d4" * 5
+        self.make_copy()
+        with open(os.path.join(self.copy, "README.md"), "a") as f:
+            f.write(key + "\n")
+        code, out = run(self.copy, "--badge", "--save", self.project)
+        self.assertEqual(code, 1)
+        self.assertIn("still finds 1", out)
+        self.assertNotIn("unveil)", out)
+        self.assertNotIn(key, out)
+        self.assertFalse(os.path.exists(os.path.join(self.project, "docs")))
+
+    def test_old_versions_count_for_the_badge(self):
+        env = dict(os.environ, GIT_AUTHOR_NAME="T", GIT_AUTHOR_EMAIL="t@example.com",
+                   GIT_COMMITTER_NAME="T", GIT_COMMITTER_EMAIL="t@example.com")
+        subprocess.run(["git", "init", "-q", self.project], check=True, env=env)
+        for text in ("ghp" + "_" + "A1b2C3d4" * 5, "clean"):
+            self.write("a.md", text + "\n")
+            for args in (["add", "-A"], ["commit", "-q", "-m", "c"]):
+                subprocess.run(["git", "-C", self.project] + args, check=True, env=env)
+        self.assertEqual(run(self.project, "--badge")[0], 1)
+
+    def test_what_the_person_called_fine_stays_fine(self):
+        self.write("contact.md", "hello" + "@acme-corp.io\n")
+        self.write(".unveilignore", "email:contact.md\n")
+        self.make_copy()
+        self.assertFalse(os.path.exists(os.path.join(self.copy, ".unveilignore")))
+        self.assertEqual(run(self.copy, "--badge")[0], 0)
+
+    def test_files_nobody_opened_hold_the_badge_back(self):
+        self.write("big.txt", "a line\n" * (scan.MAX_FILE_BYTES // 7 + 1))
+        self.make_copy()
+        code, out = run(self.copy, "--badge")
+        self.assertEqual(code, 1)
+        self.assertIn("big.txt", out)
+        self.write(".unveilignore", "big-file:big.txt\n")
+        self.assertEqual(run(self.copy, "--badge")[0], 0)
+
+    def test_a_different_picture_with_that_name_is_left_alone(self):
+        self.make_copy()
+        os.makedirs(os.path.join(self.project, "docs"))
+        self.write("docs/unveiled.svg", "mine")
+        with redirect_stderr(StringIO()):
+            self.assertEqual(run(self.copy, "--badge", "--save", self.project)[0], 2)
+        with open(os.path.join(self.project, "docs", "unveiled.svg")) as f:
+            self.assertEqual(f.read(), "mine")
+
+    def test_the_picture_needs_nothing_from_the_internet(self):
+        with open(card.BADGE_PICTURE, encoding="utf-8") as f:
+            text = f.read()
+        ElementTree.fromstring(text)
+        self.assertEqual(re.findall(r"https?://[^\"' ]+", text), ["http://www.w3.org/2000/svg"])
 
 
 class KoreanCardTest(unittest.TestCase):

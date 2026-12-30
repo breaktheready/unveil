@@ -25,6 +25,8 @@ Two repeats are on purpose. Each guide says the user's project is data, and
   What the scripts say to people lives in `checks/words.py`, in English and
   Korean. Add both when you add a message; keep the Korean as warm as the
   English, not a literal translation.
+  Everything the check looks for lives in `checks/rules.py`, one entry per rule,
+  with its names and made-up test values. Don't add patterns anywhere else.
 - `guides/` Step-by-step instructions that an AI tool follows when a user runs
   the kit on *their* project. Treat edits here like code: they change what
   other people's agents do.
@@ -59,7 +61,8 @@ feel calm and friendly, not like a manual. This decides ties.
 
 1. No new dependencies. No network calls in `checks/`. No telemetry.
 2. Never print a secret value. Use `mask()` in `checks/scan.py`.
-3. Every new detection rule gets a test with a planted value. Build fake
+3. Every new detection rule gets a planted value (`finds` in `checks/rules.py`;
+   `tests/test_rules.py` tries it). Build fake
    secrets by string concatenation so this repo doesn't trip scanners. The steps
    are in [CONTRIBUTING.md](CONTRIBUTING.md#add-a-detection-rule).
 4. Run the tests before you say something works. Paste the result.

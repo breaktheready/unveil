@@ -45,6 +45,8 @@ DEFAULT_DENY = [
     (".unveilignore", "kit file (review decisions)"),
     (".unveil/", "Unveil itself"),
 ]
+# Every private kind of file in rules.py stays home too, so a new one there needs nothing here.
+DEFAULT_DENY += [entry for entry in scan.RISKY_FILENAMES if entry not in DEFAULT_DENY]
 # Template env files are useful in a public repo. Their content is still scanned.
 SAFE_ENV_SUFFIXES = scan.SAFE_ENV_SUFFIXES
 CRED_URL = re.compile(r"^[a-z][a-z0-9+.\-]*://[^/\s@]+@", re.I)

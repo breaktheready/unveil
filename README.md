@@ -91,6 +91,12 @@ You don't need to learn git, licenses or security words first. Unveil does the
 remembering; you make the calls. It doesn't have to happen in one sitting
 either: paste the same sentence another day, and it picks up where you left off.
 
+Once it's online, two small extras, only if you want them: a
+[check before every push](docs/how-it-works.md#a-check-before-every-push), so
+later changes get the same look, and an
+[Unveiled badge](docs/how-it-works.md#a-badge-for-your-readme) for your README when
+the check finds nothing.
+
 [What happens in each step](docs/how-it-works.md), including what it looks for,
 the optional short video, and the places to share.
 

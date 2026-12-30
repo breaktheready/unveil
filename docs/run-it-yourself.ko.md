@@ -157,6 +157,45 @@ python3 unveil/checks/card.py ~/receipt-buddy --lang ko
 `publish.py`는 사본을 만들기 전에 한 번 더 확인하고, 키가 아직 있으면
 멈춰요. `~/receipt-buddy`가 깨끗한 사본이고, 어디에도 올라가지 않아요.
 
+## 배지 받기
+
+깨끗한 사본에서 나온 게 하나도 없으면, README에 붙일 "Unveiled ✓" 한 줄을 만들어 줘요.
+누르면 Unveil로 이어지는 배지예요.
+
+```sh
+python3 unveil/checks/card.py ~/receipt-buddy --badge --save ~/unveil-practice --lang ko
+```
+
+`--save`를 붙이면 그림을 내 프로젝트의 `docs/unveiled.svg`에 넣어서 다른 사이트에 기대지
+않아요. 빼면 아무것도 쓰지 않고, 그림이 shields.io에서 오는 한 줄도 같이 보여 줘요. 나온
+줄을 README에 붙이고, 그림을 `git add`로 담고, `publish.py` 명령에 `--again`을 붙여 다시
+돌리면 돼요. 배지가 나오면 종료 코드 `0`, 아직 볼 게 있으면 `1`이에요. 배지는 사람들이 볼 수
+있는 전부를 두고 하는 말이라, 여기서는 `.env`와 예전 버전에 있는 것도 세요.
+
+## 푸시할 때마다 확인하기
+
+푸시하는 프로젝트 폴더를 맨 끝에 적어요.
+
+```sh
+python3 unveil/checks/prepush.py install my-project --lang ko
+python3 unveil/checks/prepush.py remove my-project --lang ko
+```
+
+`install`은 git pre-push hook을 걸어요. `.git/hooks`에 파일 하나가 생기고, 이 파일은 푸시에
+실려 나가지 않아요. 나갈 커밋에 볼 것이 있으면 푸시를 멈춰요. `.env`와 예전 버전도 세요.
+괜찮은 건 `scan.py` 때처럼 `.unveilignore`에 적으면 돼요. `--lang ko`로 걸면 앞으로도
+우리말로 알려 줘요.
+
+이미 pre-push hook이 있으면 아무것도 바꾸지 않아요. `--keep-mine`을 붙이면 둘 다 돌아가요.
+원래 것은 `pre-push.before-unveil`로 그대로 두고, `remove`를 하면 제자리로 돌려놔요. Husky처럼
+hook을 다른 곳에 두는 프로젝트(`core.hooksPath`)라면, 거기에 직접 넣을 한 줄을 알려 줘요.
+
+hook은 지금 있는 자리의 Unveil을 불러요. 그 폴더는 지우지 마세요. 없어지면 푸시를 멈추고
+그렇다고 알려 줘요. `git push --no-verify`는 확인을 한 번 건너뛰어요. 직접 봤고 정말
+괜찮을 때만 쓰세요.
+
+## 다른 스크립트
+
 다른 스크립트는 `checks/demo.py`([정리 전과 후](#정리-전과-후-보기)), `checks/show.py`(선택형 짧은 영상), `checks/share.py`(글쓰기 화면),
 `checks/where.py`(다른 날 돌아왔을 때 어디까지 했는지)예요.
 AI가 따라 하는 단계별 안내는 [`guides/`](../guides/)에, 알릴 곳 안내는
