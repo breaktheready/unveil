@@ -3,8 +3,8 @@
 #
 # Make it (from the repo root; needs vhs, https://github.com/charmbracelet/vhs):
 #   vhs docs/demo/quick.tape
-# It writes quick-ko.png and quick-ko.gif. The Korean README shows quick-ko.svg,
-# which docs/demo/record.py makes, so this doesn't change the README.
+# It writes quick-ko.png and quick-ko.gif. docs/run-it-yourself.ko.md shows quick-ko.svg,
+# which docs/demo/record.py makes, so this doesn't change that page.
 
 Output docs/demo/quick-ko.gif
 

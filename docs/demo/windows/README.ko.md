@@ -92,7 +92,6 @@ ffmpeg -i windows-howto.mp4 -vf "fps=5,scale=900:-1:flags=lanczos,split[x][y];[x
    cp /tmp/unveil-win/windows-howto.mp4 /tmp/unveil-win/windows-howto.gif docs/demo/windows/
    ```
 
-3. "예전 화면" 안내를 지워요: `README.md`, `README.ko.md`, `docs/windows.md`,
-   `docs/windows.ko.md`, 그리고 이 문서 맨 위.
-4. 영상 길이가 2분에서 많이 달라졌으면 같은 네 문서의 "2분", "2 minutes",
+3. "예전 화면" 안내를 지워요: `docs/windows.md`, `docs/windows.ko.md`, 그리고 이 문서 맨 위.
+4. 영상 길이가 2분에서 많이 달라졌으면 `README.md`, `README.ko.md`와 위 두 문서의 "2분", "2 minutes",
    "two-minute"도 고쳐요.
