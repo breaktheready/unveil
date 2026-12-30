@@ -67,7 +67,7 @@ class PushTest(unittest.TestCase):
         self.git("commit", "-q", "--allow-empty", "-m", msg)
 
     def push(self, *args, **extra):
-        r = subprocess.run(["git", "-C", self.root, "-c", "core.hooksPath=" + self.hooks, "push"]
+        r = subprocess.run(["git", "-C", self.root, "-c", "core.hooksPath=" + self.hooks.replace(os.sep, "/"), "push"]
                            + (list(args) or ["origin", "main"]), capture_output=True, text=True, encoding="utf-8",
                            env=dict(os.environ, **extra))
         return r.returncode, r.stdout + r.stderr

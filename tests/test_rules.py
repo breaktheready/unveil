@@ -67,7 +67,7 @@ class RulesTest(unittest.TestCase):
     def test_the_example_people_copy_really_works(self):
         root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
         with open(os.path.join(root, "CONTRIBUTING.md"), encoding="utf-8") as f:
-            shown = re.findall(r"^ *```python\n(.*?)^ *```", f.read(), re.S | re.M)
+            shown = re.findall(r"^ *```python\r?\n(.*?)^ *```", f.read(), re.S | re.M)
         examples = [s for s in shown if "Rule(" in s]
         self.assertEqual(len(examples), 2, "one in English, one in Korean")
         for text in examples + [rules.__doc__[rules.__doc__.index("    Rule("):rules.__doc__.index("In order:")]]:
