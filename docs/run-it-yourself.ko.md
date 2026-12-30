@@ -2,8 +2,8 @@
 
 # 직접 돌려보기
 
-Unveil을 쓰는 데 이 글이 꼭 필요하지는 않아요. 여기 있는 건 AI가 전부 대신 해 줘요.
-어떤 명령어인지 궁금하거나 터미널에서 직접 해 보고 싶을 때 보세요. git과 파이썬 3.9
+어떤 명령어인지 궁금하거나 터미널에서 직접 해 보고 싶은 분을 위한 글이에요. Unveil을
+쓰는 데 꼭 필요하지는 않아요. 여기 있는 건 AI가 전부 대신 해 줘요. git과 파이썬 3.9
 이상이 필요해요. 윈도우에서는 `python3` 대신 `py`라고 쓰면 돼요.
 
 ## 정리 전과 후 보기
@@ -134,7 +134,8 @@ python3 unveil/checks/scan.py ~/unveil-practice --lang ko
 일이 없으면 종료 코드 `0`, 있으면 `1`이에요. `.env`나 예전 버전에만 있는 키처럼
 저절로 빠지는 건 세지 않아요. 2MB가 넘는 파일은 열어 보지 않고, 직접 볼 수 있게
 이름을 알려 줘요. 종료 코드는 그대로예요. `--deny 파일`로 빼기로 한 파일을 알려줄 수 있어요.
-`--lang ko`를 붙이면 화면 글이 우리말로 나와요. `--json`은 기계가 읽는
+`--lang ko`를 붙이면 화면 글이 우리말로 나와요. 컴퓨터 언어나 윈도우 지역 설정이
+한국어라면 빼도 우리말로 나와요. `--json`은 기계가 읽는
 형식, `--no-history`는 예전 커밋을 건너뛰어요. 터미널에서 직접 실행하면 제목과
 중요한 줄에 색이 들어가요. 색이 싫으면 `NO_COLOR=1`을 설정하면 돼요. AI 도구가
 실행할 때는 보통 색 없는 글자 그대로 받아요. 그래도 색 코드가 섞여 보이면 거기서도
@@ -148,7 +149,7 @@ python3 unveil/checks/scan.py ~/unveil-practice --lang ko
 ```sh
 echo notes.md > leave-out.txt
 python3 unveil/checks/license.py write ~/unveil-practice --pick mit --name Mina --lang ko
-git -C ~/unveil-practice add LICENSE
+git -C "$HOME/unveil-practice" add LICENSE
 python3 unveil/checks/publish.py ~/unveil-practice ~/receipt-buddy --deny leave-out.txt --author-name Mina --author-email mina@users.noreply.github.com --lang ko
 python3 unveil/checks/card.py ~/receipt-buddy --lang ko
 ```
