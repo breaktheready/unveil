@@ -2,7 +2,7 @@
 
 # 윈도우에서 Unveil 쓰기
 
-윈도우에서 만든 걸 공개하고 싶을 때도 맥이랑 똑같아요. AI 도구에 문장 하나를
+윈도우에서 만든 걸 공개하고 싶은 분을 위한 글이에요. 쓰는 법은 맥이랑 똑같아요. AI 도구에 문장 하나를
 붙여 넣으면, 나머지는 AI가 차근차근 안내해 줘요. WSL도 필요 없고, 터미널을
 따로 배울 필요도 없어요.
 
@@ -40,7 +40,7 @@ AI가 나와 함께 하는 순서예요. 나는 주로 읽고 대답하면 돼�
 ## 시작하기
 
 1. 쓰던 AI 코딩 도구(Claude Code, Codex 같은 것)를 폴더에서 열어요. 어떤
-   터미널을 쓸지 물으면 PowerShell이면 돼요.
+   터미널을 쓸지 물으면 PowerShell이나 Git Bash면 돼요.
 2. 이 문장을 붙여 넣어요.
 
    ```text
@@ -65,25 +65,8 @@ AI가 나와 함께 하는 순서예요. 나는 주로 읽고 대답하면 돼�
 - 온라인에 올릴 때는 윈도우에서도 [GitHub Desktop](https://desktop.github.com)이
   제일 쉬워요.
 
-<details>
-<summary>직접 돌려보고 싶다면</summary>
-
-PowerShell에서:
-
-```powershell
-git clone --depth 1 https://github.com/breaktheready/unveil.git
-py unveil/checks/demo.py --lang ko
-```
-
-가짜 프로젝트로 정리 전과 후를 한 화면에 보여 줘요. 한 단계씩 해 보고 싶다면:
-
-```powershell
-py unveil/checks/practice.py ~/unveil-practice --lang ko
-py unveil/checks/scan.py ~/unveil-practice --lang ko
-```
-
-윈도우나 지역 설정이 한국어라면 `--lang ko`를 빼도 알아서 우리말로 나와요.
-</details>
+직접 돌려보고 싶다면 [직접 돌려보기](run-it-yourself.ko.md)에 명령어가 다 있어요.
+PowerShell에서도 `python3` 대신 `py`라고 쓰면 그대로 돼요.
 
 ## 아직 안 되는 것
 

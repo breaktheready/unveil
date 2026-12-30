@@ -2,6 +2,9 @@
 
 [한국어로 읽기](#한국어로-참여하기)
 
+For people who'd like to help make Unveil better. Only want to use it? Start at
+the [README](README.md).
+
 Unveil gets better when someone says "it missed this" or "I got lost here".
 You don't need to be a developer, and small is good. One sentence about where
 you got stuck counts. So does one new rule.
@@ -178,6 +181,9 @@ Found a security problem? Please don't open a public issue. See
 [SECURITY.md](SECURITY.md).
 
 ## 한국어로 참여하기
+
+Unveil을 같이 고쳐 보고 싶은 분을 위한 글이에요. 쓰기만 할 거라면
+[README](README.ko.md)부터 보세요.
 
 Unveil은 "이걸 놓쳤어요", "여기서 헷갈렸어요" 한마디로 좋아져요. 개발자가
 아니어도 되고, 작아도 괜찮아요. 이슈도 PR(고친 내용을 보내는 것)도 한국어로 써 주세요.

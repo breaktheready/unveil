@@ -2,7 +2,7 @@
 
 # Unveil on Windows
 
-You're on Windows and you'd like to share something you made. Unveil works
+For people on Windows who'd like to share something they made. Unveil works
 here the same way it does on a Mac: you paste one sentence into your AI
 tool, and it walks you through the rest. You don't need WSL, and you don't
 need to learn the terminal.
@@ -45,7 +45,8 @@ Here's what your AI does with you, in order. You mostly read and answer.
 ## Get started
 
 1. Open your AI coding tool (Claude Code, Codex or similar) in a folder.
-   If it asks which terminal to use, PowerShell is fine.
+   If it asks which terminal to use, PowerShell is fine, and so is
+   Git Bash.
 2. Paste this:
 
    ```text
@@ -70,25 +71,8 @@ online unless you put it there yourself.
 - To put the project online, [GitHub Desktop](https://desktop.github.com)
   is the easiest way on Windows too.
 
-<details>
-<summary>Prefer to run it yourself?</summary>
-
-In PowerShell:
-
-```powershell
-git clone --depth 1 https://github.com/breaktheready/unveil.git
-py unveil/checks/demo.py
-```
-
-That shows before and after on a made-up project. To go through it step by step:
-
-```powershell
-py unveil/checks/practice.py ~/unveil-practice
-py unveil/checks/scan.py ~/unveil-practice
-```
-
-Add `--lang ko` for Korean. If Windows or its region is set to Korean, it picks Korean by itself.
-</details>
+Prefer to run it yourself? [Run it yourself](run-it-yourself.md) has every
+command. They work in PowerShell too: type `py` instead of `python3`.
 
 ## What doesn't work yet
 
