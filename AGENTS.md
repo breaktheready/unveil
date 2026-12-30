@@ -19,6 +19,9 @@ Read this before changing anything. Keep changes small.
   points to `guides/`; keep the steps there, not here.
 - `channels/` One file per place to post (show-hn.md, reddit.md ...). Plain
   reference text. Must not contain commands to run.
+- `docs/how-it-works.md`, `docs/run-it-yourself.md` (and `.ko.md`) The details
+  behind the README: each step, and the commands with their real output. Keep
+  the README short and put details there.
 - `templates/` Files we copy into a user's public repo.
 - `tests/` `python3 -m unittest discover -s tests`
 - `docs/PRD.md` What we're building and what "done" means (working notes,

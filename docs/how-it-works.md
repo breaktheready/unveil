@@ -1,0 +1,63 @@
+**English** · [한국어](how-it-works.ko.md)
+
+# What happens in each step
+
+You paste one sentence, and your AI walks you through three steps: check,
+clean copy, share. You talk the way you normally would. It checks, it explains,
+and it asks before anything goes public. The safety check comes first, because
+everything else waits on it.
+
+There's [an example conversation](../README.md#how-it-feels) on the front page.
+
+## 1. Check
+
+It looks for keys, passwords, phone numbers, private network addresses and home
+folder paths, in your files and their old versions, plus location data in JPEG
+photos.
+
+Then your AI reads the files for what only a person would notice, like a
+customer's name.
+
+No license yet? It asks one or two plain questions and suggests one.
+
+## 2. Clean copy
+
+It checks the files you picked once more, and stops if a key is still there.
+Then it makes a separate copy with only those files and a fresh history. After that it shows you what the world will see: a
+small card with your project's name on it, like the one near the end of
+[this output](run-it-yourself.md#see-before-and-after).
+
+Your project's own files only change when you say yes to a fix. Nothing goes
+online until you say so, and you press the last button.
+
+If you like, it also offers a short video of your project at work before it
+goes online, made with made-up values. You watch it first. Saying no is fine.
+It needs a small recording tool called VHS; your AI tells you if it's missing.
+(On Windows, [you record the screen yourself](windows.md#what-doesnt-work-yet).)
+
+## 3. Share
+
+You put it online yourself. Then it helps you say hello. It suggests one or two
+places that suit your project (Show HN, Reddit, Product Hunt, GeekNews,
+Disquiet), tells you the local rules, and helps with a first draft in that
+place's style. Hacker News asks for no AI-written text, so there it asks you
+questions and you write.
+
+It opens that site's "new post" page, with the title and link filled in where
+the site allows it. You sign in, read it once more, and press the button
+yourself.
+
+## Coming back another day
+
+It doesn't have to happen in one sitting. Paste the same sentence, and it picks
+up where you left off.
+
+## Under the hood
+
+It's small: a few Python scripts (standard library only, no network calls) that
+scan your files and git history and make a clean copy, plus plain-text guides
+your AI tool follows. It never pushes or posts.
+
+The guides are in [`guides/`](../guides/), and the places to share are in
+[`channels/`](../channels/). To run the scripts without an AI, see
+[Run it yourself](run-it-yourself.md).
