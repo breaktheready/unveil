@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Where a project stands on the way to sharing, and what comes next.
 
+Beside the flow: finds the person's place in it. (Map: checks/README.md)
+
     python3 checks/where.py PROJECT [--deny FILE] [--json] [--lang ko]
 
 Without --deny it uses ../PROJECT-leave-out.txt if that's there (the name

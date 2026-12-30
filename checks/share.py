@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Get a post ready on a sharing site, without posting it.
 
+After the flow: saying hello. (Map: checks/README.md)
+
 Builds the site's own "new post" link with the title and link filled in where
 the site allows it, can put the post text on the clipboard, and can open the
 page in the user's browser. Signing in and pressing the post button are always

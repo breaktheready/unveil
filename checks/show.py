@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Help make a short video that shows a project at work. Optional.
 
+Beside the flow: an extra for the clean copy. (Map: checks/README.md)
+
     python3 show.py tape COPY [--run "COMMAND"] [--out DIR]
     python3 show.py check FILE...
     python3 show.py frames VIDEO --out DIR [--count 4]
@@ -69,11 +71,7 @@ RISKY_COMMANDS = [
 RISKY_COMPILED = [(rid, desc, re.compile(rx)) for rid, desc, rx in RISKY_COMMANDS]
 
 
-def git(cwd, *args, env=None):
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True,
-                          encoding="utf-8", errors="replace", env=env)
-
-
+git = scan.git
 inside = scan.inside
 
 

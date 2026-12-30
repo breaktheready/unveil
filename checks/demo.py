@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """See what Unveil does, in one command, without touching any of your files.
 
+Beside the flow: runs find, clean up and check again on the practice project. (Map: checks/README.md)
+
     python3 checks/demo.py [--lang ko]
 
 Makes the practice project (fake keys only) in a temporary folder, checks it,

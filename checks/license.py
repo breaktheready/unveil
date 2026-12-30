@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Help pick a license, and write it once the person has chosen.
 
+In the flow: clean up. (Map: checks/README.md)
+
     python3 license.py look PROJECT
     python3 license.py write PROJECT --pick mit|apache-2.0|gpl-3.0 [--name "Your Name"] [--year 2026]
 

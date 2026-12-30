@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Make a public copy of a project without touching the original.
 
+In the flow: clean up, and check again just before copying. (Map: checks/README.md)
+
     python3 checks/publish.py SOURCE OUTPUT [--dry-run] [--allow FILE] [--deny FILE]
                               [--author-name NAME --author-email EMAIL]
     python3 checks/publish.py OUTPUT --push REMOTE_URL --i-reviewed-the-file-list
@@ -21,7 +23,6 @@ import os
 import re
 import shlex
 import shutil
-import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -45,19 +46,17 @@ DEFAULT_DENY = [
     (".unveilignore", "kit file (review decisions)"),
     (".unveil/", "Unveil itself"),
 ]
+# Every private kind of file in rules.py stays home too, so a new one there needs nothing here.
+DEFAULT_DENY += [entry for entry in scan.RISKY_FILENAMES if entry not in DEFAULT_DENY]
 # Template env files are useful in a public repo. Their content is still scanned.
 SAFE_ENV_SUFFIXES = scan.SAFE_ENV_SUFFIXES
 CRED_URL = re.compile(r"^[a-z][a-z0-9+.\-]*://[^/\s@]+@", re.I)
 
 
 YOURS = "your leave-out list"
+git = scan.git
 matches = scan.matches
 read_patterns = scan.read_patterns
-
-
-def git(cwd, *args, env=None):
-    return subprocess.run(["git", "-C", cwd] + list(args), capture_output=True, text=True,
-                          encoding="utf-8", errors="replace", check=False, env=env)
 
 
 def candidate_files(root):
@@ -231,14 +230,10 @@ def manifest_source(path):
     return None
 
 
-def same_place(a, b):
-    return os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b))
-
-
 def made_from(output, source, manifest_path):
     """True when OUTPUT's file list says it was made from SOURCE."""
     made = manifest_source(manifest_path)
-    return bool(made) and same_place(made, source)
+    return bool(made) and scan.same_path(made, source)
 
 
 def why_not_again(output, source, manifest_path):

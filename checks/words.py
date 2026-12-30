@@ -1,5 +1,7 @@
 """What the scripts say to people, in English and Korean.
 
+Under the flow: every script speaks through this. (Map: checks/README.md)
+
 Pick the language with --lang (en or ko), or UNVEIL_LANG. With neither, a
 Korean system language (LANG=ko_KR..., or Korean Windows) picks Korean;
 anything else is English.
@@ -10,6 +12,9 @@ import shlex
 import shutil
 import sys
 import unicodedata
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import rules  # noqa: E402
 
 LANGS = ("en", "ko")
 
@@ -515,6 +520,64 @@ WORDS = {
         "where_next_copy_stale": "Next: make the clean copy again. Some files changed after it was made.",
         "where_next_online": "Next: put the copy online. That step is yours, and I'll walk you through it.",
         "where_next_hello": "Next: say hello. Pick a place that suits it, and write the first post together.",
+        # prepush.py
+        "hook_held_one": "I held this push back. One thing in it needs a look first.",
+        "hook_held_many": "I held this push back. %d things in it need a look first.",
+        "hook_file": "Keep %s on your computer: git rm --cached %s\n"
+                     "     The file stays where it is. Add its name to .gitignore so it isn't picked up again.",
+        "hook_was_online": "If one of these keys was ever online, turn it off on the site that made it.",
+        "hook_look": "Look at the ones marked ?. Fine to share? Add a line like %s\n"
+                     "     to a file named .unveilignore in the project. Not fine? Take it out of the file.",
+        "hook_amend": "If you changed a file, put the change into the same commit:\n"
+                      "     git add -u, then git commit --amend --no-edit.\n"
+                      "     A new commit on top isn't enough: the old one would still go along.",
+        "hook_older": "If you changed a file, a new commit on top isn't enough: the older ones go along too.\n"
+                      "     Ask your AI: \"Combine my commits that aren't pushed yet, so this isn't in any of them.\"",
+        "hook_again": "Push again. I'll look once more by myself.",
+        "hook_nothing_sent": "This push sent nothing. What was online before is unchanged.",
+        "hook_ok": "Unveil looked at what this push sends and found nothing that looks private.",
+        "hook_ok_but_big": "Unveil looked at the rest of what this push sends and found nothing that looks private.",
+        "hook_broke": "I couldn't look at this push, so I held it back to be safe. Nothing went online. Details: %s",
+        "hook_lost": "Unveil held this push back: its check couldn't start, because Python or the Unveil folder isn't "
+                     "where it was. Nothing went online. Ask your AI to set up the Unveil push check again, or to "
+                     "take it out by deleting pre-push in this project's .git/hooks folder.",
+        "hook_which": "Which project? Put the folder you push from at the end.",
+        "hook_no_git": "%s isn't the top folder of a git project, so there's no push to check there. "
+                       "Use the folder you push from.",
+        "hook_on": "Done. From now on I'll look at every push from this project before it goes out.",
+        "hook_what": "If something needs a look, the push stops and I'll say what to fix. Key values stay hidden.",
+        "hook_kept": "Your own pre-push hook is still there, unchanged (now named %s). It runs right after my check.",
+        "hook_off_how": "Changed your mind? This takes it out:\n  %s",
+        "hook_theirs": "This project already has its own pre-push hook, so I changed nothing: %s\n"
+                       "To keep it and run both, one after the other:\n  %s",
+        "hook_two": "There's already a hook set aside at %s, so I changed nothing. Move that file somewhere else first.",
+        "hook_edited": "The Unveil hook was changed by hand, so I left it alone: %s\n"
+                       "Open it, keep the lines you added somewhere, delete the file, then try again.",
+        "hook_elsewhere": "This project keeps its git hooks in its own place (%s), often set up by a tool like Husky.\n"
+                          "I changed nothing. To add the check there, put this line first in its pre-push file:\n\n  %s\n\n"
+                          "The line has a folder path from this computer in it. If that file is shared with others,\n"
+                          "ask before you add it.",
+        "hook_switched_off": "Git hooks are switched off where I'm running, often by the AI tool itself to be safe.\n"
+                             "I changed nothing. To add the check, run this in your own terminal:\n  %s",
+        "hook_none": "There's no Unveil check on this project's pushes. Nothing to take out.",
+        "hook_off": "Taken out. Pushes from this project go straight out again, without my look.",
+        "hook_off_back": "Taken out. Your own pre-push hook is back in its place, as it was.",
+        "hook_failed": "I couldn't change the project's hook. Details: %s",
+        # card.py --badge
+        "badge_ready": "0 found. This one earned its badge.",
+        "badge_paste": "Paste this line near the top of your README:",
+        "badge_saved": "I put the small picture it shows at %s.",
+        "badge_add": "So it goes out with the README: git -C %s add %s",
+        "badge_plain": "Or paste this one line near the top of your README. There's no file to add; the picture comes\n"
+                       "from shields.io, like many README badges:",
+        "badge_save_how": "This puts the badge in your project, picture included, so it doesn't lean on another site:\n  %s",
+        "badge_then": "Then make the clean copy again with --again, so the badge is in it.",
+        "badge_means": "It says you checked with Unveil today. It doesn't promise the project is safe, and it won't\n"
+                       "notice later changes.",
+        "badge_not_yet": "No badge yet: the check still finds %d in here. Sort those out first, then ask again.",
+        "badge_big": "No badge yet: some files were too big for me to open.",
+        "badge_nothing": "No badge yet: there are no files in here to check.",
+        "badge_taken": "There's already a different file at %s, so I left it alone. Nothing was written.",
     },
     "ko": {
         "looked_history": "파일과 예전 버전까지",
@@ -763,53 +826,71 @@ WORDS = {
         "where_next_copy_stale": "다음은 깨끗한 사본을 다시 만드는 거예요. 사본을 만든 뒤에 바뀐 파일이 있어요.",
         "where_next_online": "다음은 온라인에 올리기예요. 이건 직접 하시는 단계고, 하나씩 안내해 드릴게요.",
         "where_next_hello": "다음은 알리기예요. 어울리는 곳을 골라 첫 글을 같이 써요.",
+        "hook_held_one": "이번 푸시를 잠깐 멈췄어요. 먼저 볼 것이 하나 있어요.",
+        "hook_held_many": "이번 푸시를 잠깐 멈췄어요. 먼저 볼 것이 %d개 있어요.",
+        "hook_file": "이 파일은 내 컴퓨터에만 두세요: %s → git rm --cached %s\n"
+                     "     파일은 그대로 남아 있어요. 다음에 또 담기지 않게 .gitignore에 이름을 적어 두세요.",
+        "hook_was_online": "이 중에 한 번이라도 온라인에 올린 키가 있다면, 키를 만든 사이트에서 꺼 두세요.",
+        "hook_look": "? 표시가 붙은 걸 봐 주세요. 공개돼도 괜찮으면 프로젝트 안의 .unveilignore 파일에\n"
+                     "     %s 처럼 한 줄 적어요. 안 괜찮으면 파일에서 빼 주세요.",
+        "hook_amend": "파일을 고쳤다면 같은 커밋에 담아 주세요:\n"
+                      "     git add -u 다음에 git commit --amend --no-edit\n"
+                      "     새 커밋을 덧붙이는 걸로는 부족해요. 예전 커밋도 같이 올라가거든요.",
+        "hook_older": "파일을 고쳤어도 새 커밋을 덧붙이는 걸로는 부족해요. 예전 커밋도 같이 올라가거든요.\n"
+                      "     AI에게 \"아직 안 올린 커밋을 합쳐서, 어디에도 이게 안 남게 해 줘\"라고 말해 보세요.",
+        "hook_again": "다시 푸시해요. 그때 제가 알아서 한 번 더 볼게요.",
+        "hook_nothing_sent": "이번 푸시로 나간 건 없어요. 전에 올린 것도 그대로예요.",
+        "hook_ok": "Unveil이 이번 푸시로 나갈 것을 살펴봤어요. 개인적인 건 보이지 않아요.",
+        "hook_ok_but_big": "Unveil이 이번 푸시로 나갈 나머지를 살펴봤어요. 개인적인 건 보이지 않아요.",
+        "hook_broke": "이번 푸시를 살펴보지 못해서 안전하게 멈췄어요. 온라인에 올라간 건 없어요. 자세한 내용: %s",
+        "hook_lost": "Unveil이 푸시를 멈췄어요. 파이썬이나 Unveil 폴더가 있던 자리에 없어서 확인을 시작하지 못했어요. "
+                     "온라인에 올라간 건 없어요. AI에게 \"Unveil 푸시 전 확인을 다시 설정해 줘\"라고 말해 보세요. "
+                     "빼고 싶다면 이 프로젝트의 .git/hooks 폴더에서 pre-push를 지우면 돼요.",
+        "hook_which": "어느 프로젝트에 걸까요? 맨 끝에 푸시하는 폴더를 적어 주세요.",
+        "hook_no_git": "%s는 git 프로젝트의 맨 위 폴더가 아니라서 확인할 푸시가 없어요. 푸시하는 폴더를 알려 주세요.",
+        "hook_on": "다 됐어요. 이제 이 프로젝트에서 푸시할 때마다 나가기 전에 제가 먼저 볼게요.",
+        "hook_what": "볼 것이 있으면 푸시를 멈추고 무엇을 고칠지 알려 드려요. 키 값은 가려서 보여 줘요.",
+        "hook_kept": "원래 있던 pre-push hook은 내용 그대로 있어요(이름만 %s). 제 확인이 끝나면 이어서 돌아가요.",
+        "hook_off_how": "마음이 바뀌면 이렇게 빼면 돼요:\n  %s",
+        "hook_theirs": "이 프로젝트에는 이미 pre-push hook이 있어서 아무것도 바꾸지 않았어요: %s\n"
+                       "그대로 두고 둘 다 차례로 돌리려면:\n  %s",
+        "hook_two": "%s에 따로 둔 hook이 이미 있어서 아무것도 바꾸지 않았어요. 그 파일을 먼저 다른 곳으로 옮겨 주세요.",
+        "hook_edited": "Unveil hook을 누가 직접 고친 것 같아서 그대로 두었어요: %s\n"
+                       "파일을 열어 더한 내용을 다른 곳에 옮겨 두고, 파일을 지운 다음 다시 해 주세요.",
+        "hook_elsewhere": "이 프로젝트는 git hook을 따로 정한 곳(%s)에 둬요. 보통 Husky 같은 도구가 이렇게 해요.\n"
+                          "아무것도 바꾸지 않았어요. 거기에도 확인을 걸려면 pre-push 파일 맨 앞에 이 줄을 넣어요:\n\n  %s\n\n"
+                          "이 줄에는 내 컴퓨터의 폴더 경로가 들어 있어요. 다른 사람과 같이 쓰는 파일이라면\n"
+                          "넣기 전에 먼저 물어보세요.",
+        "hook_switched_off": "지금 제가 돌아가는 곳에서는 git hook이 꺼져 있어요. AI 도구가 안전을 위해 꺼 두기도 해요.\n"
+                             "아무것도 바꾸지 않았어요. 확인을 걸려면 내 터미널에서 직접 실행해 주세요:\n  %s",
+        "hook_none": "이 프로젝트의 푸시에는 Unveil 확인이 걸려 있지 않아요. 뺄 것도 없어요.",
+        "hook_off": "뺐어요. 이제 이 프로젝트의 푸시는 확인 없이 바로 나가요.",
+        "hook_off_back": "뺐어요. 원래 쓰던 pre-push hook도 제자리에 그대로 돌려놨어요.",
+        "hook_failed": "프로젝트의 hook을 바꾸지 못했어요. 자세한 내용: %s",
+        "badge_ready": "찾은 것 0개. 배지를 달아도 돼요.",
+        "badge_paste": "이 한 줄을 README 위쪽에 붙여 넣으세요:",
+        "badge_saved": "배지 그림은 여기 넣어 뒀어요: %s",
+        "badge_add": "README와 같이 나가도록 담아 두세요: git -C %s add %s",
+        "badge_plain": "아니면 이 한 줄만 README 위쪽에 붙여 넣으세요. 더할 파일은 없고, 그림은 다른 README 배지처럼\n"
+                       "shields.io에서 와요:",
+        "badge_save_how": "배지 그림까지 내 프로젝트 안에 넣어요. 다른 사이트에 기대지 않아도 돼요:\n  %s",
+        "badge_then": "그다음 --again으로 깨끗한 사본을 다시 만들면 배지까지 들어가요.",
+        "badge_means": "오늘 Unveil로 확인했다는 뜻이에요. 안전하다는 보증은 아니고, 나중에 바뀐 것까지 알지는 못해요.",
+        "badge_not_yet": "아직 배지를 드릴 수 없어요. 확인에서 나온 게 %d개 있어요. 정리하고 다시 해 봐요.",
+        "badge_big": "아직 배지를 드릴 수 없어요. 너무 커서 열어 보지 못한 파일이 있어요.",
+        "badge_nothing": "아직 배지를 드릴 수 없어요. 여기에는 확인할 파일이 없어요.",
+        "badge_taken": "%s에 이미 다른 파일이 있어서 그대로 두었어요. 아무것도 쓰지 않았어요.",
     },
 }
 
-KO_WHAT = {
-    "private key": "개인 키",
-    "AWS access key": "AWS 접근 키",
-    "GitHub token": "GitHub 토큰",
-    "Anthropic API key": "Anthropic API 키",
-    "OpenAI API key": "OpenAI API 키",
-    "Google API key": "Google API 키",
-    "OpenRouter API key": "OpenRouter API 키",
-    "AI service API key": "AI 서비스 API 키",
-    "Supabase secret key": "Supabase 비밀 키",
-    "Hugging Face token": "Hugging Face 토큰",
-    "Groq API key": "Groq API 키",
-    "xAI API key": "xAI API 키",
-    "npm token": "npm 토큰",
-    "GitLab token": "GitLab 토큰",
-    "SendGrid API key": "SendGrid API 키",
-    "Slack token": "Slack 토큰",
-    "Discord or Slack webhook address": "디스코드·Slack 웹훅 주소",
-    "Stripe live key": "Stripe 실결제 키",
-    "Stripe test key": "Stripe 테스트 키",
-    "phone number": "전화번호",
+# Names of what the check finds come from rules.py. These are the few that aren't rules.
+KO_WHAT = dict(rules.KO_NAMES)
+KO_WHAT.update({
     "git internals": "git 내부 파일",
     "dependencies folder": "라이브러리 폴더",
     "SSH key": "SSH 키",
     "macOS folder metadata": "맥 폴더 정보 파일",
     "kit file (review decisions)": "Unveil 확인 기록",
     "Unveil itself": "Unveil 자체",
-    "Telegram bot token": "텔레그램 봇 토큰",
-    "JSON web token": "JSON 웹 토큰",
-    "password inside a web address": "웹 주소 안의 비밀번호",
-    "password or secret in the code": "코드에 적힌 비밀번호나 비밀값",
-    "private network address": "내부 네트워크 주소",
-    "folder path with your username": "사용자 이름이 보이는 폴더 경로",
-    "email address": "이메일 주소",
     "photo with GPS location": "위치 정보가 담긴 사진",
-    "environment file": "환경 설정 파일",
-    "key or certificate": "키나 인증서",
-    "key file": "키 파일",
-    "key bundle": "키 묶음",
-    "SSH private key": "SSH 개인 키",
-    "credentials file": "로그인 정보 파일",
-    "cloud service account": "클라우드 서비스 계정",
-    "npm config (may hold a token)": "npm 설정(토큰이 있을 수 있어요)",
-    "PyPI config (may hold a token)": "PyPI 설정(토큰이 있을 수 있어요)",
-    "database file": "데이터베이스 파일",
-    "login file": "로그인 파일",
-}
+})
