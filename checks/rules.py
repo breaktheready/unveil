@@ -17,7 +17,6 @@ look similar. tests/test_rules.py tries them all, so there is no test to write.
 - allow is a pattern for harmless values, like noreply@ addresses.
 
 CONTRIBUTING.md walks through it step by step.
-Under the flow: scan.py looks for what's listed here. (Map: checks/README.md)
 """
 from typing import NamedTuple, Optional, Sequence
 
