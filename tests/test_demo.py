@@ -82,9 +82,9 @@ class DemoTest(unittest.TestCase):
 
     def test_output_in_the_docs_is_what_the_scripts_print(self):
         self.maxDiff = None
-        for lang, page in (("en", "README.md"), ("ko", "README.ko.md")):
+        for lang, page in (("en", "docs/run-it-yourself.md"), ("ko", "docs/run-it-yourself.ko.md")):
             _, out, _ = run(demo.main, "--lang", lang)
-            if lang == "en":  # the README's command has no --lang
+            if lang == "en":  # the page's command has no --lang
                 out = out.replace(" --lang en", "")
             self.assertEqual(self.shown(page, "demo"), out)
             project = os.path.join(self.tmp, "practice-" + lang)
@@ -93,7 +93,8 @@ class DemoTest(unittest.TestCase):
             self.assertEqual(self.shown(page, "scan"), out)
 
     def test_the_sentence_to_paste_is_the_same_everywhere(self):
-        for lang, pages in (("en", ("README.md", "docs/windows.md")), ("ko", ("README.ko.md", "docs/windows.ko.md"))):
+        for lang, pages in (("en", ("README.md", "docs/windows.md", "docs/run-it-yourself.md")),
+                            ("ko", ("README.ko.md", "docs/windows.ko.md", "docs/run-it-yourself.ko.md"))):
             for page in pages:
                 self.assertIn(words.say(lang, "demo_prompt"), read(page), page)
 
