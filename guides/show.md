@@ -1,5 +1,8 @@
 # Show it: a short video (optional)
 
+For AI tools helping a user. [START.md](START.md) has the whole journey and how
+to talk to them.
+
 People decide in a few seconds whether to keep reading. A 10 to 20 second
 video of the project doing its thing often says more than the whole README.
 This step helps the user make one, if they want. It's a suggestion, never a
@@ -130,10 +133,8 @@ Show the card again (`card.py <output>`), then go on with publish.md step 8.
 
 ## For the first posts
 
-Keep the files in `<output>-show/`; they're handy in [share.md](share.md).
-Show HN and GeekNews posts are a link and text, so the video helps through
-the README. Reddit, Product Hunt and Disquiet let you add images or video to
-the post itself; mention it there. The user uploads it.
+Keep the files in `<output>-show/`. [share.md](share.md) step 4 says which
+places take a video in the post itself.
 
 ## How it should sound
 

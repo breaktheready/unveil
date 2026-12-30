@@ -10,16 +10,9 @@ The user would like to share something they made, maybe for the first time.
 Unveil is a small set of guides and Python scripts that you follow with them.
 This file only opens the door; the guides have the steps.
 
-**First, tell the user how to use this.** The first time this skill runs for
-someone — right after they install it, or whenever they ask how it works —
-explain it in their language, in a few short lines, before you start. Say
-what they can ask for, with examples like "help me share this project", "is
-it safe to put this on GitHub?" or "이 프로젝트 공개하는 거 도와줘". Say that
-you will guide them one small step at a time (check, clean copy, share),
-that they only need to answer your questions, and that nothing goes online
-until they say so — the last button is always theirs. Keep it short; if they
-already asked for something clear, fold this into your first reply and then
-get on with it.
+**First, tell the user how to use this,** in their language: the first time
+this skill runs for someone, and whenever they ask how it works. Step 1 of
+SETUP.md says what to cover, with an example.
 
 1. Read https://github.com/breaktheready/unveil/blob/main/guides/SETUP.md and
    follow it from the top. It checks the computer, gets what's missing with

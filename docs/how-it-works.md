@@ -2,12 +2,36 @@
 
 # What happens in each step
 
+For people who'd like to know what happens after they paste the sentence.
+
 You paste one sentence, and your AI walks you through three steps: check,
 clean copy, share. You talk the way you normally would. It checks, it explains,
 and it asks before anything goes public. The safety check comes first, because
 everything else waits on it.
 
 There's [an example conversation](../README.md#how-it-feels) on the front page.
+
+## Getting ready
+
+Your AI checks your computer, gets anything that's missing with your OK, and
+copies Unveil into a `.unveil` folder in your project. It doesn't push or post
+anything.
+
+If it needs you, it says so in plain words:
+
+- **On a Mac without Apple's developer tools:** one **Install** button in a
+  small window, then about 10 minutes.
+- **On Windows without Python or git:** a **Yes** or two while Windows installs
+  them.
+- **On Linux without them:** one command it shows you, because it needs your
+  password.
+
+Your tool may ask before each command. That's it keeping you safe.
+
+Then it offers a practice project first: a small made-up app with a few
+problems hidden on purpose. The keys in it are fake. Go all the way to the
+card. Nothing from practice goes online. When you're ready for your own
+project, open your AI tool in that folder and paste the same sentence.
 
 ## 1. Check
 

@@ -25,7 +25,9 @@ exciting moment. Keep it that way: calm, warm, never alarming.
   garbled in Windows PowerShell, run
   `[Console]::OutputEncoding = [Text.Encoding]::UTF8` once in that window.
 - After every step, say once that nothing has left their computer.
-- Ask before anything leaves their computer. The last step is always theirs.
+- Ask before anything leaves their computer. The last step is always theirs:
+  don't push, publish, post or sign in for them.
+- Never show a whole key or password. The scripts mask them.
 
 The journey has four scenes. Go one at a time and stop where a guide says
 stop.
@@ -73,9 +75,7 @@ shows before and after on a made-up project in a temporary folder, and touches
 none of their files. Then ask if they'd like to go on with their own project.
 
 Not everyone has a project ready. If the user wants to try Unveil first, offer
-a practice project: `python3 <kit>/checks/practice.py unveil-practice`
-(add `--lang ko` for Korean)
-makes a tiny made-up project with a few planted problems (fake keys, so
-nothing real is at risk) in a new folder where you are. Then start at step 2
-with that folder. Let them discover the problems with you; don't fix them
-before the check.
+the practice project, a tiny made-up one with fake keys.
+[SETUP.md](SETUP.md) says where it goes (step 4) and how to make it and begin
+(step 6). If Unveil is somewhere other than `.unveil`, use `<kit>` in that
+command.
