@@ -1,5 +1,7 @@
 # Places to share
 
+For AI tools picking a place with a user, and for anyone curious.
+
 One file per place. Each says who reads it, what lands well there, the local
 rules, and what a good first post looks like. Plain reference text: no commands.
 

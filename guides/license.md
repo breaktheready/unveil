@@ -1,5 +1,8 @@
 # Pick a license
 
+For AI tools helping a user. [START.md](START.md) has the whole journey and how
+to talk to them.
+
 A license is the short note that tells people what they may do with the
 project. Without one, people can look at it but aren't allowed to use, change
 or share it, which is rarely what someone sharing their work wants. Most
@@ -14,7 +17,8 @@ under unclear terms, suggest they ask whoever owns it before picking.
 
 ## When
 
-After the check (review.md) and before the clean copy (publish.md). Also
+After the check ([review.md](review.md)) and before the clean copy
+([publish.md](publish.md)). Also
 whenever the card says there's no license, or the user asks.
 
 Start by looking:

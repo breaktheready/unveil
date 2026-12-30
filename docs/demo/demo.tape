@@ -6,7 +6,7 @@
 # Or without vhs, with ffmpeg:
 #   python3 docs/demo/tape.py
 # It writes docs/demo/demo.gif and docs/demo/demo.mp4 and works in /tmp/unveil-demo.
-# The READMEs show demo.svg, the same GIF inside an SVG. Only tape.py writes that one.
+# docs/run-it-yourself.md shows demo.svg, the same GIF inside an SVG. Only tape.py writes that one.
 
 Output docs/demo/demo.gif
 Output docs/demo/demo.mp4

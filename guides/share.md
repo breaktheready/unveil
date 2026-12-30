@@ -1,5 +1,8 @@
 # Share: the first hello
 
+For AI tools helping a user. [START.md](START.md) has the whole journey and how
+to talk to them.
+
 You are helping a user tell people about the project they just put online.
 This is the part they've been nervous about. Keep it light. They post; you
 help them find the place and the words.
@@ -28,8 +31,9 @@ to the user.
    them). Keep it honest: what it does, why they made it, what's rough.
    Show the draft. Ask what they'd change. Their voice beats yours.
    If they made a short video in the show step, it's in `<output>-show/`.
-   Reddit, Product Hunt and Disquiet let you add it to the post itself;
-   mention that. Show HN and GeekNews are a link and text.
+   Reddit, Product Hunt and Disquiet let you add images or video to the post
+   itself; mention that, and let the user upload it. Show HN and GeekNews are
+   a link and text, so there the video helps through the README.
 
    **Hacker News is different.** First ask if they have an account there with
    some history; a brand-new one may not be able to post a Show HN. Its guidelines ask for no generated or

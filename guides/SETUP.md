@@ -1,5 +1,7 @@
 # Getting ready (for AI tools)
 
+Start here and go top to bottom. Step 6 links to every guide that comes after.
+
 What this page has you do, so you and the user can judge it first: check for
 Python and git, install them only with the user's OK, download Unveil from
 the same repository as this page into a `.unveil` folder, and run its checks
@@ -38,7 +40,8 @@ until they say so, with the last button always theirs. For example:
 > and tell you if I need a click from you.
 
 If they already asked for something clear, keep this to a line or two and
-get on with it. Don't repeat the explanation on later visits.
+get on with it. Don't repeat the explanation on later visits, unless they
+ask how it works.
 
 If your tool asks the user to allow each command, say once: "Your AI tool
 may ask before each command. That's it keeping you safe. I'll say what each
@@ -189,4 +192,15 @@ Explorer. Say "a folder called `.unveil`" instead.)
   Nothing from practice goes online.
 - **Their project:** follow [review.md](review.md) on it.
 
-From here on, [START.md](START.md) has the whole journey.
+From here on, [START.md](START.md) has the whole journey: how to talk to the
+user, the rules that always hold, and how to pick up another day. Read it
+before you go on. The guides, in order:
+
+1. [review.md](review.md): check the project
+2. [license.md](license.md): pick a license, if there's none
+3. [publish.md](publish.md): the clean copy, the card, and putting it online
+4. [show.md](show.md): a short video, optional, before it goes online
+5. [share.md](share.md): the first post, using the places in
+   [`channels/`](../channels/README.md)
+6. [keep-checking.md](keep-checking.md): optional, once it's online: a look
+   before every push

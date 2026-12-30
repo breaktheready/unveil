@@ -17,7 +17,7 @@
 
 - [ ] ⚠️ No real keys, names or addresses, not even old ones. / 진짜 키, 이름, 주소가 없어요. 예전 것도요.
 - [ ] Fake keys are built from pieces, like `"acme" + "_" + "aB3d" * 8`. / 가짜 키는 이렇게 조각을 이어 붙여 만들었어요.
-- [ ] A new rule has a test, and a new secret is in `MASKED_RULES`. / 새 규칙에 테스트가 있고, 새 비밀값은 `MASKED_RULES`에 넣었어요.
+- [ ] A new rule in `checks/rules.py` has made-up values in `finds` and look-alikes in `skips`. / `checks/rules.py`의 새 규칙에 `finds`(가짜 값)와 `skips`(비슷하지만 괜찮은 값)를 넣었어요.
 - [ ] New on-screen text is in both English and Korean. / 화면에 새로 나오는 말은 영어와 한국어 둘 다 있어요.
 
 Stuck on any of this? Open it anyway and say where. / 막히는 게 있으면 그대로 열고 어디인지 알려 주세요.
