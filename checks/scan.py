@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Find things you probably don't want to publish.
 
+In the flow: find. (Map: checks/README.md)
+
 Scans the current files and the full git history of a project and reports
 what it found, with secret values masked. Standard library only.
 
@@ -142,10 +144,10 @@ def ignored(entries, rule_id, path):
     return False
 
 
-def git(root, *args):
+def git(root, *args, env=None):
     # git speaks UTF-8 (file names, diffs). Say so, or Windows reads it in its old code page.
     return subprocess.run(["git", "-C", root] + list(args), capture_output=True, text=True,
-                          encoding="utf-8", errors="replace", check=False)
+                          encoding="utf-8", errors="replace", check=False, env=env)
 
 
 def same_path(a, b):

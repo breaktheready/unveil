@@ -146,7 +146,7 @@ You need Python 3.9 or newer, and git. There's nothing else to install.
    cd unveil
    ```
 
-3. Make your change, then run all the tests:
+3. Make your change ([which file does what](checks/README.md)), then run all the tests:
 
    ```sh
    python3 -m unittest discover -s tests
@@ -299,7 +299,7 @@ AGENTS.md랑 CONTRIBUTING.md 읽고, <서비스> 키를 찾는 규칙을 추가�
    cd unveil
    ```
 
-3. 고친 다음 테스트를 전부 돌려요.
+3. 고친 다음([어느 파일이 무슨 일을 하는지](checks/README.md#한국어로-읽기)) 테스트를 전부 돌려요.
 
    ```sh
    python3 -m unittest discover -s tests

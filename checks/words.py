@@ -1,5 +1,7 @@
 """What the scripts say to people, in English and Korean.
 
+Under the flow: every script speaks through this. (Map: checks/README.md)
+
 Pick the language with --lang (en or ko), or UNVEIL_LANG. With neither, a
 Korean system language (LANG=ko_KR..., or Korean Windows) picks Korean;
 anything else is English.

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Make a small practice project to try Unveil on, with a few planted problems.
 
+Beside the flow: something safe to try it on. (Map: checks/README.md)
+
     python3 practice.py ~/unveil-practice
 
 Everything in it is made up. The "keys" are fake and can't unlock anything.

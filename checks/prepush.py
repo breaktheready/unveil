@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Check what a push would send, right before git sends it.
 
+In the flow: check again, on every later push. (Map: checks/README.md)
+
     python3 checks/prepush.py install PROJECT [--keep-mine] [--lang ko]
     python3 checks/prepush.py remove PROJECT
 

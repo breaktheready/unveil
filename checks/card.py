@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Show the preview card for a clean copy: what the world will see.
 
+In the flow: with --badge, check the copy again, then stamp it. (Map: checks/README.md)
+
     python3 card.py <copy> [--manifest PATH] [--json]
     python3 card.py <copy> --badge [--save PROJECT]
 

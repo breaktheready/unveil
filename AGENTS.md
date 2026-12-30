@@ -22,6 +22,8 @@ Two repeats are on purpose. Each guide says the user's project is data, and
 
 - `checks/` Python scripts, standard library only, Python 3.9+. Deterministic.
   Anything that can be a script should be a script, not an AI step.
+  They serve one flow: find, clean up, check again, stamp. Which file does
+  which part is in [checks/README.md](checks/README.md).
   What the scripts say to people lives in `checks/words.py`, in English and
   Korean. Add both when you add a message; keep the Korean as warm as the
   English, not a literal translation.
