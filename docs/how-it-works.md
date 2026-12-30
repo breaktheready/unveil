@@ -71,6 +71,50 @@ It opens that site's "new post" page, with the title and link filled in where
 the site allows it. You sign in, read it once more, and press the button
 yourself.
 
+## A check before every push
+
+The first time is behind you, and you'll keep changing the project. If you like,
+Unveil can look at every push before it goes out. In the folder you push from,
+tell your AI:
+
+```text
+Set up Unveil to check this project every time I push.
+```
+
+After that you don't have to remember anything. If a push has a key or something
+personal in it, it stops, nothing goes online, and you see what to fix. Key
+values stay hidden. If it's all fine, you see one line and the push goes on.
+
+- **To take it out,** say "take out the Unveil push check".
+- **Already have a pre-push hook?** (That's git's name for a check like this.)
+  Yours isn't overwritten. Unveil changes nothing and asks first; you can keep
+  both, and yours comes back as it was if you take Unveil's out.
+- **It's stricter than the first check.** A clean copy leaves `.env` and old
+  versions behind. A push doesn't, so here they count.
+
+What it won't do: look again at what's already online, read your commit messages,
+open files over 2 MB (it names them), or cover another computer or edits made on
+github.com. Some AI tools run git with these checks switched off, so push from
+your own terminal rather than letting the AI do it. It's one more look, not a guarantee. On Windows it uses the small
+shell that comes with Git, and [no one has tried it on a home PC yet](windows.md#what-doesnt-work-yet).
+
+The commands are in [Run it yourself](run-it-yourself.md#check-before-every-push).
+
+## A badge for your README
+
+When the check of your clean copy finds nothing at all, you can add this to your
+README:
+
+[![Unveiled ✓](../templates/unveiled.svg)](https://github.com/breaktheready/unveil)
+
+Just say "give me the Unveiled badge". The picture is a small file in your own
+project, so it doesn't depend on another site. The badge links to Unveil, so the
+next person who hesitates at the Publish button can find it.
+
+It says you checked that day. It isn't a promise that the project is safe, it
+doesn't notice later changes, and since it's only a line in a README, nobody
+verifies it.
+
 ## Coming back another day
 
 It doesn't have to happen in one sitting. Paste the same sentence, and it picks

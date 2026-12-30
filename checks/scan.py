@@ -25,79 +25,19 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import rules  # noqa: E402
 import words  # noqa: E402
 
 MAX_FILE_BYTES = 2 * 1024 * 1024
 
-# (rule id, what it is, regex). Group 1, if present, is the part to mask.
-CONTENT_RULES = [
-    ("private-key", "private key", r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
-    ("aws-access-key", "AWS access key", r"\b((?:AKIA|ASIA)[0-9A-Z]{16})\b"),
-    ("github-token", "GitHub token", r"\b((?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,})\b"),
-    ("anthropic-key", "Anthropic API key", r"\b(sk-ant-[A-Za-z0-9_\-]{20,})"),
-    ("openrouter-key", "OpenRouter API key", r"\b(sk-or-[A-Za-z0-9_\-]{20,})"),
-    # DeepSeek, Qwen and a few others share this shape (sk- and 32 hex characters),
-    # so say "AI service" rather than send someone to the wrong site to turn it off.
-    ("ai-service-key", "AI service API key", r"\b(sk-[0-9a-f]{32})(?![A-Za-z0-9_\-])"),
-    ("openai-key", "OpenAI API key",
-     r"\b(sk-(?!ant-|or-|[0-9a-f]{32}(?![A-Za-z0-9_\-]))(?:proj-)?[A-Za-z0-9_\-]{20,})"),
-    # Google AI Studio has made keys that start with "AQ." since mid-2026; older ones start with "AIza".
-    ("google-api-key", "Google API key",
-     r"(?<![A-Za-z0-9_\-])(AIza[0-9A-Za-z_\-]{35}|AQ\.[0-9A-Za-z_\-]{40,})(?![A-Za-z0-9_\-])"),
-    ("supabase-key", "Supabase secret key", r"\b(sb_secret_[A-Za-z0-9_\-]{20,}|sbp_[0-9a-f]{40})"),
-    ("huggingface-token", "Hugging Face token", r"\b(hf_[A-Za-z0-9]{30,})\b"),
-    ("groq-key", "Groq API key", r"\b(gsk_[A-Za-z0-9]{40,})\b"),
-    ("xai-key", "xAI API key", r"\b(xai-[A-Za-z0-9]{40,})\b"),
-    ("npm-token", "npm token", r"\b(npm_[A-Za-z0-9]{36})\b"),
-    ("gitlab-token", "GitLab token", r"\b(glpat-[A-Za-z0-9_\-]{20,})"),
-    ("sendgrid-key", "SendGrid API key", r"\b(SG\.[A-Za-z0-9_\-]{22}\.[A-Za-z0-9_\-]{43})"),
-    ("slack-token", "Slack token", r"\b(xox[abposr]-[A-Za-z0-9\-]{10,})"),
-    # Anyone who has one of these addresses can post to the channel, so its last part is a secret.
-    ("webhook-url", "Discord or Slack webhook address",
-     r"(?:\bdiscord(?:app)?\.com/api/(?:v\d+/)?webhooks/\d+/|\bhooks\.slack\.com/(?:services|workflows|triggers)/)"
-     r"([A-Za-z0-9_\-/]{20,})"),
-    ("stripe-key", "Stripe live key", r"\b((?:sk|rk)_live_[A-Za-z0-9]{20,})"),
-    ("stripe-test-key", "Stripe test key", r"\b((?:sk|rk)_test_[A-Za-z0-9]{20,})"),
-    ("telegram-bot-token", "Telegram bot token", r"\b(\d{8,10}:[A-Za-z0-9_\-]{35})\b"),
-    ("jwt", "JSON web token", r"\b(eyJ[A-Za-z0-9_\-]{10,}\.eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,})"),
-    ("url-credentials", "password inside a web address", r"[a-z][a-z0-9+.\-]*://[^/\s:@]+:([^/\s:@]{4,})@"),
-    ("assigned-secret", "password or secret in the code",
-     r"""(?i)\b[\w.\-]*(?:api[_\-]?key|secret|token|passwd|password)[\w.\-]*\s*[:=]\s*["']([^"'\s$<{]{8,})["']"""),
-    ("private-ip", "private network address",
-     r"\b((?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01])|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d{1,3}\.\d{1,3})\b"),
-    ("home-path", "folder path with your username",
-     r"(/Users/[^/\s\"'`]+/|/home/[^/\s\"'`]+/|[A-Za-z]:\\\\?Users\\\\?[^\\\s\"'`]+)"),
-    ("email", "email address", r"\b([A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,})\b"),
-    # Phone numbers: +country style, Korean mobiles, and (415) 555-0134 / 415-555-0134 style.
-    ("phone-number", "phone number",
-     r"(?<![\w.\-+])(\+\d{1,3}[ .\-]?\(?\d{1,4}\)?[ .\-]\d{3,4}[ .\-]\d{3,4}"
-     r"|01[016789][ .\-]?\d{3,4}[ .\-]?\d{4}|0\d{1,2}-\d{3,4}-\d{4}"
-     r"|\(\d{3}\) ?\d{3}[\-.]\d{4}|\d{3}[\-.]\d{3}[\-.]\d{4})(?![\w.\-])"),
-]
+# The rules themselves live in rules.py, one entry each. These are the shapes the scripts use.
+CONTENT_RULES = [(r.id, r.en, r.pattern) for r in rules.RULES]
 COMPILED = [(rid, desc, re.compile(rx)) for rid, desc, rx in CONTENT_RULES]
-
 # Secrets get masked. The rest (IPs, paths, emails) are shown so you can judge them.
-MASKED_RULES = {
-    "private-key", "aws-access-key", "github-token", "anthropic-key", "openai-key", "openrouter-key",
-    "ai-service-key", "supabase-key", "huggingface-token", "groq-key", "xai-key",
-    "npm-token", "gitlab-token", "sendgrid-key", "webhook-url",
-    "google-api-key", "slack-token", "stripe-key", "stripe-test-key", "telegram-bot-token", "jwt",
-    "url-credentials", "assigned-secret",
-}
-
-RISKY_FILENAMES = [
-    (".env", "environment file"), (".env.*", "environment file"),
-    ("*.pem", "key or certificate"), ("*.key", "key file"), ("*.p12", "key bundle"),
-    ("*.pfx", "key bundle"), ("id_rsa", "SSH private key"), ("id_ed25519", "SSH private key"),
-    ("id_ecdsa", "SSH private key"), ("credentials.json", "credentials file"),
-    ("service-account*.json", "cloud service account"), (".npmrc", "npm config (may hold a token)"),
-    (".pypirc", "PyPI config (may hold a token)"), ("*.sqlite", "database file"),
-    ("*.sqlite3", "database file"), ("*.db", "database file"), (".netrc", "login file"),
-]
+MASKED_RULES = {r.id for r in rules.RULES if r.secret}
+ALLOWED = {r.id: re.compile(r.allow) for r in rules.RULES if r.allow}
+RISKY_FILENAMES = [(pattern, en) for pattern, en, _ in rules.RISKY_FILES]
 SAFE_ENV_SUFFIXES = (".example", ".sample", ".template", ".dist")
-
-EMAIL_ALLOW = re.compile(r"(?i)(noreply|no-reply)@|@(example\.(com|org|net)|users\.noreply\.github\.com|localhost)$|\.(test|example|invalid|localhost)$")
-HOME_PATH_ALLOW = re.compile(r"(?i)/(Users|home)/(you|user|username|me|runner|<[^>]+>|\$\w+|\{[^}]+\})/")
 
 
 def mask(value):
@@ -106,18 +46,8 @@ def mask(value):
     return "%s…(%d chars)" % (value[:4], len(value))
 
 
-# Obvious placeholders: 555 numbers and runs of one digit.
-PHONE_ALLOW = re.compile(r"(?:^|\D)555\D?01\d\d|(\d)(?:\D?\1){6,}")
-
-
 def is_allowed(rule_id, value):
-    if rule_id == "phone-number":
-        return bool(PHONE_ALLOW.search(value))
-    if rule_id == "email":
-        return bool(EMAIL_ALLOW.search(value))
-    if rule_id == "home-path":
-        return bool(HOME_PATH_ALLOW.search(value))
-    return False
+    return rule_id in ALLOWED and bool(ALLOWED[rule_id].search(value))
 
 
 def scan_text(text, path, where, ignore):
@@ -294,6 +224,27 @@ def scan_files(root, ignore):
     return scan_paths(root, list_files(root), ignore)
 
 
+def scan_name(rel, ignore, where="files"):
+    """What a file's name alone gives away, like .env."""
+    kind = risky_name(rel)
+    if not kind or ignored(ignore, "risky-file", rel):
+        return []
+    return [{"rule": "risky-file", "what": kind, "path": rel, "line": None,
+             "where": where, "match": os.path.basename(rel)}]
+
+
+def scan_data(data, rel, ignore, where="files"):
+    """What's inside one file, given as bytes."""
+    if rel.lower().endswith((".jpg", ".jpeg")) and jpeg_has_gps(data):
+        if ignored(ignore, "photo-gps", rel):
+            return []
+        return [{"rule": "photo-gps", "what": "photo with GPS location", "path": rel,
+                 "line": None, "where": where, "match": "EXIF GPS"}]
+    if b"\0" in data[:8192]:
+        return []
+    return scan_text(data.decode("utf-8", errors="replace"), rel, where, ignore)
+
+
 def scan_paths(root, rels, ignore):
     """Scan an explicit list of paths (relative to root). Used by publish.py."""
     found = []
@@ -303,22 +254,11 @@ def scan_paths(root, rels, ignore):
         full = os.path.join(root, rel)
         if not os.path.isfile(full):
             continue
-        kind = risky_name(rel)
-        if kind and not ignored(ignore, "risky-file", rel):
-            found.append({"rule": "risky-file", "what": kind, "path": rel, "line": None,
-                          "where": "files", "match": os.path.basename(rel)})
+        found += scan_name(rel, ignore)
         if too_big(root, rel):
             continue
         with open(full, "rb") as f:
-            data = f.read()
-        if rel.lower().endswith((".jpg", ".jpeg")) and jpeg_has_gps(data):
-            if not ignored(ignore, "photo-gps", rel):
-                found.append({"rule": "photo-gps", "what": "photo with GPS location", "path": rel,
-                              "line": None, "where": "files", "match": "EXIF GPS"})
-            continue
-        if b"\0" in data[:8192]:
-            continue
-        found += scan_text(data.decode("utf-8", errors="replace"), rel, "files", ignore)
+            found += scan_data(f.read(), rel, ignore)
     return found
 
 

@@ -202,3 +202,5 @@ before you go on. The guides, in order:
 4. [show.md](show.md): a short video, optional, before it goes online
 5. [share.md](share.md): the first post, using the places in
    [`channels/`](../channels/README.md)
+6. [keep-checking.md](keep-checking.md): optional, once it's online: a look
+   before every push

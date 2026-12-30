@@ -6,7 +6,9 @@ from urllib.parse import unquote
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PAGES = [name + end for name in ("README", "docs/how-it-works", "docs/run-it-yourself", "docs/windows")
-         for end in (".md", ".ko.md")]
+         for end in (".md", ".ko.md")] + ["CONTRIBUTING.md", "AGENTS.md", "channels/README.md",
+                                          "docs/demo/windows/README.ko.md"] + [
+    "guides/" + name for name in sorted(os.listdir(os.path.join(ROOT, "guides")))]
 
 
 def read(path):

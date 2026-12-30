@@ -88,4 +88,9 @@ command. They work in PowerShell too: type `py` instead of `python3`.
   cloud server can switch its region, but not its display language). If
   something feels off, please
   [tell us](https://github.com/breaktheready/unveil/issues).
+- The optional [check before every push](how-it-works.md#a-check-before-every-push)
+  is made to work here: it runs in the small shell that comes with Git for
+  Windows, so there's nothing more to install. Its automatic tests make real
+  pushes to a folder on the same computer. No person has tried it on a home PC
+  yet, or with GitHub Desktop.
 - WSL should work too, but no one has tried it yet.

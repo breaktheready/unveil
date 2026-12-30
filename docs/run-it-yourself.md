@@ -162,6 +162,47 @@ python3 unveil/checks/card.py ~/receipt-buddy
 `publish.py` checks again before it copies, and stops if the key is still
 there. `~/receipt-buddy` is the clean copy; nothing is pushed.
 
+## Get the badge
+
+If the clean copy checks out with nothing found, this gives you an "Unveiled ✓"
+line for your README. The badge links to Unveil.
+
+```sh
+python3 unveil/checks/card.py ~/receipt-buddy --badge --save ~/unveil-practice
+```
+
+`--save` puts the picture in your project at `docs/unveiled.svg`, so it doesn't
+depend on another site. Without it nothing is written, and you also get a line
+whose picture comes from shields.io. Paste the line, `git add` the picture, and
+run the `publish.py` command again with `--again`. Exit code is `0` with a badge
+and `1` when there's still something to look at. Things in `.env` or an old
+version count here, because the badge speaks for everything people can see.
+
+## Check before every push
+
+In the project you push from:
+
+```sh
+python3 unveil/checks/prepush.py install my-project
+python3 unveil/checks/prepush.py remove my-project
+```
+
+`install` adds a git pre-push hook: one file in `.git/hooks`, which is never
+pushed. It holds a push back when the commits in it have something to look at,
+`.env` and old versions included. Mark a harmless one in `.unveilignore`, the same
+way as for `scan.py`. `--lang ko` makes it speak Korean from then on.
+
+If there's a pre-push hook already, nothing changes. Add `--keep-mine` to run
+both: yours is kept as `pre-push.before-unveil`, and `remove` puts it back. If the
+project keeps its hooks elsewhere (`core.hooksPath`, as Husky does), you get a line
+to add there yourself.
+
+The hook starts Unveil from where it is now, so keep that folder. If it's gone,
+pushes stop and say so. `git push --no-verify` skips the check once. That's for
+when you've looked and you're sure.
+
+## The other scripts
+
 The other scripts are `checks/demo.py` ([before and after](#see-before-and-after)),
 `checks/show.py` (the optional short video),
 `checks/share.py` (the post page) and `checks/where.py` (where you left

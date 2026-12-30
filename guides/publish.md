@@ -94,6 +94,9 @@ themselves.
    projects whenever they like.
 7. Optional, once: offer a short video before it goes online, as
    [show.md](show.md) says. If they say no, carry on here.
+
+   Also optional, once: an "Unveiled ✓" badge for their README, in a message of
+   its own after the card has had its moment ("The badge" below).
 8. Putting it online is the user's step, and most first-timers have never
    done it. On a Mac or Windows, ask if they have
    [GitHub Desktop](https://desktop.github.com), or are happy to install it
@@ -180,6 +183,35 @@ before going on, in the original project, then make the copy again with
 `--again`. For the
 license, follow [license.md](license.md). Those
 lines are the first thing people read.
+
+## The badge
+
+A small "Unveiled ✓" picture for the README that links to Unveil, for people who
+like to show they checked. It's also how others find Unveil, so say that
+plainly, and take a no easily. Not for the practice project.
+
+```sh
+python3 <kit>/checks/card.py <output> --badge --save <project>
+```
+
+It checks the copy again, old versions too, and gives a badge only when nothing
+at all is found. If something is, it says what; go back to the review step.
+With `--save` it puts the picture in the original project, at
+`docs/unveiled.svg`, so the badge doesn't depend on another site, and prints the
+line for the README. After a yes, add that line near the top of the original's
+README, run `git add docs/unveiled.svg` there, and make the copy again with
+`--again`.
+
+Without `--save` it writes nothing. It also gives a line whose picture comes from
+shields.io, for people who don't want an extra file.
+
+If the copy is already online, use `--save <output>` and change the README there.
+The commit and the push are theirs.
+
+The badge says they checked that day. It isn't a promise that the project is
+safe, and it doesn't notice later changes. Say so if they ask what it means.
+
+## After it's online
 
 After the user has put it online themselves, close with one short line, then
 stop:

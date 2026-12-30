@@ -14,6 +14,7 @@ from io import StringIO
 from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "checks"))
+import rules  # noqa: E402
 import scan  # noqa: E402
 
 os.environ["UNVEIL_LANG"] = "en"
@@ -23,22 +24,8 @@ FAKE_AWS = "AKIA" + "ABCDEFGHIJKLMNOP"
 FAKE_ANT = "sk-ant-" + "api03-" + "x" * 30
 FAKE_TG = "123456789" + ":" + "AAH" + "b" * 32
 FAKE_STRIPE_TEST = "sk" + "_test_" + "51Hq" + "Z9y" * 8
-FAKE_BY_RULE = {
-    "google-api-key": ["AIza" + "Sy" + "k9Q" * 11, "AQ" + "." + "Ab8RN6" + "k9Q_" * 11],
-    "openrouter-key": ["sk-" + "or-v1-" + "ab12" * 16],
-    "ai-service-key": ["sk-" + "ab12" * 8],
-    "openai-key": ["sk-" + "proj-" + "aB3_" * 12, "sk-" + "aB3d" * 12],
-    "anthropic-key": [FAKE_ANT],
-    "supabase-key": ["sb_" + "secret_" + "aB3d" * 5 + "Zz" + "_" + "1f2e3d4c", "sbp" + "_" + "ab12" * 10],
-    "huggingface-token": ["hf" + "_" + "aBcD" * 8 + "Ef"],
-    "groq-key": ["gsk" + "_" + "aB3d" * 13],
-    "xai-key": ["xai" + "-" + "aB3d" * 20],
-    "npm-token": ["npm" + "_" + "aB3d" * 9],
-    "gitlab-token": ["glpat" + "-" + "aB3d" * 5],
-    "sendgrid-key": ["SG" + "." + "aB3d" * 5 + "Zz" + "." + "aB3d" * 10 + "Xyz"],
-    "webhook-url": ["https://discord" + ".com/api/webhooks/" + "123456789012345678/" + "aB3d" * 17,
-                    "https://hooks.slack" + ".com/services/" + "T0AB12CD3/B0AB12CD3/" + "aB3d" * 6],
-}
+# Every secret the check knows, with its made-up values. They live next to each rule in rules.py.
+FAKE_BY_RULE = {r.id: r.finds for r in rules.RULES if r.secret}
 
 
 def sh(cwd, *cmd):

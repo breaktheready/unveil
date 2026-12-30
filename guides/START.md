@@ -46,6 +46,9 @@ stop.
    work, once: [show.md](show.md). It's optional; a no is a fine answer.
 4. **Share**: after it's online, follow [share.md](share.md).
 
+When they come back to a project that's already online, or ask for a check every
+time they push, offer [keep-checking.md](keep-checking.md), once.
+
 ## Coming back
 
 People share in more than one sitting, and a new chat doesn't remember the

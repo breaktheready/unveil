@@ -44,60 +44,50 @@ clean up.
 Describe the shape, like "starts with `acme_`, then 32 letters and numbers", and
 someone else can write the rule.
 
-**Want to add it yourself?** It's about five lines in three files. Get
-[your own copy set up](#get-your-copy-and-run-the-tests) first. The example
+**Want to add it yourself?** You change one file, `checks/rules.py`, and add one
+entry. The name, the hiding, the Korean and the tests all come from that entry.
+Get [your own copy set up](#get-your-copy-and-run-the-tests) first. The example
 below is for a made-up service called Acme, so swap in the real name and shape.
 
-**1. Describe the key.** In `checks/scan.py`, find the list `CONTENT_RULES` and
-add a line. It holds a short id, a plain name, and the pattern. The part in
-parentheses is what gets hidden in the report.
+**1. Add the entry.** Open `checks/rules.py`, find the list `RULES`, and put this
+next to a similar one:
 
 ```python
-    ("acme-key", "Acme API key", r"\b(acme_[A-Za-z0-9]{32})\b"),
+    Rule("acme-key", "Acme API key", "Acme API 키",
+         r"\b(acme_[A-Za-z0-9]{32})\b",
+         finds=["acme" + "_" + "aB3d" * 8],
+         skips=["acme_short"]),
 ```
+
+| Part | What it is |
+|---|---|
+| `"acme-key"` | A short id: small letters, numbers and `-` |
+| `"Acme API key"`, `"Acme API 키"` | The name people see, in English and Korean. Not sure of the Korean? Make your best guess and say so in the pull request |
+| `r"\b(acme_...)\b"` | The pattern. The part in parentheses is the value, and it's hidden in the report |
+| `finds` | Made-up values the rule must catch. Build them from pieces, as above, so this repo doesn't look like it's leaking a key |
+| `skips` | Values that only look similar and must not be caught |
 
 Use the service's own docs for the shape if you can. The more exact the
 pattern, the fewer false alarms.
 
-**2. Hide its value.** In the same file, add the id to `MASKED_RULES`. Without
-this, the report would show the whole key.
-
-```python
-    "acme-key",
-```
-
-**3. Give it a Korean name.** In `checks/words.py`, add the plain name to
-`KO_WHAT`. Not sure of the Korean? Make your best guess and say so in the pull
-request.
-
-```python
-    "Acme API key": "Acme API 키",
-```
-
-**4. Plant a fake one.** In `tests/test_scan.py`, add it to `FAKE_BY_RULE`.
-Build it from pieces, so this repo doesn't look like it's leaking a key.
-
-```python
-    "acme-key": ["acme" + "_" + "aB3d" * 8],
-```
-
-`test_each_ai_service_key_gets_its_own_name` picks it up from there. It checks
-that your rule finds the fake value, that no other rule claims it, and that the
-value stays hidden.
-
-**5. Add something that only looks similar.** In the same file, find
-`test_public_and_look_alike_values_stay_quiet` and add a value to its list that
-should not be flagged.
-
-```python
-    "acme_short",
-```
-
-**6. Run the scanner tests.**
+**2. Run the tests.** You don't write one. They try your `finds` and `skips`, and
+check that no other rule claims the same value and that the value stays hidden.
 
 ```sh
-python3 -m unittest discover -s tests -p "test_scan.py"
+python3 -m unittest discover -s tests -p "test_rules.py"
 ```
+
+`OK` at the end means your rule works. If not, look for your rule's id in what it
+prints:
+
+| It says | It means |
+|---|---|
+| `[] != ['acme-key']` | The pattern doesn't catch your made-up value. Often the length is off by one |
+| `['openai-key', 'acme-key'] != ['acme-key']` | Another rule catches it too. See below |
+| `test_look_alikes_stay_quiet` failed | The pattern is too wide, and catches something in `skips` |
+
+That's all. Before you open the pull request, run
+[all the tests](#get-your-copy-and-run-the-tests) once.
 
 <details>
 <summary>When it's not quite that simple</summary>
@@ -106,15 +96,19 @@ python3 -m unittest discover -s tests -p "test_scan.py"
   `sk-`, because the `openai-key` pattern is broad. See how that pattern skips
   `ant-` and `or-`, and add yours the same way.
 - **It isn't a secret.** Things like phone numbers and folder paths are shown
-  in full so people can judge them. Leave those out of `MASKED_RULES` and
-  `FAKE_BY_RULE`, and write a small test of your own. For an example, look at
-  `test_stripe_test_key_and_phone_numbers`.
-- **It's a whole file**, like `.env`. Add its name to `RISKY_FILENAMES` in
-  `checks/scan.py`. If its description is new, add that to `KO_WHAT` too.
-- **The check flags something harmless.** Add the harmless value to
-  `test_public_and_look_alike_values_stay_quiet`, watch the test fail, then
-  tighten the pattern. For harmless emails, folder paths and phone numbers,
-  look at `is_allowed` in `checks/scan.py`.
+  in full so people can judge them. Add `secret=False` to the entry, and the id
+  to the short list in `test_a_rule_hides_its_value_unless_it_says_otherwise`,
+  in `tests/test_rules.py`. That second step is on purpose: showing a value
+  deserves a second look.
+- **It's a whole file**, like `.env`. Add a line to `RISKY_FILES`, further down in
+  `checks/rules.py`: its name, then what it is in English and Korean. The clean
+  copy leaves it out from then on, too.
+- **The check flags something harmless.** Add the harmless value to that rule's
+  `skips`, watch the test fail, then tighten the pattern. For a whole kind of
+  harmless value, like `noreply@` addresses, look at `allow` in the `email` rule.
+- **A pattern can't describe it**, like the location inside a photo. That needs
+  code in `checks/scan.py` and a test in `tests/test_scan.py`. Look at
+  `test_photo_gps`, or suggest it and we'll work it out together.
 
 </details>
 
@@ -169,7 +163,7 @@ what you see. We can look at it together.
 - [ ] It does one thing. Two ideas are easier to review as two pull requests.
 - [ ] If you changed code, you ran the tests and pasted the last lines.
 - [ ] There are no real keys, names or addresses. Fake keys are built from pieces.
-- [ ] A new rule has a test. A new secret is in `MASKED_RULES`.
+- [ ] A new rule has made-up values in `finds` and look-alikes in `skips`.
 - [ ] New on-screen text is in both English and Korean, in `checks/words.py`.
 - [ ] `checks/` still uses only what comes with Python, and never goes online.
 
@@ -214,55 +208,66 @@ AGENTS.md랑 CONTRIBUTING.md 읽고, <서비스> 키를 찾는 규칙을 추가�
 "`acme_`로 시작하고 뒤에 영문과 숫자 32자"처럼 모양만 알려 주면, 규칙은 다른 사람이
 쓸 수 있어요.
 
-**직접 해 보고 싶다면** 파일 세 개에 다섯 줄쯤 더하면 돼요. 먼저
+**직접 해 보고 싶다면** 파일 하나, `checks/rules.py`에 항목 하나만 더하면 돼요. 이름도,
+값 가리기도, 한국어도, 테스트도 그 항목에서 나와요. 먼저
 [내 사본을 준비](#내-사본-받고-테스트-돌리기)해 주세요. 아래 Acme는 지어낸
 서비스예요. 이름과 모양만 진짜 서비스에 맞게 바꾸면 돼요.
 
-1. **키 모양 적기.** `checks/scan.py`의 `CONTENT_RULES`에 한 줄 더해요. 순서대로
-   짧은 id, 쉬운 이름, 패턴이에요. 괄호로 묶은 부분이 결과에서 가려져요.
+1. **항목 더하기.** `checks/rules.py`에서 `RULES` 목록을 찾아, 비슷한 규칙 옆에 넣어요.
 
    ```python
-       ("acme-key", "Acme API key", r"\b(acme_[A-Za-z0-9]{32})\b"),
+       Rule("acme-key", "Acme API key", "Acme API 키",
+            r"\b(acme_[A-Za-z0-9]{32})\b",
+            finds=["acme" + "_" + "aB3d" * 8],
+            skips=["acme_short"]),
    ```
 
-2. **값 가리기.** 같은 파일의 `MASKED_RULES`에 id를 더해요. 빼먹으면 결과에 키가
-   통째로 보여요.
+   | 부분 | 뜻 |
+   |---|---|
+   | `"acme-key"` | 짧은 id. 영어 소문자, 숫자, `-`만 써요 |
+   | `"Acme API key"`, `"Acme API 키"` | 화면에 보일 이름. 영어, 한국어 순서예요 |
+   | `r"\b(acme_...)\b"` | 키 모양(패턴). 괄호로 묶은 부분이 결과에서 가려져요 |
+   | `finds` | 꼭 잡아야 하는 가짜 값. 위처럼 조각을 이어 붙여야 이 저장소가 키를 흘린 것처럼 보이지 않아요 |
+   | `skips` | 비슷하지만 잡으면 안 되는 값 |
 
-   ```python
-       "acme-key",
-   ```
+   모양은 되도록 그 서비스의 공식 문서를 보고 적어 주세요. 정확할수록 괜한 걸 덜 잡아요.
 
-3. **한국어 이름 붙이기.** `checks/words.py`의 `KO_WHAT`에 더해요.
-
-   ```python
-       "Acme API key": "Acme API 키",
-   ```
-
-4. **가짜 키 심기.** `tests/test_scan.py`의 `FAKE_BY_RULE`에 더해요. 조각을 이어
-   붙여 만들어야 이 저장소가 키를 흘린 것처럼 보이지 않아요. 나머지는
-   `test_each_ai_service_key_gets_its_own_name`이 알아서 확인해요.
-
-   ```python
-       "acme-key": ["acme" + "_" + "aB3d" * 8],
-   ```
-
-5. **비슷하지만 괜찮은 값 넣기.** 같은 파일에서
-   `test_public_and_look_alike_values_stay_quiet`을 찾아, 잡히면 안 되는 값을 목록에
-   더해요.
-
-   ```python
-       "acme_short",
-   ```
-
-6. **확인하기.**
+2. **확인하기.** 테스트는 따로 안 써도 돼요. `finds`와 `skips`를 알아서 돌려 보고, 다른
+   규칙과 겹치지 않는지, 값이 잘 가려지는지까지 확인해요.
 
    ```sh
-   python3 -m unittest discover -s tests -p "test_scan.py"
+   python3 -m unittest discover -s tests -p "test_rules.py"
    ```
 
-`sk-`로 시작하는 키는 `openai-key` 규칙에도 같이 걸릴 수 있어요. 그 패턴이 `ant-`와
-`or-`를 건너뛰는 방식을 보고 똑같이 더해 주세요. 괜찮은 값이 자꾸 잡힌다면, 그 값을
-5번 목록에 먼저 넣고 테스트가 실패하는 걸 본 다음 패턴을 좁히면 돼요.
+   끝에 `OK`가 나오면 규칙이 잘 돌아가는 거예요. 아니라면 나온 글에서 내 규칙 id를 찾아보세요.
+
+   | 이렇게 나오면 | 이런 뜻이에요 |
+   |---|---|
+   | `[] != ['acme-key']` | 패턴이 가짜 값을 못 잡았어요. 글자 수가 하나 어긋난 경우가 많아요 |
+   | `['openai-key', 'acme-key'] != ['acme-key']` | 다른 규칙도 같이 잡았어요. 아래를 봐 주세요 |
+   | `test_look_alikes_stay_quiet` 실패 | 패턴이 너무 넓어서 `skips`에 있는 값까지 잡았어요 |
+
+이게 다예요. PR을 열기 전에 [전체 테스트](#내-사본-받고-테스트-돌리기)만 한 번 돌려 주세요.
+
+<details>
+<summary>조금 다른 경우라면</summary>
+
+- **다른 규칙과 겹쳐요.** `sk-`로 시작하는 키는 `openai-key` 규칙에도 같이 걸릴 수 있어요.
+  그 패턴이 `ant-`와 `or-`를 건너뛰는 방식을 보고 똑같이 더해 주세요.
+- **비밀값이 아니에요.** 전화번호나 폴더 경로는 보고 판단할 수 있게 그대로 보여 줘요. 항목에
+  `secret=False`를 더하고, `tests/test_rules.py`의
+  `test_a_rule_hides_its_value_unless_it_says_otherwise` 목록에도 id를 적어 주세요. 값을
+  보여 주는 일이라 일부러 한 번 더 생각하게 해 뒀어요.
+- **`.env`처럼 파일 자체가 문제예요.** `checks/rules.py` 아래쪽 `RISKY_FILES`에 한 줄
+  더해요. 파일 이름, 영어 이름, 한국어 이름 순서예요. 깨끗한 사본에서도 저절로 빠져요.
+- **괜찮은 값이 자꾸 잡혀요.** 그 값을 그 규칙의 `skips`에 먼저 넣고, 테스트가 실패하는 걸
+  본 다음 패턴을 좁히면 돼요. `noreply@` 주소처럼 한 종류가 통째로 괜찮다면 `email` 규칙의
+  `allow`를 참고해 주세요.
+- **패턴으로는 설명이 안 돼요.** 사진 속 위치 정보 같은 거요. 이건 `checks/scan.py`에 코드가,
+  `tests/test_scan.py`에 테스트가 필요해요. `test_photo_gps`를 참고하거나, 제안만 해 주셔도
+  돼요. 같이 풀어 볼게요.
+
+</details>
 
 ### 알릴 곳 안내서 추가하기
 
@@ -309,7 +314,7 @@ AGENTS.md랑 CONTRIBUTING.md 읽고, <서비스> 키를 찾는 규칙을 추가�
 - [ ] 한 번에 한 가지만 바꿨어요.
 - [ ] 코드를 바꿨다면 테스트를 돌렸고, 결과 마지막 몇 줄을 붙였어요.
 - [ ] 진짜 키, 이름, 주소가 없어요. 가짜 키는 조각을 이어 붙여 만들었어요.
-- [ ] 새 규칙에는 테스트가 있어요. 새 비밀값은 `MASKED_RULES`에 넣었어요.
+- [ ] 새 규칙에는 `finds`에 가짜 값이, `skips`에 비슷하지만 괜찮은 값이 있어요.
 - [ ] 화면에 새로 나오는 말은 `checks/words.py`에 영어와 한국어를 둘 다 넣었어요.
 - [ ] `checks/`는 여전히 파이썬 기본 기능만 쓰고, 인터넷에 접속하지 않아요.
 
