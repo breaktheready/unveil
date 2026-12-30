@@ -2,8 +2,8 @@
 
 # Run it yourself
 
-For people who'd like to see the commands, or try them in a terminal. You
-don't need this page to use Unveil: your AI runs all of it for you. You need git
+You don't need this page to use Unveil: your AI runs all of it for you. It's
+here if you'd like to see the commands, or try them in a terminal. You need git
 and Python 3.9 or newer. On Windows, type `py` instead of `python3`.
 
 ## See before and after
@@ -138,8 +138,7 @@ Exit code is `0` when nothing needs you and `1` when something does.
 Things that stay behind on their own, like `.env` or keys only in an old
 version, don't count. Files over 2 MB aren't opened; the report names them so
 you can look yourself, and they don't change the exit code. `--deny FILE` marks files you chose to leave out. `--lang ko` shows the
-screens in Korean (they also follow the system language, and on
-Windows the region). `--json`
+screens in Korean (they also follow the system language). `--json`
 gives machine-readable output, `--no-history` skips old commits. In a
 terminal, headings and the lines that matter are in color; `NO_COLOR=1`
 turns that off. When an AI tool runs the scripts, it usually gets plain
@@ -154,7 +153,7 @@ variable). Then, keeping `notes.md` at home and picking MIT:
 ```sh
 echo notes.md > leave-out.txt
 python3 unveil/checks/license.py write ~/unveil-practice --pick mit --name Mina
-git -C "$HOME/unveil-practice" add LICENSE
+git -C ~/unveil-practice add LICENSE
 python3 unveil/checks/publish.py ~/unveil-practice ~/receipt-buddy --deny leave-out.txt --author-name Mina --author-email mina@users.noreply.github.com
 python3 unveil/checks/card.py ~/receipt-buddy
 ```

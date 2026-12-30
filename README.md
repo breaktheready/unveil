@@ -102,12 +102,20 @@ won't work yet), a Mac, Windows or Linux computer, and a free GitHub account
 for the moment you put it online.
 
 Open that tool in your project's folder and paste
-the sentence at the top of this page. That's all you do. Your AI gets your
-computer ready, asks before it installs anything, and offers a practice project
-first, with fake keys only. It doesn't push or post anything.
+the sentence at the top of this page. That's all you do. Your AI checks your
+computer, gets anything that's missing with your OK, and copies Unveil into a
+`.unveil` folder in your project. It doesn't push or post anything.
 
-- **What might it ask you?** [Getting ready](docs/how-it-works.md#getting-ready)
-  has the one or two buttons you may need to press, and how practice works.
+If it needs you, it says so in plain words. On a Mac without Apple's developer
+tools, that's one **Install** button in a small window, about 10 minutes. On
+Windows without Python or git, it's a **Yes** or two while Windows installs
+them. Your tool may ask before each command; that's it keeping you safe.
+
+Then it offers a practice project first: a small made-up app with a few
+problems hidden on purpose. The keys in it are fake. Go all the way to the
+card. Nothing goes online unless you push it yourself. When you're ready for
+your own project, open your AI tool in that folder and paste the same sentence.
+
 - **On Windows?** [Unveil on Windows](docs/windows.md) has a two-minute video
   and what's different there.
 - **Curious what your AI will do?** It follows a page of plain text,
@@ -131,7 +139,9 @@ normally would. Open it in your project folder and say one of these:
 - "Is it safe to put this on GitHub?"
 - "Check this before I make it public."
 
-From there it goes [the same way](#how-it-feels), one small step at a time.
+Your AI will explain how it works, then guide you one small step at a time:
+check, clean copy, share. You only answer its questions. Nothing goes
+online until you say so, and the last button is always yours.
 
 No Node.js, or your tool doesn't use skills? The sentence at the top
 of this page does the same thing, with nothing to install.
@@ -184,9 +194,10 @@ the first time.
   Unveil's reports hide key values, but your AI tool still reads your files
   the way it always does, so it may see a key when it opens the file.
 - **Record the terminal video on Windows.** You record the screen yourself
-  instead. Everything else runs there, but no one has tried it on a home PC
-  yet. [What doesn't work yet on Windows](docs/windows.md#what-doesnt-work-yet)
-  has the rest. If something feels off, please tell us.
+  instead. Everything else runs there, in PowerShell or Git Bash. We test it on
+  Windows servers in GitHub's cloud, but no one has tried it on a home PC yet.
+  [What doesn't work yet on Windows](docs/windows.md#what-doesnt-work-yet) has
+  the rest. If something feels off, please tell us.
 
 ## Contributing
 
