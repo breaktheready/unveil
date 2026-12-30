@@ -29,7 +29,8 @@ class SkillTest(unittest.TestCase):
 
     def test_every_start_sentence_has_the_full_address(self):
         full = "https://github.com/breaktheready/unveil"
-        for page in ("README.md", "README.ko.md", "docs/windows.md", "docs/windows.ko.md"):
+        for page in ("README.md", "README.ko.md", "docs/windows.md", "docs/windows.ko.md",
+                     "docs/run-it-yourself.md", "docs/run-it-yourself.ko.md"):
             text = read(*page.split("/"))
             self.assertIn(full, text, page)
             # No bare address a person might copy without the https://

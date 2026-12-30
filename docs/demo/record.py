@@ -5,7 +5,7 @@
     python3 docs/demo/record.py --lang ko
 
 Writes quick-<lang>.mp4, quick-<lang>.gif, quick-<lang>.svg (the same GIF inside
-an SVG, the one the READMEs show), quick-<lang>-before.png and
+an SVG, the one docs/run-it-yourself.md shows), quick-<lang>-before.png and
 quick-<lang>-after.png next to this file.
 
 It runs checks/demo.py, then draws its output, every line, in order, in four

@@ -5,7 +5,7 @@
 
 Runs every command in demo.tape for real, on the practice project in
 /tmp/unveil-demo (removed at the end), and draws the screen line by line. Writes demo.mp4, demo.gif and demo.svg (the same GIF inside an SVG,
-the one the READMEs show) next to this file.
+the one docs/run-it-yourself.md shows) next to this file.
 
 The commands, their output and the pauses come from the tape. The typing pace
 and the letters are ours. It knows only what demo.tape uses: Type, Enter, Sleep,
